@@ -6,7 +6,7 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="How DMZ works" :icon="icon" status="Early-access briefing · details may change after launch" />
+    <DmzPageHead title="How DMZ works" :icon="icon" status="Hajin lobby rules updated 3 Dec 2026 · Season 1 Reloaded" />
 
     <nav class="br-contents" aria-label="On this page">
       <a v-for="section in dmzBriefingSections" :key="section.id" :href="`#${section.id}`" class="w-semi">{{ section.title }}</a>
@@ -21,9 +21,15 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
 
     <section id="lobbies" class="dmz-section">
       <h2>{{ title('lobbies') }}</h2>
-      <p>Since Season 1 Reloaded, Hajin offers Neutral PvE, where other Operators are friendly, and Contested PvP, where squads can fight each other. Entering X01 enables PvP even when you start in Neutral. <a href="https://www.callofduty.com/blog/2026/12/call-of-duty-modern-warfare-4-warzone-season-1-reloaded-announcement">Call of Duty’s Season 1 Reloaded announcement</a>.</p>
-      <p>Each match holds up to 60 players: 20 squads of up to 3. Matchmaking tries to pair squads of the same size, and solo players get a Stealth Meter. Proximity chat is on, so nearby squads can hear you.</p>
-      <p>The AI enemy is North Korean forces. There are no player factions. Your stash persists between matches and no hard wipes are planned; Operators can be retired or prestiged instead.</p>
+      <p>Choose a lobby when you deploy to Hajin. Dynamic Ops and Free Roam are available in both.</p>
+      <dl class="br-facts">
+        <div><dt class="dmz-mono">Neutral PvE</dt><dd>Other Operators are friendly. Choose Neutral for Story Missions. Squad Fill gives no priority to the squad size you select.</dd></div>
+        <div><dt class="dmz-mono">Contested PvP</dt><dd>Squads can fight or cooperate with each other. Matchmaking still tries to group solos with solos, duos with duos and trios with trios.</dd></div>
+      </dl>
+      <p><strong>X01 is always Contested.</strong> PvP is active whether you enter from the FOB or through Hajin, including from a Neutral lobby.</p>
+      <p><a href="https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes">Official Season 1 patch notes</a> · <a href="https://www.callofduty.com/blog/2026/12/call-of-duty-modern-warfare-4-warzone-season-1-reloaded-announcement">Season 1 Reloaded announcement</a></p>
+      <p>Solo players get a Stealth Meter. Proximity chat lets nearby squads hear you.</p>
+      <p>The AI enemy is North Korean forces. There are no player factions. Your stash persists between matches. Operators can be retired or prestiged.</p>
     </section>
 
     <section id="fob" class="dmz-section">
@@ -49,9 +55,9 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
       <p>There are no faction contracts like the 2022 DMZ. Instead, objectives come in these kinds:</p>
       <dl class="br-facts">
         <div><dt class="dmz-mono">DMZ Orders</dt><dd>Structured directives you pick up at the FOB (<DmzIntelLink id="dmz-orders">how they work</DmzIntelLink>). Tick off their tasks on the DMZ Orders station.</dd></div>
-        <div><dt class="dmz-mono">Story Missions</dt><dd>Replayable missions played in shared servers.</dd></div>
+        <div><dt class="dmz-mono">Story Missions</dt><dd>Replayable missions on shared servers in Neutral Hajin deployments.</dd></div>
         <div><dt class="dmz-mono">Dynamic Ops</dt><dd>Multi-step objectives that appear during a match. They pay $10,000–20,000 plus a supply drop.</dd></div>
-        <div><dt class="dmz-mono">Side Ops · Free Roam</dt><dd>Also listed in the official how-to-play guide. Details are still thin.</dd></div>
+        <div><dt class="dmz-mono">Side Ops · Free Roam</dt><dd>Both are available in Neutral and Contested Hajin deployments.</dd></div>
       </dl>
     </section>
 
@@ -73,7 +79,7 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
         <li><span class="dmz-mono">16 Oct 2026</span>Campaign early access.</li>
         <li><span class="dmz-mono">20 Oct 2026</span>DMZ early access for digital pre-orders of the Standard or Vault Edition.</li>
         <li><span class="dmz-mono">23 Oct 2026</span>Full launch.</li>
-        <li><span class="dmz-mono">6 Nov 2026</span>Season 1 for Modern Warfare 4 and Warzone. Hajin comes to Warzone. Whether new DMZ content lands the same day is not confirmed.</li>
+        <li><span class="dmz-mono">6 Nov 2026</span>Season 1 added the X01 black site and new DMZ Orders tied to it. Hajin also came to Warzone.</li>
         <li><span class="dmz-mono">Later</span>The fogged Russian border area opens. Reports place it in Season 2; Infinity Ward has only said “later seasons”.</li>
       </ol>
     </section>
@@ -85,8 +91,6 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
         <li>Page 10 of DMZ Orders. Only one guide lists its Orders so far.</li>
         <li>How weapon insurance works. The Weapon Insurance Contract item exists, but no official post explains it.</li>
         <li>The cash reward for a Commander's Boss Board card, given as both $25,000 and $50,000.</li>
-        <li>Whether new DMZ content arrives with Season 1 on 6 Nov.</li>
-        <li>XL1, a reported Season 1 DMZ location. Even its spelling differs between sources.</li>
       </ul>
     </section>
 
