@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dmzPages, dmzBriefingSections, dmzOrders, dmzStations } from '../shared/dmz.mjs'
 import { dmzIntel, intelCategory } from '../shared/dmz-intel.mjs'
-import { dmzKeys } from '../shared/dmz-keys.mjs'
+import { dmzKeys, roomSearchNames } from '../shared/dmz-keys.mjs'
 import { intelHome, intelHomeLabel, intelNeed, intelStations, intelEverything } from '../shared/dmz-stations.mjs'
 import { hajinPins, hajinLayer, hajinRoutes, routeStopLabel } from '../shared/dmz-map.mjs'
 import { guideTier } from '../shared/dmz-guide.mjs'
@@ -154,7 +154,7 @@ for (const pin of hajinPins.filter(pin => !pin.same)) {
 for (const run of hajinRoutes) add(run.name, 'dmz-place', `/dmz/hajin?pin=${run.id}#map`, { context: `DMZ · Hajin · ${run.stops.length} stops`, keywords: `route path run video ${words([...new Set(run.stops.map(routeStopLabel))].join(' '), run.name)}`, badge: 'Route', preview: run.summary })
 for (const order of dmzOrders) add(order.name, 'dmz-order', `/dmz/orders#order-${order.id}`, { context: `DMZ · Orders · ${order.chapter}`, keywords: `order ${words(order.tasks.map(task => task.text).join(' '), order.name)}`, preview: order.tasks.map(task => task.text).join(' · ') })
 const keyIntel = new Set(dmzKeys.map(key => key.intel).filter(Boolean))
-for (const key of dmzKeys) add(key.name, 'dmz-key', `/dmz/stash#key-${key.id}`, { context: `DMZ · Key tracker${key.rarity ? ` · ${key.rarity}` : ''}`, keywords: `key locked room ${key.rooms.flatMap(room => [room.name, ...(room.squares || [])]).join(' ')}`, badge: key.type === 'Locked room' ? 'Locked room' : 'Key', preview: key.summary })
+for (const key of dmzKeys) add(key.name, 'dmz-key', `/dmz/stash#key-${key.id}`, { context: `DMZ · Key tracker${key.rarity ? ` · ${key.rarity}` : ''}`, keywords: `key locked room ${key.rooms.flatMap(room => [room.name, ...(room.squares || []), ...roomSearchNames(room)]).join(' ')}`, badge: key.type === 'Locked room' ? 'Locked room' : 'Key', preview: key.rooms[0]?.guide?.where || key.summary })
 for (const entry of dmzIntel.filter(entry => !entry.tracked && !keyIntel.has(entry.id))) {
   const category = intelCategory(entry.category).label
   const home = intelHomeLabel(entry)

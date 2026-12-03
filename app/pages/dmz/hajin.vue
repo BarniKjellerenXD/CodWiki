@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { hajinPins, hajinReports, hajinRoutes, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
+import { hajinPins, hajinReport, hajinReports, hajinRoutes, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
 import { anySource, videoUrl } from '#shared/dmz-sightings.mjs'
 const route = useRoute()
 const icon = dmzStations.find(station => station.id === 'deploy')!.icon
+const prisonKeys = { path: dmzStations.find(station => station.id === 'stash')!.route, hash: '#ks-h-14th-political-prison' }
+const focusedRoom = computed(() => {
+  const report = hajinReport(resolvePinId(String(route.query.pin || '')))
+  return route.query.view !== 'threat' && report?.access ? report : undefined
+})
 const pad = (n: number) => String(n).padStart(2, '0')
 const pois = hajinPins.filter(pin => pin.layer === 'poi')
 const count = (layers: string[]) => hajinPins.filter(pin => layers.includes(pin.layer)).length
@@ -25,9 +30,10 @@ function revealMap() {
     </section>
 
     <section id="map" class="dmz-section" aria-labelledby="map-title">
-      <h2 id="map-title">Tac-Map</h2>
-      <p>Solid markers sit in a building the official map marks; dashed ones are rough spots, so pick one to see the ground it could be on. Gold chips hold several sites: tap to spread them.</p>
-      <details class="hz-how">
+      <h2 id="map-title" :class="{ 'hz-room-title': focusedRoom }">{{ focusedRoom ? focusedRoom.name.split(' (')[0] : 'Tac-Map' }}</h2>
+      <NuxtLink v-if="!focusedRoom" class="hz-prison-link" :to="prisonKeys">Browse 14th Political Prison keys and rooms →</NuxtLink>
+      <p v-if="!focusedRoom">Solid markers sit in a building the official map marks; dashed ones are rough spots, so pick one to see the ground it could be on. Gold chips hold several sites: tap to spread them.</p>
+      <details v-if="!focusedRoom" class="hz-how">
         <summary>How to read the map</summary>
         <ul>
           <li>Round markers, diamonds and the place names come from Activision's own interactive map, so they sit where the game puts them.</li>
@@ -96,6 +102,8 @@ function revealMap() {
 </template>
 
 <style scoped>
+.hz-prison-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dz-accent); font-weight: 650; text-underline-offset: 0.2em; }
+@media (max-width: 600px) { .hz-room-title { padding-inline-end: 5rem; } }
 .hz-lede { font-size: 1.1875rem !important; color: var(--dz-ink) !important; }
 .hz-how { margin: 0 0 1rem; max-width: 46rem; color: var(--dz-muted); }
 .hz-how summary { min-height: 2.5rem; display: flex; align-items: center; color: var(--dz-ink); font-weight: 600; cursor: pointer; }

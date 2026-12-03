@@ -37,6 +37,7 @@ export function siteLabel(report) {
 // "Key card square F5", "Sources disagree: F7 / F6", or the square the marker is drawn in.
 export function squareLine(report) {
   const squares = report.squares || []
+  if (report.access && squares.length === 1) return report.gridOnly ? `Reported search square ${squares[0]}` : `Fortress in square ${squares[0]}`
   if (report.squaresDisagree && squares.length > 1) return `Sources disagree: ${squares.join(' / ')}`
   // A key card names one square; more than one means sources give different ones.
   if (squares.length > 1) return `Sources give square ${squares.join(' or ')}`
@@ -150,7 +151,7 @@ const reportEntries = hajinReports.map(report => {
   const key = keyOfReport(report.id)
   return {
     kind: 'report', id: report.id, item: report, name: norm(report.name), key: key?.id,
-    named: norm([key?.name, report.intel && intelName.get(report.intel)].filter(Boolean).join(' ')),
+    named: norm([key?.name, report.intel && intelName.get(report.intel), report.key, ...(report.access?.aliases || [])].filter(Boolean).join(' ')),
     about: norm([hajinLayer(report.type)?.one, hajinLayer(report.type)?.label, placeName(report.from), placeName(report.anchor), placeName(report.top), ...aliasesOf(report.anchor), ...aliasesOf(report.top), ...(report.squares || []), report.square].join(' ')),
     where: norm([report.where, report.note].join(' ')),
   }
@@ -168,6 +169,7 @@ const entryLayer = entry => entry.kind === 'report' ? entry.item.type : entry.ki
 function rankOf(entry, text, words) {
   const all = `${entry.name} ${entry.named} ${entry.about} ${entry.where}`
   if (!words.every(word => all.includes(word))) return -1
+  if (entry.item.access?.aliases.some(alias => norm(alias) === text)) return 0
   if (entry.name.startsWith(text)) return 0
   const starts = entry.name.split(/[^a-z0-9]+/).filter(Boolean)
   if (words.every(word => starts.some(start => start.startsWith(word)))) return 1

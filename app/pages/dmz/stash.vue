@@ -20,6 +20,7 @@ const mark = ref<'all' | Mark | 'none'>('all')
 const place = ref('all')
 const target = ref('')
 const confirmReset = ref(false)
+const filtersOpen = ref(false)
 
 const marks = computed(() => state.value.marks)
 const tally = computed(() => keyTally(marks.value))
@@ -45,8 +46,12 @@ const groups = computed(() => {
     if (group) group.keys.push(key)
     else list.push({ id, name: placeName(id), keys: [key] })
   }
-  return list.map(group => ({ ...group, keys: sortKeysByHaul(group.keys) }))
+  return list.map(group => {
+    const reviewed = group.keys.filter(key => key.rooms.length === 1 && key.rooms[0]?.guide)
+    return { ...group, reviewed, standard: sortKeysByHaul(group.keys).filter(key => !reviewed.includes(key)) }
+  })
 })
+const firstStandardGroup = computed(() => groups.value.find(group => group.standard.length)?.id)
 const videosOf = Object.fromEntries(dmzKeys.map(key => [key.id, keyVideos(key)]))
 const heldIn = (keys: Key[]) => keys.filter(key => marks.value[key.id] === 'held').length
 
@@ -70,41 +75,59 @@ function resetAll() {
   reset()
   confirmReset.value = false
 }
-// Links to #key-<id> mark that card.
-onMounted(() => { target.value = route.hash })
-watch(() => route.hash, hash => { target.value = hash })
+// An existing bookmark (including a global-search hit) must reveal a filtered or folded row.
+function revealHash(hash: string) {
+  const key = dmzKeys.find(item => hash === `#key-${item.id}`)
+  if (key && !shown.value.includes(key)) clearFilters()
+  target.value = hash
+}
+function openSearchMatch() {
+  const key = shown.value[0]
+  if (!query.value.trim() || !key?.rooms[0]?.guide) return
+  const button = document.getElementById(`key-${key.id}`)?.querySelector<HTMLButtonElement>('.pr-toggle')
+  if (button?.getAttribute('aria-expanded') === 'false') button.click()
+  button?.focus()
+}
+onMounted(() => {
+  filtersOpen.value = window.matchMedia('(min-width: 900px)').matches
+  revealHash(route.hash)
+})
+watch(() => route.hash, revealHash)
 </script>
 
 <template>
   <div class="dmz-page">
     <DmzPageHead title="Key tracker" :icon="icon" :checked="DMZ_KEYS_CHECKED" :status="`${dmzKeys.length} keys · ${tally.held} held · ${tally.used} used`">
-      <p class="ks-lede">Every key and locked room in Intel, with the rooms players report on the Hajin Tac-Map. Mark a key Held while it sits in your Stash and Used once its room is open. Each card links to its Intel entry and its room on the map.</p>
+      <p class="ks-lede">Find the door for a key, or search a room to see what opens it. Mark a key Held in your Stash or Used after opening the room.</p>
     </DmzPageHead>
 
     <div class="ks-tools">
       <label class="ks-search">
         <span class="sr-only">Search keys</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-        <input v-model="query" type="search" placeholder="Search keys, rooms, places or a square like F5" autocomplete="off" spellcheck="false">
-      </label>
-      <div class="ks-levels" role="group" aria-label="Show confidence levels">
-        <button v-for="level in intelConfidence" :key="level.id" type="button" class="ks-level dmz-mono" :class="`is-${level.id}`" :aria-pressed="levels.includes(level.id)" :title="level.desc" @click="toggleLevel(level.id)">{{ level.label }}</button>
-      </div>
-    </div>
-    <div class="ks-filters">
-      <div class="ks-seg" role="group" aria-label="Show keys by mark">
-        <button v-for="item in markFilters" :key="item.id" type="button" class="dmz-mono" :aria-pressed="mark === item.id" @click="mark = item.id">{{ item.label }}<span>{{ item.count }}</span></button>
-      </div>
-      <label class="ks-place">
-        <span class="sr-only">Show keys at a place</span>
-        <select v-model="place">
-          <option value="all">All places</option>
-          <option v-for="item in dmzKeyPlaces" :key="item.id" :value="item.id">{{ item.name }} ({{ placeCount(item.id) }})</option>
-          <option value="none">{{ NO_PLACE }} ({{ placeCount('none') }})</option>
-        </select>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        <input v-model="query" type="search" placeholder="Search a key, room or square" autocomplete="off" spellcheck="false" @keydown.enter.prevent="openSearchMatch">
       </label>
     </div>
+    <details class="ks-filter-fold" :open="filtersOpen" @toggle="filtersOpen = ($event.currentTarget as HTMLDetailsElement).open">
+      <summary>Filters<span v-if="place !== 'all'"> · {{ placeName(place) }}</span><span v-if="mark !== 'all'"> · {{ mark === 'none' ? 'Unmarked' : markLabel(mark) }}</span></summary>
+      <div class="ks-filters">
+        <div class="ks-levels" role="group" aria-label="Show confidence levels">
+          <button v-for="level in intelConfidence" :key="level.id" type="button" class="ks-level dmz-mono" :class="`is-${level.id}`" :aria-pressed="levels.includes(level.id)" :title="level.desc" @click="toggleLevel(level.id)">{{ level.label }}</button>
+        </div>
+        <div class="ks-seg" role="group" aria-label="Show keys by mark">
+          <button v-for="item in markFilters" :key="item.id" type="button" class="dmz-mono" :aria-pressed="mark === item.id" @click="mark = item.id">{{ item.label }}<span>{{ item.count }}</span></button>
+        </div>
+        <label class="ks-place">
+          <span class="sr-only">Show keys at a place</span>
+          <select v-model="place">
+            <option value="all">All places</option>
+            <option v-for="item in dmzKeyPlaces" :key="item.id" :value="item.id">{{ item.name }} ({{ placeCount(item.id) }})</option>
+            <option value="none">{{ NO_PLACE }} ({{ placeCount('none') }})</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </label>
+      </div>
+    </details>
 
     <div class="ks-layout">
       <div class="ks-results">
@@ -112,16 +135,17 @@ watch(() => route.hash, hash => { target.value = hash })
           {{ shown.length === dmzKeys.length ? `Showing all ${shown.length} keys` : `${shown.length} of ${dmzKeys.length} keys` }}
           <button v-if="filtered" type="button" class="ks-clear" @click="clearFilters">Clear filters</button>
         </p>
-        <p v-if="shown.length" class="ks-legend">Ordered by what openings have shown. In each place, top hauls come first, then steady and starter ones, then keys not rated yet. An opening is a published video or write-up of the room with what was inside, and one opening can be luck.</p>
 
         <section v-for="group in groups" :key="group.id" class="ks-group" :aria-labelledby="`ks-h-${group.id}`">
           <header class="ks-group-head">
             <h2 :id="`ks-h-${group.id}`">{{ group.name }}</h2>
             <p class="dmz-mono">{{ group.keys.length }} key{{ group.keys.length > 1 ? 's' : '' }}<template v-if="heldIn(group.keys)"> · {{ heldIn(group.keys) }} held</template></p>
           </header>
-          <div class="ks-grid">
+          <DmzPrisonRooms v-if="group.reviewed.length" :items="group.reviewed" :target="target" :searching="Boolean(query.trim()) || mark !== 'all'" />
+          <p v-if="group.id === firstStandardGroup" class="ks-legend">Ordered by what openings have shown. Top hauls come first, followed by steady, starter and unrated keys.</p>
+          <div v-if="group.standard.length" class="ks-grid">
             <article
-              v-for="key in group.keys" :id="`key-${key.id}`" :key="key.id" class="ks-key"
+              v-for="key in group.standard" :id="`key-${key.id}`" :key="key.id" class="ks-key"
               :class="{ 'is-held': marks[key.id] === 'held', 'is-used': marks[key.id] === 'used', 'is-target': target === `#key-${key.id}` }"
             >
               <header class="ks-key-head dmz-mono">
@@ -176,13 +200,13 @@ watch(() => route.hash, hash => { target.value = hash })
           <p>No keys match {{ query.trim() ? `“${query.trim()}”` : 'these filters' }}.</p>
           <button type="button" class="dmz-pill dmz-pill--ghost" @click="clearFilters">Clear filters</button>
         </div>
-        <p class="ks-foot dmz-mono">Squares come from key cards and guides. A dashed square is the place's own, where no square is reported for the room.</p>
+        <p class="ks-foot dmz-mono">Prison search squares cover the whole reported area. On other key cards, a dashed square is the named place’s grid reference.</p>
       </div>
 
       <div class="ks-side">
         <section class="dmz-panel dmz-section">
           <span class="dmz-label dmz-mono">How keys work</span>
-          <p>Keys open locked loot rooms around Hajin, and each key's in-game description names its grid square. You can keep keys in your Stash between deployments.</p>
+          <p>Keys open locked loot rooms around Hajin. An in-game key description may name a grid square. You can keep keys in your Stash between deployments.</p>
           <p>Some keys are spent after one use, such as the Gun Store Weapons Locker key. Lieutenants can drop a key to their own loot room.</p>
           <p>Labels follow Intel: Official comes from Activision, Confirmed has two independent sources or in-game proof, and Reported has one source so far.</p>
           <span class="dmz-label dmz-mono ks-more-label">More on keys and doors</span>
@@ -207,6 +231,9 @@ watch(() => route.hash, hash => { target.value = hash })
 <style scoped>
 .ks-lede { max-width: 46rem; margin: 1rem 0 0; color: #dcd9cb; font-size: 1.0625rem; }
 
+.ks-filter-fold { margin-top: 0.35rem; }
+.ks-filter-fold summary { width: fit-content; min-height: 2.75rem; padding: 0.55rem 0.25rem; color: var(--dz-ink-2); cursor: pointer; }
+.ks-filter-fold summary:focus-visible { outline: 2px solid var(--dz-accent); }
 .ks-tools, .ks-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .ks-tools { margin-top: 1.75rem; }
 .ks-filters { margin-top: 0.75rem; }

@@ -246,7 +246,10 @@ test('every reported site gets a drawn spot on the art, as precise as its source
     if (report.side) assert.ok(Math.abs(off - SIDE_STEPS[report.dist || 'short']) < 1 || (report.precision === 'near' && report.squares?.includes(report.square) && off < SIDE_STEPS.long + hajinMap.grid.cell), report.id)
     if (report.side && report.dist !== 'same-building') assert.equal(report.precision, 'near', report.id)
     else if (service) assert.deepEqual([report.precision, off < 30], ['exact', true], report.id)
-    else if (!report.anchor) assert.equal(report.precision, 'square', report.id)
+    else if (!report.anchor || report.gridOnly) {
+      assert.equal(report.precision, 'square', report.id)
+      assert.deepEqual(report.at, squareCentre(report.squares[0]).map(Math.round), report.id)
+    }
     else if (['fortress', 'compound'].includes(hajinPin(report.anchor).layer)) assert.deepEqual([report.precision, off < 30], ['building', true], report.id)
     else {
       assert.equal(report.precision, 'place', report.id)

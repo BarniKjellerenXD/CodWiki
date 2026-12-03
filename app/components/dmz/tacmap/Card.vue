@@ -102,33 +102,36 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
       <button type="button" class="tc-text" @click="emit('close')">Close</button>
     </div>
     <h3 ref="headingRef" tabindex="-1">{{ report.name }}</h3>
-    <p class="tc-meta dmz-mono">
-      <span class="tc-tier" :class="`is-${report.tier}`">{{ report.below ? `In ${report.below}` : report.moves ? 'Moves around' : precisionOf(report.precision).label }}</span>
-      <span class="tc-conf" :class="`is-${report.confidence}`">{{ intelConfidenceLabel(report.confidence) }}</span>
-      <span v-if="report.threat" class="tc-threat" :data-threat="threatClass(report.threat)">{{ report.threat }} threat</span>
-    </p>
-    <div class="tc-where">
-      <p class="tc-label"><strong>{{ siteLabel(report) }}</strong></p>
-      <p class="tc-square dmz-mono">{{ squareLine(report) }}</p>
-      <p v-if="!compact" class="tc-hint">{{ report.below ? `Underground in ${report.below}, not on the Hajin surface. The marker shows the lift down.` : report.moves ? 'It roams or moves between matches, so look around the ground shown.' : precisionOf(report.precision).desc }}</p>
-      <p v-if="compact" class="tc-clamp">{{ report.where }}</p>
-    </div>
-    <div v-if="key" class="tc-key">
-      <span class="tc-key-name">Opens with <strong>{{ key.name }}</strong></span>
-      <div class="tc-key-marks" role="group" :aria-label="`Key tracker: ${key.name}`">
-        <button type="button" :aria-pressed="mark === 'held'" @click="setMark(key.id, 'held')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS['key-room']" /></svg>Held</button>
-        <button type="button" :aria-pressed="mark === 'used'" @click="setMark(key.id, 'used')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS.held" /></svg>Used</button>
+    <DmzRoomGuide v-if="report.access" :id="report.id" on-map :compact="compact" />
+    <template v-else>
+      <p class="tc-meta dmz-mono">
+        <span class="tc-tier" :class="`is-${report.tier}`">{{ report.below ? `In ${report.below}` : report.moves ? 'Moves around' : precisionOf(report.precision).label }}</span>
+        <span class="tc-conf" :class="`is-${report.confidence}`">{{ intelConfidenceLabel(report.confidence) }}</span>
+        <span v-if="report.threat" class="tc-threat" :data-threat="threatClass(report.threat)">{{ report.threat }} threat</span>
+      </p>
+      <div class="tc-where">
+        <p class="tc-label"><strong>{{ siteLabel(report) }}</strong></p>
+        <p class="tc-square dmz-mono">{{ squareLine(report) }}</p>
+        <p v-if="!compact" class="tc-hint">{{ report.below ? `Underground in ${report.below}, not on the Hajin surface. The marker shows the lift down.` : report.moves ? 'It roams or moves between matches, so look around the ground shown.' : precisionOf(report.precision).desc }}</p>
+        <p v-if="compact" class="tc-clamp">{{ report.where }}</p>
       </div>
-      <NuxtLink v-if="!compact" class="tc-key-link" :to="`/dmz/stash#key-${key.id}`">Key tracker →</NuxtLink>
-    </div>
+      <div v-if="key" class="tc-key">
+        <span class="tc-key-name">Opens with <strong>{{ key.name }}</strong></span>
+        <div class="tc-key-marks" role="group" :aria-label="`Key tracker: ${key.name}`">
+          <button type="button" :aria-pressed="mark === 'held'" @click="setMark(key.id, 'held')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS['key-room']" /></svg>Held</button>
+          <button type="button" :aria-pressed="mark === 'used'" @click="setMark(key.id, 'used')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS.held" /></svg>Used</button>
+        </div>
+        <NuxtLink v-if="!compact" class="tc-key-link" :to="`/dmz/stash#key-${key.id}`">Key tracker →</NuxtLink>
+      </div>
+    </template>
     <div class="tc-actions">
       <button v-if="compact" type="button" class="tc-action is-main" @click="emit('more')">More</button>
       <button v-if="report.tier !== 'pinned'" type="button" class="tc-action" @click="emit('area')">Show the area</button>
-      <button v-else type="button" class="tc-action" @click="emit('zoom')">Zoom to</button>
+      <button v-else type="button" class="tc-action" @click="emit('zoom')">{{ report.access ? 'Center fortress' : 'Zoom to' }}</button>
       <button type="button" class="tc-action" @click="emit('copy')">Copy link</button>
       <span v-if="copied" class="tc-copied" role="status">{{ copied }}</span>
     </div>
-    <template v-if="!compact">
+    <template v-if="!compact && !report.access">
       <p v-if="report.anchor" class="tc-line">In <button type="button" class="tc-link" @click="emit('select', report.anchor)">{{ placeName(report.anchor) }}</button><template v-if="report.top !== report.anchor && placeName(report.top)">, <button type="button" class="tc-link" @click="emit('select', report.top)">{{ placeName(report.top) }}</button></template></p>
       <div class="tc-block">
         <h4 class="dmz-mono">What sources say</h4>

@@ -20484,12 +20484,12 @@
   },
   {
     "id": "dmz-intel:citadel-south-wing-supply-room",
-    "name": "Citadel South Wing Supply Room",
+    "name": "The Citadel South Wing key",
     "map": "",
-    "kind": "Locked room",
+    "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-citadel-south-wing-supply-room",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms supply room south wing citadel mentioned launch-day location video"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms opens exterior entrance south wing citadel keypad inside controls cells separately"
   },
   {
     "id": "dmz-intel:prison-encampment-storage",

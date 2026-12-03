@@ -21,6 +21,7 @@ const title = (id: string) => dmzBriefingSections.find(section => section.id ===
 
     <section id="lobbies" class="dmz-section">
       <h2>{{ title('lobbies') }}</h2>
+      <p>Since Season 1 Reloaded, Hajin offers Neutral PvE, where other Operators are friendly, and Contested PvP, where squads can fight each other. Entering X01 enables PvP even when you start in Neutral. <a href="https://www.callofduty.com/blog/2026/12/call-of-duty-modern-warfare-4-warzone-season-1-reloaded-announcement">Call of Duty’s Season 1 Reloaded announcement</a>.</p>
       <p>Each match holds up to 60 players: 20 squads of up to 3. Matchmaking tries to pair squads of the same size, and solo players get a Stealth Meter. Proximity chat is on, so nearby squads can hear you.</p>
       <p>The AI enemy is North Korean forces. There are no player factions. Your stash persists between matches and no hard wipes are planned; Operators can be retired or prestiged instead.</p>
     </section>

@@ -3,10 +3,50 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { hajinLayers, hajinPin, hajinPins, hajinReports, hajinRoutes, hajinThreatSeeds, hajinMap, MAP_SECTIONS, QUICK_FINDS, LEGACY_LAYERS, PLACE_REACH, REPORT_MOVED, resolvePinId, TIERS, squareOf } from '../shared/dmz-map.mjs'
 import { siteLabel, squareLine, reportArea, tierCounts, pxPerUnit, groupSites, fanOffsets, FAN_MAX, searchMap, listGroups, normalizePrefs, prefsToSave, readPrefs } from '../shared/dmz-map-view.mjs'
-import { dmzKeys, keyOfReport } from '../shared/dmz-keys.mjs'
+import { dmzKeys, filterKeys, keyOfReport } from '../shared/dmz-keys.mjs'
 
 const PLACES = new Set(['poi', 'fortress', 'area', 'compound'])
 const ids = JSON.parse(fs.readFileSync(new URL('./fixtures/hajin-ids.json', import.meta.url)))
+
+test('prison room aliases resolve to the same lock through the tracker, the map and saved IDs', () => {
+  for (const [query, id] of [
+    ['officers only', 'the-citadel-main-control-room'],
+    ['main control room key', 'the-citadel-main-control-room'],
+    ['security station', 'the-citadel-secondary-control-room'],
+    ['south block armoury', 'south-block-armory-the-citadel'],
+    ["kang's key", 'kangs-arms-incinerator'],
+    ['K-9 battery', 'k9-core-terminal-room-citadel-east-wing'],
+    ['Citadel South Wing Supply Room', 'the-citadel-south-wing'],
+    ['ordnance shed', 'prison-encampment-storage'],
+    ['silo 1', 'silo-01-bunker-room-north-of-14th-political-prison'],
+  ]) {
+    const first = filterKeys(dmzKeys, { query })[0]
+    assert.equal(first, keyOfReport(id), query)
+    assert.equal(searchMap(query).items[0]?.id, id, query)
+  }
+  assert.equal(keyOfReport('the-citadel-south-wing').id, 'citadel-south-wing-supply-room')
+})
+
+test('the reviewed prison locks resolve to the official fortress or a sourced search square', () => {
+  const reviewed = hajinReports.filter(item => item.top === '14th-political-prison' && item.access)
+  const fortress = hajinPin('fortress-the-citadel')
+  const squares = { 'prison-encampment-storage': 'C3', 'silo-01-bunker-room-north-of-14th-political-prison': 'B2' }
+  assert.equal(reviewed.length, 8)
+  for (const room of reviewed) {
+    assert.ok(room.access.pickup && room.access.evidence && room.sources.length && room.checked)
+    assert.equal(keyOfReport(room.id).rooms[0].guide, room)
+    if (room.access.prerequisite) assert.ok(keyOfReport(room.access.prerequisite))
+    if (room.id in squares) {
+      assert.equal(room.precision, 'square')
+      assert.deepEqual(reportArea(room), { circle: null, squares: [squares[room.id]] })
+    } else {
+      assert.equal(room.precision, 'building')
+      assert.equal(room.anchor, fortress.id)
+      assert.deepEqual(room.at, fortress.at)
+    }
+    assert.doesNotMatch(squareLine(room), /key card/i)
+  }
+})
 
 test('every reported site has a tier its precision allows', () => {
   for (const report of hajinReports) {

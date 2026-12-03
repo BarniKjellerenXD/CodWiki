@@ -16,7 +16,7 @@ import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 // ?layer= shows one layer for the visit; ?view=threat swaps the markers for
 // approximate threat zones; #full is the full-screen map.
 interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[] }
-interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean }
+interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean, access?: object, gridOnly?: boolean }
 interface RouteStop { n: number, at: [number, number], square: string, place: string, dir?: string }
 interface MapRoute { id: string, name: string, summary: string, confidence: string, sources: string[], stops: RouteStop[], path: [number, number][], squares: string[] }
 interface ThreatPart { id: string, name: string, level: string, poi: string, pin: string | null, at: [number, number] | null, hotter?: boolean }
@@ -111,6 +111,7 @@ const selectedPin = computed(() => { const pin = pinIndex.get(selectedId.value);
 const selectedReport = computed(() => reportIndex.get(selectedId.value))
 const selectedRoute = computed(() => routeIndex.get(selectedId.value))
 const selected = computed(() => selectedReport.value?.id || selectedPin.value?.id || selectedRoute.value?.id || '')
+const roomFocus = computed(() => view.value === 'map' && selectedReport.value?.access ? selectedReport.value : undefined)
 
 // Quick finds show only their reported layers for the moment; saved layers stay as they are.
 const heldCount = computed(() => Object.values(marks.value).filter(mark => mark === 'held').length)
@@ -118,7 +119,12 @@ const quickFinds = computed(() => QUICK_FINDS.filter(find => !find.held || heldC
 const focusFind = computed(() => QUICK_FINDS.find(find => find.id === focus.value))
 const inFocus = (report: Report) => { const find = focusFind.value; return !find || (find.layers.includes(report.type) && (!find.held || markOf(report) === 'held')) }
 const reportShown = (report: Report) => (focusFind.value ? inFocus(report) : shown.value.includes(report.type)) && !(hideUsed.value && markOf(report) === 'used')
-const visibleReports = computed(() => view.value === 'threat' ? reports.filter(report => report.id === selected.value) : reports.filter(report => reportShown(report) || report.id === selected.value))
+const visibleReports = computed(() => {
+  // A reviewed door is represented by its official building or the entire sourced square.
+  if (roomFocus.value) return []
+  if (view.value === 'threat') return reports.filter(report => report.id === selected.value && !report.access)
+  return reports.filter(report => reportShown(report) || report.id === selected.value)
+})
 
 // Search: a square lists what sources put there and the places in it; words match in any order.
 const search = computed(() => searchMap(query.value, { held: marks.value }) as any)
@@ -283,13 +289,13 @@ function renderAreas() {
   squareLayer ||= L.layerGroup().addTo(map)
   areaLayer ||= L.layerGroup().addTo(map)
   const squares = new Map<string, string>()
-  if (search.value.square) squares.set(search.value.square, '')
+  if (!roomFocus.value && search.value.square) squares.set(search.value.square, '')
   const report = selectedReport.value
-  if (report) {
+  if (report && (!roomFocus.value || report.gridOnly)) {
     const area = reportArea(report)
     if (area?.circle) L.circle(point(area.circle.at), { radius: area.circle.radius * hajinMap.toArt.scale, pane: 'tmArea', className: 'tm-area', weight: 2, dashArray: '6 6', interactive: false }).addTo(areaLayer)
     const given = report.squares?.length ? report.squares : report.precision === 'square' ? [report.square] : []
-    const tag = report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Key card ${given[0]}` : `Sources: ${given[0]}`
+    const tag = report.access ? `${report.gridOnly ? 'Search square' : 'Fortress square'} ${given[0]}` : report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Key card ${given[0]}` : `Sources: ${given[0]}`
     given.forEach((item, index) => squares.set(item, index ? '' : tag))
   }
   for (const [item, tag] of squares) {
@@ -413,10 +419,11 @@ function renderPlaces() {
   const on = new Set(shown.value)
   const threat = view.value === 'threat'
   const levels = new Set(levelsOn.value)
-  const current = selectedPin.value?.id
+  const current = selectedPin.value?.id || (roomFocus.value?.gridOnly ? undefined : roomFocus.value?.anchor)
   const hits = matchIds.value
   const z = { poi: 10000, fortress: 8000, compound: 6000, area: 4000 } as Record<string, number>
   for (const pin of pins) {
+    if (roomFocus.value && (roomFocus.value.gridOnly || pin.id !== roomFocus.value.anchor)) continue
     const isSelected = pin.id === current || (!!pin.same && pin.same === current)
     // A quick find hides services; places stay as saved so their names remain.
     const visible = threat ? threatPlaces.has(pin.id) : on.has(pin.layer) && (!focusFind.value || PLACES.includes(pin.layer))
@@ -424,7 +431,7 @@ function renderPlaces() {
     const level = threat ? levelOf(pin.id) : undefined
     const tags = threat ? [...(level ? [{ level }] : []), ...[...new Set(hotterIn(pin.id).map(part => part.level))].map(item => ({ level: item, inside: true }))] : []
     const off = threat && !(pin.layer === 'poi' ? threatParts.some(part => part.poi === pin.id && levels.has(part.level)) : !!level && levels.has(level))
-    const dim = (!!hits && !hits.has(pin.id) && !(pin.same && hits.has(pin.same))) || off
+    const dim = (!roomFocus.value && !!hits && !hits.has(pin.id) && !(pin.same && hits.has(pin.same))) || off
     const marker = L.marker(point(pin.at), {
       icon: L.divIcon({ html: placeIcon(pin, isSelected, dim, tags), className: 'tm-marker', iconSize: [22, 22], iconAnchor: [11, 11] }),
       keyboard: true, riseOnHover: true, zIndexOffset: (z[pin.layer] || 0) + (isSelected ? 20000 : 0) + (dim ? -20000 : 0),
@@ -622,7 +629,7 @@ function closeFan(refocus = false) {
 // Routes draw as a line over the art, under the markers.
 function renderRoutes() {
   routeLayer?.clearLayers()
-  if (!map) return
+  if (!map || roomFocus.value) return
   routeLayer ||= L.layerGroup().addTo(map)
   const threat = view.value === 'threat'
   const on = shown.value.includes('route') && !focusFind.value
@@ -675,6 +682,12 @@ function renderAll() {
 
 function frameSelection() {
   if (!map) return
+  const room = roomFocus.value
+  if (room) {
+    if (room.gridOnly) map.fitBounds(areaBounds(room), { ...framePad(), maxZoom: fitZoom + 2.5, ...animate() })
+    else showAt(room.at, fitZoom + 2.25)
+    return
+  }
   const item = selectedRoute.value
   if (item) {
     if (!fromMap) map.fitBounds(L.latLngBounds(item.path.map(at => point(at))), { ...framePad(), maxZoom: fitZoom + 1.5, ...animate() })
@@ -689,6 +702,7 @@ function showArea() {
   const report = selectedReport.value
   if (!map || !report) return
   if (inSheet.value) sheet.value = 'peek'
+  if (roomFocus.value) { nextTick(frameSelection); return }
   nextTick(() => map!.fitBounds(areaBounds(report), { ...framePad(), maxZoom: fitZoom + 1.5, ...animate() }))
 }
 function zoomTo() {
@@ -726,8 +740,7 @@ function toggleLevel(level: string) {
 }
 function close() {
   const id = selected.value
-  select('')
-  nextTick(() => (elements.get(id) || elements.get(groupOf.get(id) || ''))?.focus({ preventScroll: true }))
+  select('').then(() => nextTick(() => (elements.get(id) || elements.get(groupOf.get(id) || '') || searchRef.value)?.focus({ preventScroll: true })))
 }
 function showDetails() {
   if (inSheet.value) { sheet.value = 'full'; return }
@@ -735,6 +748,7 @@ function showDetails() {
 }
 
 function toggleFocus(id: string) {
+  if (roomFocus.value) select('')
   focus.value = focus.value === id ? '' : id
   panelGroup.value = null
   listLayer.value = ''
@@ -790,6 +804,7 @@ function openLinkedLayer() {
 }
 let layersOpener: HTMLElement | null = null
 function toggleLayers(event?: Event) {
+  if (!layersOpen.value && roomFocus.value) select('')
   layersOpener = (event?.currentTarget as HTMLElement | null) || null
   layersOpen.value = !layersOpen.value
   if (layersOpen.value) nextTick(() => layersRef.value?.focus())
@@ -993,7 +1008,7 @@ watch(selectedId, () => {
   activeStop.value = 0
   // Picking a site opens its group's fan; picking anything else closes it.
   const report = selectedReport.value
-  fanMember.value = report ? report.id : ''
+  fanMember.value = report && !roomFocus.value ? report.id : ''
   if (report && panelGroup.value && !panelGroup.value.members.includes(report.id)) panelGroup.value = null
   // The card opens at the top of the panel, so bring the panel back up to it.
   if (selected.value && panelRef.value) panelRef.value.scrollTop = 0
@@ -1016,13 +1031,14 @@ watch([shown, focus, hideUsed, marks], () => renderAll(), { deep: true })
 watch(view, () => { layersOpen.value = false; renderAll() })
 watch(levelsOn, () => { renderZones(); renderPlaces(); save() })
 watch(query, () => {
+  if (roomFocus.value && query.value.trim()) select('')
   clearTimeout(queryTimer)
   queryTimer = setTimeout(() => {
     renderPlaces()
     renderSites()
     renderAreas()
     renderRoutes()
-    if (search.value.square && map) map.fitBounds(squareBounds(search.value.square), { ...framePad(), maxZoom: fitZoom + 1.25, ...animate() })
+    if (search.value.square && map && !roomFocus.value) map.fitBounds(squareBounds(search.value.square), { ...framePad(), maxZoom: fitZoom + 1.25, ...animate() })
   }, 120)
   if (query.value.trim()) { panelGroup.value = null; listLayer.value = '' }
 })
@@ -1052,7 +1068,7 @@ onMounted(async () => {
   revealSelection()
   showForVisit(linkedLayer.value)
   // A link to a site opens its group's fan, as picking it does.
-  fanMember.value = selectedReport.value?.id || ''
+  fanMember.value = roomFocus.value ? '' : selectedReport.value?.id || ''
   measureNarrow()
   sizeObserver = new ResizeObserver(measureNarrow)
   sizeObserver.observe(rootRef.value!)
@@ -1131,9 +1147,9 @@ const PRECISION_HELP = [
         <label class="tm-search">
           <span class="sr-only">Search the Tac-Map</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-          <input ref="searchRef" v-model="query" type="search" placeholder="Search keys, bosses, exfils, places or a square (H6)" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @focus="inSheet && (sheet = 'full')">
+          <input ref="searchRef" v-model="query" type="search" placeholder="Search keys, bosses, exfils, places or a square (H6)" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @focus="inSheet && (sheet = 'full')" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
         </label>
-        <div class="tm-quick" role="group" aria-label="Quick finds">
+        <div v-if="!roomFocus" class="tm-quick" role="group" aria-label="Quick finds">
           <button v-for="find in quickFinds" :key="find.id" type="button" class="tm-q" :data-find="find.id" :disabled="view === 'threat'" :style="{ '--tm-c': layerColor(find.layers[0]!) }" :aria-pressed="focus === find.id" :title="find.id === 'mine' ? 'Rooms for the keys you marked held' : `Show only ${find.label.toLowerCase()} for now`" @click="toggleFocus(find.id)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[find.id === 'mine' ? 'held' : find.layers[0]!]" /></svg>{{ find.label }}<span class="dmz-mono">{{ find.count }}</span>
           </button>
@@ -1141,7 +1157,7 @@ const PRECISION_HELP = [
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5l-9 5l-9-5zM3 13l9 5l9-5" /></svg>{{ view === 'threat' ? 'Levels' : 'Layers' }}<span class="dmz-mono">{{ view === 'threat' ? levelsOn.length : shown.length }}</span>
           </button>
         </div>
-        <div v-if="view === 'map' && visit.length" class="tm-visit">
+        <div v-if="view === 'map' && visit.length && !roomFocus" class="tm-visit">
           <button v-for="id in visit" :key="id" type="button" :style="{ '--tm-c': layerColor(id) }" :title="`On for this visit only; your saved layers stay as they were. Tap to hide ${hajinLayer(id)!.label.toLowerCase()}.`" @click="hideVisit(id)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[id]" /></svg>
             <span>Showing: {{ hajinLayer(id)!.label }}</span>
@@ -1166,7 +1182,11 @@ const PRECISION_HELP = [
             <button v-if="inSheet" ref="hudLayersRef" type="button" class="tm-hud-btn" aria-controls="tm-layers" :aria-expanded="layersOpen" @click="toggleLayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5l-9 5l-9-5zM3 13l9 5l9-5" /></svg><span>Layers</span></button>
             <span v-if="cursor && !touch" class="tm-cursor dmz-mono" aria-hidden="true">Square {{ cursor }}</span>
           </div>
-          <div v-if="focusFind && view === 'map'" class="tm-only">
+          <div v-if="roomFocus" class="tm-only">
+            <span>{{ roomFocus.gridOnly ? `Approximate · square ${roomFocus.squares?.join(' / ')}` : 'The Citadel · building only' }}</span>
+            <button type="button" aria-label="Close room focus and show other sites" @click="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </div>
+          <div v-else-if="focusFind && view === 'map'" class="tm-only">
             <span>Only: {{ focusFind.id === 'mine' ? 'My keys' : focusFind.label }}</span>
             <button type="button" :aria-label="`Stop showing only ${focusFind.label.toLowerCase()}`" @click="clearFocusFromPill(focusFind.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           </div>
@@ -1191,7 +1211,7 @@ const PRECISION_HELP = [
           </div>
           <p v-else-if="imageLoading" class="tm-loading dmz-mono" role="status">Loading Tac-Map…</p>
         </div>
-        <div v-if="!full" class="tm-legend">
+        <div v-if="!full && !roomFocus" class="tm-legend">
           <template v-if="view === 'threat'">
             <span class="tm-legend-edge"><i aria-hidden="true" />Rated higher inside, spot not mapped</span>
             <span class="tm-legend-none"><i aria-hidden="true" />No official rating</span>
@@ -1215,7 +1235,7 @@ const PRECISION_HELP = [
             v-if="selected" :id="selected" ref="cardRef" :view="view" :compact="inSheet && sheet === 'peek'" :copied="copyMessage" :active-stop="activeStop"
             @close="close" @select="pick" @zoom="zoomTo" @area="showArea" @copy="copyLink" @more="showMore" @stop="focusStop"
           />
-          <template v-if="!(inSheet && sheet === 'peek' && selected)">
+          <template v-if="!roomFocus && !(inSheet && sheet === 'peek' && selected)">
             <template v-if="view === 'threat' && !searching">
               <div class="tm-results-head"><h3 class="dmz-mono">Threat by part</h3><span class="dmz-mono">{{ threatGroups.reduce((sum, group) => sum + group.parts.length, 0) }}</span></div>
               <p v-if="!threatGroups.length" class="tm-empty">Every threat level is switched off. Turn one on under Levels.</p>

@@ -30,6 +30,7 @@ function roomOf(report) {
   const pin = report.anchor ? hajinPin(report.anchor) : undefined
   return {
     report: report.id, name: bare(report.name), where: report.where, confidence: report.confidence,
+    ...(report.access ? { guide: report } : {}),
     // A room with no square of its own falls back to its place's square.
     squares: report.squares || (pin ? [pin.square] : []), placeSquare: !report.squares && !!pin,
     ...(pin ? { place: pin.id, placeName: pin.name, area: topPlace(pin).id, areaName: topPlace(pin).name } : {}),
@@ -140,9 +141,15 @@ export function keyVideos(key) {
 }
 
 export function keySearchText(key) {
-  return [key.name, key.type, key.rarity, key.placeName, ...key.rooms.flatMap(room => [room.name, room.where, room.placeName, room.areaName, ...room.squares])]
-    .filter(Boolean).join(' ').toLowerCase()
+  return normalizeKeySearch([key.name, key.type, key.rarity, key.placeName, ...key.rooms.flatMap(room =>
+    [room.name, room.where, room.placeName, room.areaName, ...room.squares, ...roomSearchNames(room)])].filter(Boolean).join(' '))
 }
+
+// The tracker, global search and Tac-Map all recognize the same door and item names.
+export function roomSearchNames(room) {
+  return room.guide ? [room.guide.name, room.guide.key, ...room.guide.access.aliases].filter(Boolean) : []
+}
+const normalizeKeySearch = text => text.toLowerCase().replace(/['’]/g, '').replace(/[-‐‑]/g, ' ')
 
 // A grid square such as "F5" lists every key with a room in it; other text must
 // match every word. mark: all | held | used | none. place: a place id, 'all', or
@@ -150,12 +157,17 @@ export function keySearchText(key) {
 export function filterKeys(keys, { query = '', mark = 'all', place = 'all', confidence = null, marks = {} } = {}) {
   const text = query.trim().toLowerCase()
   const square = text.match(/^([a-j])\s*-?\s*([1-9])$/)
-  const words = text.split(/\s+/).filter(Boolean)
-  return keys.filter(key =>
+  const words = normalizeKeySearch(text).split(/\s+/).filter(Boolean)
+  const found = keys.filter(key =>
     (mark === 'all' || (mark === 'none' ? !marks[key.id] : marks[key.id] === mark))
     && (place === 'all' || (place === 'none' ? !keyPlaceIds(key).length : keyPlaceIds(key).includes(place)))
     && (!confidence || confidence.includes(key.confidence))
     && (square ? keySquares(key).includes(`${square[1].toUpperCase()}${square[2]}`) : words.every(word => keySearchText(key).includes(word))))
+  if (!words.length || square) return found
+  // A key can be mentioned as loot in a different room. Put the named door first.
+  const named = key => [key.name, ...key.rooms.flatMap(room => [room.name, ...roomSearchNames(room)])]
+    .filter(Boolean).some(name => words.every(word => normalizeKeySearch(name).includes(word)))
+  return found.sort((a, b) => Number(named(b)) - Number(named(a)))
 }
 
 export const DMZ_KEYS_KEY = 'codwiki-dmz-keys-v1'

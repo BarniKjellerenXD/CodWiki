@@ -3066,14 +3066,14 @@ export const intelData = [
     confidence: 'reported', sources: ['youtube-watch-45'],
   },
   {
-    id: 'citadel-south-wing-supply-room', category: 'keys', type: 'Locked room', name: 'Citadel South Wing Supply Room',
-    summary: 'A supply room in the South Wing of the Citadel, mentioned in a launch-day location video.',
+    id: 'citadel-south-wing-supply-room', category: 'keys', type: 'Key', name: 'The Citadel South Wing key',
+    summary: 'Opens the exterior entrance to the South Wing of the Citadel. The keypad inside controls the cells separately.',
     details: [
       ['Location', 'The Citadel, 14th Political Prison'],
       ['Rarity', 'Uncommon (key: The Citadel South Wing)'],
     ],
-    note: 'Where the rest of the cell code spawns was still unknown.',
-    confidence: 'confirmed', sources: ['youtube-watch-44', 'dmzcodex-the-citadel-south-wing', 'reddit-prison-south-wing', 'youtube-q5ckdywb0mw'], updated: '2026-10-22',
+    note: 'Older CodWiki links called this the Citadel South Wing Supply Room.',
+    confidence: 'confirmed', sources: ['youtube-watch-44', 'dmzcodex-the-citadel-south-wing', 'reddit-prison-south-wing', 'youtube-q5ckdywb0mw'], updated: '2026-12-03',
   },
   {
     id: 'prison-encampment-storage', category: 'keys', type: 'Key', name: 'Prison Encampment Storage',
@@ -3082,8 +3082,8 @@ export const intelData = [
       ['Location', '14th Political Prison (HIGH threat), south-east side of the camp'],
       ['Rarity', 'Rare'],
     ],
-    note: 'Not the lock for the Citadel South Wing. The ordnance storage and the Ordnance Shed are probably the same lock, though no source says so. Key source and contents not established yet. The prison sits in C3; DMZ Codex maps the storage area at C2.',
-    confidence: 'confirmed', sources: ['dmzcodex-items-prison-encampment-storage', 'dmzradar-keys', 'reddit-1xdrqma'], added: '2026-10-24',
+    note: 'DMZ Codex gives C3 as the search square and shows the named lock on the wooden double doors. The precise map position and the Ordnance Shed name remain unverified.',
+    confidence: 'confirmed', sources: ['dmzcodex-items-prison-encampment-storage', 'dmzradar-keys', 'reddit-1xdrqma'], updated: '2026-12-03',
   },
   {
     id: 'mirae-electrical-room', category: 'keys', type: 'Key', name: 'Mirae Electrical Room',

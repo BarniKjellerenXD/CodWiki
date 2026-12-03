@@ -249,7 +249,9 @@ function siteOf(report) {
   const service = report.service ? pinById.get(report.service) : undefined
   const anchor = report.anchor ? pinById.get(report.anchor) : undefined
   const base = service || anchor
-  if (!base) return { at: squareCentre(report.squares[0]).map(Math.round), precision: 'square' }
+  // A named parent puts a room in the place index. A grid-only report still
+  // frames the whole sourced square, independent of that parent's marker.
+  if (!base || report.gridOnly) return { at: squareCentre(report.squares[0]).map(Math.round), precision: 'square' }
   const step = REPORT_SIDES.indexOf(report.side)
   // Compass sides clockwise from north; official y grows southward.
   const angle = step * Math.PI / 4, length = SIDE_STEPS[report.dist] || SIDE_STEPS.short
@@ -287,6 +289,8 @@ export const hajinReports = mapReports.map(report => {
   const tier = report.moves ? 'approx' : precisionOf(site.precision).tier
   return { ...report, ...(intel ? { intel } : {}), ...site, tier, square: squareOf(site.at), top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
 })
+const reportById = new Map(hajinReports.map(report => [report.id, report]))
+export const hajinReport = id => reportById.get(id)
 // Report ids that research merges renamed or folded into another, so old ?pin= links still open.
 export const REPORT_MOVED = {
   'lost-supply-drop-spot-under-the-hajin-river-bridge-c7': 'lost-supply-drop-spot-under-the-hajin-river-bridge-deadtown',
