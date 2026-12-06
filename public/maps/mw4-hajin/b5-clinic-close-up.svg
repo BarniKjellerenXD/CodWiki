@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="146 597 104 83" width="104" height="83">
+  <title>Approximate B5 clinic close-up</title>
+  <defs>
+    <clipPath id="frame"><rect x="146.5" y="597.5" width="103" height="82" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect x="146" y="597" width="104" height="83" fill="#192522"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M241 597 226 615 211 632 204 641 Q200 651 205 680 M204 641 Q199 646 188 645 L169 646" stroke="#101b19" stroke-width="8"/>
+      <path d="M241 597 226 615 211 632 204 641 Q200 651 205 680 M204 641 Q199 646 188 645 L169 646" stroke="#58645b" stroke-width="4.5"/>
+    </g>
+    <g fill="#35453e" stroke="#81928a" stroke-width="0.8">
+      <rect x="176" y="617" width="12" height="11" rx="0.8" transform="rotate(-42 182 622.5)"/>
+      <rect x="163" y="628" width="13" height="12" rx="0.8" transform="rotate(-42 169.5 634)"/>
+      <circle cx="162" cy="650" r="4.5"/>
+      <rect x="177" y="650" width="19" height="16" rx="1"/>
+      <rect x="210" y="611" width="12" height="12" rx="0.8" transform="rotate(-42 216 617)"/>
+      <rect x="222" y="629" width="20" height="10" rx="0.8" transform="rotate(43 232 634)"/>
+      <rect x="216" y="646" width="13" height="8" rx="0.8" transform="rotate(18 222.5 650)"/>
+    </g>
+    <rect x="192" y="623" width="16" height="16" rx="0.9" transform="rotate(-42 200 631)" fill="#49644b" stroke="#c0eea2" stroke-width="1.2"/>
+    <g font-family="system-ui, sans-serif" font-weight="650" text-anchor="middle">
+      <text x="151" y="606" font-size="5.7" text-anchor="start" fill="#e2ece5">Approx.</text>
+      <text x="186" y="673" font-size="5.2" fill="#e2ece5">Admin Complex No. 2</text>
+      <text x="241" y="608" font-size="5.2" fill="#e2ece5">N</text>
+      <path d="m241 610.5 -2.1 5.3 2.1 -1.25 2.1 1.25z" fill="#e2ece5"/>
+    </g>
+  </g>
+  <rect x="146.5" y="597.5" width="103" height="82" rx="3" fill="none" stroke="#9ba99c" stroke-width="1"/>
+</svg>

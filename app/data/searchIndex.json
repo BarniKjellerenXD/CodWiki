@@ -18368,6 +18368,69 @@
     "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G8"
   },
   {
+    "id": "dmz-hajin:area-the-fortress-prison-yard",
+    "name": "The Fortress Prison Yard",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-the-fortress-prison-yard#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map B3"
+  },
+  {
+    "id": "dmz-hajin:area-air-base-bunker",
+    "name": "Air Base Bunker",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-air-base-bunker#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map B6"
+  },
+  {
+    "id": "dmz-hajin:area-south-korean-border-zone",
+    "name": "South Korean Border Zone",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-south-korean-border-zone#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map I5"
+  },
+  {
+    "id": "dmz-hajin:area-nenshin-tech-complex",
+    "name": "Netshin Tech Complex",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-nenshin-tech-complex#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G6"
+  },
+  {
+    "id": "dmz-hajin:area-minsok-art-school",
+    "name": "Minsok Art School",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-minsok-art-school#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G7"
+  },
+  {
+    "id": "dmz-hajin:area-theatre",
+    "name": "Theatre",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-theatre#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G7"
+  },
+  {
+    "id": "dmz-hajin:area-jinseo-park-towers",
+    "name": "Jinseo Park Towers",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · Hajin named area",
+    "route": "/dmz/hajin?pin=area-jinseo-park-towers#map",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map H8"
+  },
+  {
     "id": "dmz-hajin:bubun-yard",
     "name": "Bubun Yard",
     "map": "",
@@ -18383,7 +18446,7 @@
     "kind": "Location",
     "context": "Modern Warfare 4 · DMZ · Hajin route",
     "route": "/dmz/hajin?pin=route-delta-to-dbn#map",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction route path run video stops Compound Delta East of Songdo Wharf Compound Echo East of Wolves Stadium Wolves Stadium South of Wolves Stadium Compound Bravo Compound Alpha West of Daesong Ridge Cheonwang Peak Array South-east of Compound Charlie Compound Charlie Cheongun Village NuriGO Mall DBN Headquarters H5 I7 H7 G7 F7 G8 F8 E7 E5 D5 E4 F4 G6"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction route path run video stops Compound Delta East of Songdo Wharf Compound Echo East of Wolves Stadium Wolves Stadium South of Wolves Stadium Compound Bravo Compound Alpha West of Daesong Ridge Cheonwang Peak Array South-east of Compound Charlie Compound Charlie Cheongun Village NuriGO Mall North-west of DBN Headquarters H5 I7 H7 G7 F7 G8 F8 E7 E5 D5 E4 F4 G6"
   },
   {
     "id": "dmz-hajin:threat-zones",
@@ -18401,7 +18464,7 @@
     "kind": "Location",
     "context": "Modern Warfare 4 · DMZ · X01 · C2",
     "route": "/dmz/x01?area=deep-vault#areas",
-    "keywords": "mw4 dmz x01 black site C2 Vault gate The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. The grid points to the approach, not the rooms below."
+    "keywords": "mw4 dmz x01 black site C2 Vault gate The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. Select a room to see its approximate approach on the shared vault outline."
   },
   {
     "id": "dmz-x01:supply-depot",

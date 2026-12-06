@@ -8,6 +8,24 @@ import { dmzKeys, filterKeys, keyOfReport } from '../shared/dmz-keys.mjs'
 const PLACES = new Set(['poi', 'fortress', 'area', 'compound'])
 const ids = JSON.parse(fs.readFileSync(new URL('./fixtures/hajin-ids.json', import.meta.url)))
 
+test('registered threat places resolve by name and alias without duplicate landmark results', () => {
+  for (const [query, id] of [
+    ['netshin tech complex', 'area-nenshin-tech-complex'],
+    ['nenshin tech complex', 'area-nenshin-tech-complex'],
+    ['minsok art', 'area-minsok-art-school'],
+    ['theater', 'area-theatre'],
+    ['jinseo park towers', 'area-jinseo-park-towers'],
+    ['the fortress prison yard', 'area-the-fortress-prison-yard'],
+    ['south korean border zone', 'area-south-korean-border-zone'],
+    ['air base bunker entrances', 'air-base-bunker-entrances'],
+  ]) {
+    const hit = searchMap(query).items[0]
+    assert.equal(hit?.id, id, query)
+    assert.ok(!searchMap(query).items.some(result => result.item.namedArea === id), query)
+  }
+  assert.equal(searchMap('nenshin it room').items[0]?.id, 'nenshin-it-room')
+})
+
 test('prison room aliases resolve to the same lock through the tracker, the map and saved IDs', () => {
   for (const [query, id] of [
     ['officers only', 'the-citadel-main-control-room'],

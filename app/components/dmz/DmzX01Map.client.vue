@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { x01Areas, x01Centers, x01Stairs } from '#shared/dmz-x01.mjs'
 
 const props = defineProps<{
-  floor: string, area?: string, site?: string,
+  floor: string, interior: boolean, area?: string, site?: string,
   markers: { id: string, area: string, name: string, kind: string, precision: string, at: number[] }[],
 }>()
 const emit = defineEmits<{
@@ -19,11 +19,25 @@ let observer: ResizeObserver
 const centers: Record<string, number[]> = x01Centers
 const currentMarker = () => props.markers.find(m => m.id === props.site)
 const point = (p: number[]) => L.latLng(-p[1]!, p[0]!)
-const bounds = L.latLngBounds([[-1100, 0], [0, 1200]])
-function fit() { map?.fitBounds(bounds, { animate: false }) }
+const facilityBounds = L.latLngBounds([[-1100, 0], [0, 1200]])
+// vault-wing.svg uses the same east/south coordinates as both full plans.
+const wingBounds = L.latLngBounds([[-328, 175], [-98, 405]])
+const extent = () => props.interior ? wingBounds : facilityBounds
+function fit() { map?.fitBounds(extent(), { animate: false }) }
 function focus() {
+  if (map && props.interior) {
+    fit()
+    const marker = currentMarker()
+    if (marker) {
+      const center = map.project(map.getCenter())
+      const target = map.project(point(marker.at))
+      // Keep the selected approach away from the controls without losing the wing.
+      map.panTo(map.unproject(center.add(target.subtract(center).multiplyBy(.38))), { animate: false })
+    }
+    return
+  }
   const pos = currentMarker()?.at || centers[props.area || '']
-  if (map && pos) map.setView(point(pos), Math.max(map.getZoom(), currentMarker() ? 0.6 : map.getBoundsZoom(bounds) + .45), { animate: false })
+  if (map && pos) map.setView(point(pos), Math.max(map.getZoom(), currentMarker() ? 0.6 : map.getBoundsZoom(facilityBounds) + .45), { animate: false })
 }
 // Keep map symbols on their measured coordinates. Move the labels instead.
 // The index also lists every destination when a label cannot fit.
@@ -32,7 +46,7 @@ function placeLabels() {
   if (!root) return
   const frame = root.getBoundingClientRect()
   const occupied = [...root.querySelectorAll<HTMLElement>('.x-symbol, .leaflet-control-zoom'),
-    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north')].map(el => el.getBoundingClientRect())
+    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north, .shared')].map(el => el.getBoundingClientRect())
   const labels = Array.from(root.querySelectorAll<HTMLElement>('.x-label'), el => ({
     el, symbol: el.parentElement!.getBoundingClientRect(), size: el.getBoundingClientRect(),
     priority: el.closest('.active') ? 2 : el.closest('.area') ? 1 : 0,
@@ -76,7 +90,7 @@ function draw() {
   function pin(pos: number[], title: string, label: string, kind: string, active: boolean, click: () => void) {
     const html = document.createElement('span')
     html.className = 'x-symbol'
-    html.textContent = kind === 'stairs' ? '⇅' : kind === 'station' ? '■' : kind === 'objective' ? '◎' : kind === 'door' ? '◆' : '●'
+    html.textContent = kind === 'stairs' ? '⇅' : kind === 'exit' ? '↗' : kind === 'station' ? '■' : kind === 'objective' ? '◎' : kind === 'door' ? '◆' : '●'
     if (label) {
       const text = document.createElement('span')
       text.className = 'x-label'
@@ -95,11 +109,11 @@ function draw() {
     })
     marker.on('click', click)
   }
-  if (detailed) for (const p of x01Stairs) {
+  if (detailed && !props.interior) for (const p of x01Stairs) {
     const other = props.floor === 'vault' ? 'warehouse' : 'vault'
     pin(p, 'Stairs · switch to ' + (other === 'vault' ? 'lower' : 'upper') + ' floor', '', 'stairs', false, () => { keepPosition = true; emit('change', other) })
   }
-  for (const a of x01Areas) {
+  for (const a of props.interior ? [] : x01Areas) {
     if (a.floor !== props.floor && a.id !== 'power-generators') continue
     const active = props.area === a.id && !currentMarker()
     // A facility can cover its area dot (especially Medical Wing).
@@ -120,14 +134,17 @@ function draw() {
 function floorArt() {
   if (!map) return
   base?.remove()
-  base = L.imageOverlay('/dmz/x01/' + props.floor + '.svg', bounds, { alt: 'X01 floor plan' }).addTo(map)
+  const art = props.interior ? 'vault-wing' : props.floor
+  base = L.imageOverlay('/dmz/x01/' + art + '.svg', extent(), {
+    alt: props.interior ? 'Shared Deep Vault outline' : 'X01 floor plan',
+  }).addTo(map)
   draw()
 }
 watch(host, element => {
   if (!element || map) return
   map = L.map(element, {
     crs: L.CRS.Simple, minZoom: -3, maxZoom: 2.5, zoomSnap: .1, zoomDelta: .6,
-    maxBounds: bounds.pad(.45), maxBoundsViscosity: .9, attributionControl: false, zoomAnimation: false,
+    maxBounds: extent().pad(.45), maxBoundsViscosity: .9, attributionControl: false, zoomAnimation: false,
   })
   marks = L.layerGroup().addTo(map)
   fit()
@@ -138,7 +155,9 @@ watch(host, element => {
   observer = new ResizeObserver(() => { map?.invalidateSize(); draw() })
   observer.observe(element)
 }, { flush: 'post' })
-watch(() => props.floor, () => {
+watch(() => [props.floor, props.interior] as const, ([floor, interior], [oldFloor, oldInterior]) => {
+  if (floor === oldFloor && interior === oldInterior) return
+  map?.setMaxBounds(extent().pad(.45))
   if (!keepPosition) fit()
   keepPosition = false
   floorArt()
@@ -149,8 +168,9 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 
 <template>
   <div class="frame">
-    <div ref="host" class="canvas" role="region" aria-label="X01 interactive floor plan" />
-    <button class="fit" type="button" @click="fit">Fit floor</button>
+    <div ref="host" class="canvas" role="region" :aria-label="interior ? 'Deep Vault shared outline' : 'X01 interactive floor plan'" />
+    <span v-if="interior" class="shared">Shared outline</span>
+    <button class="fit" type="button" @click="fit">{{ interior ? 'Fit vault' : 'Fit floor' }}</button>
     <span class="north" aria-hidden="true">↑ N</span>
   </div>
 </template>
@@ -158,6 +178,7 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 <style scoped>
 .frame { position: relative; isolation: isolate; }
 .canvas { height: clamp(390px, 64svh, 740px); background-color: #0c1617; background-image: radial-gradient(#364444 1px, transparent 1px); background-size: 21px 21px; }
+.shared { position: absolute; z-index: 500; top: 16px; left: 54px; padding: .3rem .38rem; color: #c6e4d9; background: #102120ed; font: 600 .77rem/1.2 system-ui; pointer-events: none; }
 .fit, .north { position: absolute; z-index: 500; top: 12px; right: 12px; color: white; background: #162324; padding: .55rem .75rem; border: 1px solid #81938a; }
 .north { top: auto; bottom: 10px; border: none; pointer-events: none; font-size: .85rem; }
 .canvas :deep(.x-pin) { display: grid; place-items: center; color: #e2f3ec; }
@@ -165,6 +186,7 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 .canvas :deep(.x-label) { position: absolute; visibility: hidden; white-space: nowrap; background: #0b1518ed; padding: 3px 5px; border-radius: 3px; color: white; font: 650 13px/1.15 system-ui; }
 
 .canvas :deep(.door .x-symbol) { color: #ffc35e; width: 22px; height: 22px; border-radius: 4px; }
+.canvas :deep(.exit .x-symbol) { color: #72e5ff; width: 22px; height: 22px; font-size: 17px; border-radius: 4px; }
 .canvas :deep(.station .x-symbol), .canvas :deep(.objective .x-symbol) { width: 22px; height: 22px; color: #9ce7cc; font-size: 15px; }
 .canvas :deep(.station .x-symbol) { border-radius: 4px; }
 .canvas :deep(.objective .x-symbol) { border-style: dashed; }

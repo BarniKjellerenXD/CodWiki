@@ -77,3 +77,18 @@ test('lookup records preserve real source IDs and do not point to nonexistent Ha
   }
   for (const sources of Object.values(keyPickupEvidence)) for (const id of sources) assert.ok(anySource(id), id)
 })
+
+test('material aliases and parent districts still lead to the more specific named areas', () => {
+  for (const [query, id] of [
+    ['Nenshin Comms Module', 'area-nenshin-tech-complex'],
+    ['The Grid Comms Module', 'area-nenshin-tech-complex'],
+    ['Changsan Air Base PCB', 'area-air-base-bunker'],
+    ['Prison Yard Nitro', 'area-the-fortress-prison-yard'],
+  ]) {
+    const [{ item }] = searchLookupItems(query)
+    assert.equal(itemMapSpots(item, query)[0].href, '/dmz/hajin?pin=' + id + '#map')
+  }
+  assert.match(itemMapSpots(searchLookupItems('Argonaut Armor')[0].item)[0].href, /site=vault-core/)
+  assert.deepEqual(filterKeys(dmzKeys, { query: 'vault entrance' }).map(k => k.id).sort(),
+    [106, 301, 406].map(n => 'x01-deep-vault-' + n))
+})

@@ -93,11 +93,38 @@ test('AI markers summarize only enabled ratings and never invent a subarea posit
     assert.deepEqual(rating, { level: hajinPin(id).threat, major: true })
   }
   assert.equal(threatMarkers([]).size, 0)
-  assert.deepEqual([...threatMarkers(['Extreme'], true).keys()].sort(), ['chang-san-air-base', 'the-grid'])
+  assert.deepEqual([...threatMarkers(['Extreme'], true).keys()].sort(), ['area-air-base-bunker', 'area-nenshin-tech-complex', 'chang-san-air-base', 'the-grid'])
   assert.equal(threatMarkers(['Low']).get('cheongun-village').level, 'Low')
   assert.deepEqual(threatMarkers(undefined, true).get('fortress-heavenly-luck-casino'), { level: 'High', major: false })
-  for (const name of ['Air Base Bunker', 'Nenshin Tech Complex', 'Russian Border']) {
-    assert.equal(hajinThreatParts.find(part => part.name === name).pin, null)
+  assert.deepEqual(hajinThreatParts.filter(part => !part.pin).map(part => part.name),
+    ['Jeong Loading Dock', 'Russian Border'])
+})
+
+test('surveyed local threat markers preserve the precision and links of their landmark records', () => {
+  for (const [id, square, precision, level] of [
+    ['area-the-fortress-prison-yard', 'B3', 'near', 'High'],
+    ['area-air-base-bunker', 'B6', 'near', 'Extreme'],
+    ['area-south-korean-border-zone', 'I5', 'near', 'Medium'],
+    ['area-nenshin-tech-complex', 'G6', 'building', 'Extreme'],
+    ['area-minsok-art-school', 'G7', 'building', 'Critical'],
+    ['area-theatre', 'G7', 'building', 'Medium'],
+    ['area-jinseo-park-towers', 'H8', 'near', 'Medium'],
+  ]) {
+    const pin = hajinPin(id)
+    const record = hajinReports.find(report => report.namedArea === id)
+    assert.equal(record.id, pin.sourceReport)
+    assert.deepEqual(pin.at, record.at)
+    assert.equal(pin.square, square)
+    assert.equal(pin.precision, precision)
+    assert.ok(pin.review.sources.every(source => mapSources[source]?.url))
+    assert.deepEqual(threatMarkers([level], true).get(id), { level, major: false })
+    assert.ok(!threatMarkers([level]).has(id))
+  }
+  const complex = hajinPin('area-nenshin-tech-complex')
+  for (const id of ['nenshin-it-room', 'rozes-highrise-armory', 'netshin-security-office', 'jang-ui-nenshin-tech-complex']) {
+    const record = hajinReports.find(report => report.id === id)
+    assert.equal(record.anchor, complex.id)
+    assert.deepEqual(record.at, complex.at)
   }
 })
 
@@ -193,6 +220,8 @@ test('routes cite their video and follow the confidence rules', () => {
   const delta = hajinRoutes.find(route => route.id === 'route-delta-to-dbn')
   assert.deepEqual(delta.stops.filter(stop => !stop.dir).map(stop => stop.place).filter(place => hajinPin(place).layer === 'compound'), ['compound-delta', 'compound-echo', 'compound-bravo', 'compound-alpha', 'compound-charlie'])
   assert.equal(delta.stops.at(-1).place, 'dbn-headquarters')
+  assert.equal(routeStopLabel(delta.stops.at(-1)), 'North-west of DBN Headquarters')
+  assert.deepEqual(hajinPin(delta.destination).review.art, [819, 735])
 })
 
 test('the Tac-Map art is the credited, reviewed file', () => {

@@ -15,7 +15,7 @@ export const x01Sources = [
   ['Order footage · X01 page 4', 'https://www.youtube.com/watch?v=X_n9rRvkhvo'],
 ]
 export const x01Areas = [
-  { id: 'deep-vault', name: 'Deep Vault', floor: 'vault', grid: 'C2', hint: 'Vault gate', detail: 'The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. The grid points to the approach, not the rooms below.' },
+  { id: 'deep-vault', name: 'Deep Vault', floor: 'vault', grid: 'C2', hint: 'Vault gate', detail: 'The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. Select a room to see its approximate approach on the shared vault outline.' },
   { id: 'supply-depot', name: 'Supply Depot', floor: 'vault', grid: 'F2', hint: 'Encoder', detail: 'Look for a keycard encoder here. Bring an Encodable Blank Keycard and check the station menu for Executive Access. The Executive Room is in Admin Offices on the other floor.' },
   { id: 'pump-station', name: 'Pump Station', floor: 'vault', grid: 'G3', hint: 'Floor change', detail: 'Use the Pump Station as a landmark near the generators. Players report an ascender here. Check the floor indicator before following an exit icon.' },
   { id: 'medical-wing', name: 'Medical Wing', floor: 'vault', grid: 'C4', hint: 'Emergency exit', detail: 'A Staff Emergency Exfil Keycard opens the shaft here. For the healing Order, collect separate items. Since Reloaded, picking the same drop up again no longer advances the counter.' },

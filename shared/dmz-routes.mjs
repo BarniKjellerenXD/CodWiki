@@ -13,7 +13,8 @@ export const mapRoutes = [
   {
     id: 'route-delta-to-dbn',
     name: 'Compound Delta to DBN Headquarters',
-    summary: 'A long loop from the south edge of the reactor: down the railway to Songdo Wharf, west through Wolves Stadium and the southern compounds, north through Cheonwang Peak Array to Compound Charlie, then east along the Cheongun Village road to NuriGO Mall, ending at DBN Headquarters. It passes five of the six compounds.',
+    destination: 'dbn-headquarters',
+    summary: 'A long loop from the south edge of the reactor: down the railway to Songdo Wharf, west through Wolves Stadium and the southern compounds, north through Cheonwang Peak Array to Compound Charlie, then east along the Cheongun Village road to NuriGO Mall. The traced line ends northwest of DBN Headquarters. It passes five of the six compounds.',
     // How the line was made, shown on the route's card.
     traced: 'Traced from four marked-up Tac-Map screenshots of the route as a player remembered it from the video, then fitted to the map art. The video itself has not been checked against the line, and what the run does at each stop is not recorded here.',
     confidence: 'reported',

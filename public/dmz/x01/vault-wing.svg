@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="175 98 230 230" width="920" height="920">
+  <title>Deep Vault · common north-up outline across stacked levels</title>
+  <desc>Generalized shared footprint with a central gallery, paired side bays and the northwest end chamber. Individual partitions and openings vary.</desc>
+  <defs>
+    <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7L7 0" stroke="#739489" stroke-width=".9"/>
+    </pattern>
+  </defs>
+  <!-- The local gallery axis runs southeast through the common vault landmark. -->
+  <g transform="translate(297 220) rotate(45)" stroke-linejoin="round">
+    <path fill="#2e4945" stroke="#adccc0" stroke-width="1.7"
+      d="M-110 -14H-79V-44H-64V-29H54V-44H69V-19H93V28H69V53H54V39H-64V53H-79V22H-110Z"/>
+    <g fill="#496b62" stroke="#94b9aa" stroke-width="1">
+      <rect x="-109" y="-13" width="32" height="34"/>
+      <rect x="-46" y="-28" width="24" height="23"/>
+      <rect x="-20" y="-28" width="24" height="23"/>
+      <rect x="6" y="-28" width="24" height="23"/>
+      <rect x="-46" y="15" width="24" height="23"/>
+      <rect x="-20" y="15" width="24" height="23"/>
+      <rect x="6" y="15" width="24" height="23"/>
+    </g>
+    <path fill="url(#stripes)" stroke="#78978e" stroke-width="1" d="M-48 0H49V10H-48Z M54 -10H91V27H54Z"/>
+    <path fill="none" stroke="#a2c0b5" stroke-width="1.1" d="M-65 -22V29 M-63 -16H-48V26H-63 M42 -26V-7H32 M42 37V21H32 M55 -9V28 M66 -9V28 M55 2H66 M55 15H66"/>
+    <circle r="4" cy="5" fill="#182c29" stroke="#90b4aa" stroke-width="1.2"/>
+  </g>
+</svg>

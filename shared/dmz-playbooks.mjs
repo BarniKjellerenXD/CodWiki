@@ -628,7 +628,7 @@ export const materialPlaybooks = [
     name: 'Electronic Sensors', rarity: 'Uncommon', hint: 'A grey IT bag in a Cheongun Village office',
     spots: [
       { pin: 'cheongun-village', where: 'The holding-cell building just west of the D50 Radar, in the middle of the village. Clear its guards, then find the office split off by a glass partition.', search: 'The grey IT bag on the desk; it has given a CPU too' },
-      { pin: 'chang-san-air-base', where: 'Inside the air base bunker (Extreme threat).', search: 'IT bags' },
+      { pin: 'area-air-base-bunker', where: 'Inside the air base bunker (Extreme threat).', search: 'IT bags' },
       { pin: 'wolves-stadium', where: 'Listed as a find spot.', search: 'IT bags and computers' },
       { pin: 'imjin-farmland', where: 'Listed as a find spot.', search: 'Shelves' },
     ],
@@ -749,7 +749,7 @@ export const materialPlaybooks = [
   {
     name: 'Printed Circuit Board', rarity: 'Rare', hint: 'The reactor and substations; one find in the Chang-san bunker',
     spots: [
-      { pin: 'chang-san-air-base', where: 'Inside the air base bunker (Extreme threat).', search: 'Loose on a shelf' },
+      { pin: 'area-air-base-bunker', where: 'Inside the air base bunker (Extreme threat).', search: 'Loose on a shelf' },
       { pin: 'haneul-nuclear-reactor', where: 'The game\'s hint (High threat, radiation). No room has been published yet.', search: 'Reactor buildings and electrical rooms' },
     ],
     route: [
@@ -768,7 +768,7 @@ export const materialPlaybooks = [
     spots: [
       { pin: 'nurigo-mall', where: 'The DRC Labs, reported in the lower parking garage under the mall (High threat).', search: 'Chemical storage' },
       { pin: 'imjin-farmland', where: 'The storage tents (Medium threat). Game hint.' },
-      { pin: '14th-political-prison', where: 'The chemical buildings in the prison yard (Critical threat). Game hint.' },
+      { pin: 'area-the-fortress-prison-yard', where: 'Check the chemical buildings in the prison yard. The game hint lists Critical here. Check the current HUD.' },
     ],
     also: ['Colossus\'s drops have included them', 'Gorani\'s backpack has held them', levelReward(47)],
     print: 'Cannot be printed. Volatile Explosives are printed from it.',
@@ -821,7 +821,7 @@ export const materialPlaybooks = [
     spots: [
       { pin: 'deadtown', where: 'The top floors of the hillside buildings on the east side. The safest of the three spots.', search: 'Computers' },
       { pin: 'cheonwang-peak-array', where: 'The server rooms in the TV station buildings (Medium threat).', search: 'Computers and server racks' },
-      { pin: 'the-grid', where: 'Netshin Tech Complex (Extreme threat). Its upper server room is a key-locked loot room.', search: 'Computers and server racks' },
+      { pin: 'area-nenshin-tech-complex', where: 'Netshin Tech Complex (Extreme threat). Its upper server room is a key-locked loot room.', search: 'Computers and server racks' },
     ],
     route: [
       'Start in Deadtown: climb the hillside buildings and check the computers on each top floor.',

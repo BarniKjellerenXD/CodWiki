@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { dmzOrders, dmzStations } from '#shared/dmz.mjs'
 import { dmzKeys, rankKey } from '#shared/dmz-keys.mjs'
-import { x01Facilities, x01PointForSite, x01PointSources, rankX01Point } from '#shared/dmz-x01-points.mjs'
+import { vaultStops, x01Facilities, x01PointForSite, x01PointSources, rankX01Point } from '#shared/dmz-x01-points.mjs'
 import { x01KeySources } from '#shared/dmz-x01-keys.mjs'
 import { x01Areas, x01Floors, x01Matches, x01Sources, x01Approaches, x01FloorFor } from '#shared/dmz-x01.mjs'
 
@@ -36,20 +36,29 @@ const visible = computed(() => x01Areas.filter(a => a.floor === floor.value || a
 const nearby = computed(() => sites.filter(s => s.area === selected.value?.id))
 const doors = computed(() => sites.filter(s => visible.value.some(a => a.id === s.area) && Object.hasOwn(x01Approaches, s.id)))
 const facilities = computed(() => x01Facilities.filter(p => visible.value.some(a => a.id === p.area)))
-const markers = computed(() => [
+const markers = computed(() => point.value?.level ? [point.value] : [
   ...doors.value.map(s => ({ id: s.id, area: s.area, name: s.name, kind: 'door', precision: 'Approximate approach', at: x01Approaches[s.id as keyof typeof x01Approaches] })),
-  ...facilities.value,
+  ...facilities.value.filter(p => !p.level),
 ])
 const matches = computed(() => x01Matches(search.value, keys))
-const matchingSites = computed(() => search.value.trim()
-  ? [
-      ...sites.map(site => ({ site, score: rankKey(site.lookup, search.value) })),
-      ...x01Facilities.map(site => ({ site, score: rankX01Point(site, search.value) })),
-    ]
-    .filter(hit => hit.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map(hit => hit.site)
-  : [])
+// A key and its mapped approach can match different words in the same query.
+// Show that destination once, under the best matching name. Keep distinct
+// destinations for cards used at more than one shaft or encoder.
+const matchingSites = computed(() => {
+  const query = search.value.trim()
+  if (!query) return []
+  const ranked = [
+    ...sites.map(site => ({ site, score: rankKey(site.lookup, query) })),
+    ...x01Facilities.map(site => ({ site, score: rankX01Point(site, query) })),
+  ].filter(hit => hit.score > 0).sort((a, b) => b.score - a.score)
+  const seen = new Set<string>()
+  return ranked.map(hit => hit.site).filter(site => {
+    const id = x01PointForSite(site.id)?.id || site.id
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
+})
 const target = (area?: string, site?: string, level = floor.value) => ({
   path: '/dmz/x01', query: { area, site, floor: !area || area === 'power-generators' ? level : undefined }, hash: '#areas',
 })
@@ -82,15 +91,21 @@ const orders = '/dmz/orders#page-x01-1-5'
       <nav aria-label="X01 floor" class="floors">
         <NuxtLink v-for="f in x01Floors" :key="f.id" :to="target(undefined, undefined, f.id)" :aria-current="floor === f.id ? 'true' : undefined">{{ f.name }}</NuxtLink>
       </nav>
+      <nav v-if="selected?.id === 'deep-vault'" class="vault-nav" aria-label="Deep Vault entrance and stacked rooms">
+        <NuxtLink v-for="stop in vaultStops" :key="stop.id" :to="target(stop.area, stop.keySites?.[0] || stop.id)"
+          :aria-label="stop.level ? stop.name + ' · ' + stop.level : stop.name" :aria-current="point?.id === stop.id ? 'location' : undefined">
+          {{ stop.tab || 'Gate' }}
+        </NuxtLink>
+      </nav>
       <div class="layout">
         <div class="map">
-          <p v-if="point" class="waypoint"><strong>{{ point.name }}</strong> · {{ point.grid }} · {{ point.precision }}<br>
-            <template v-if="point.id === 'vault-gate' && site">Entrance only. {{ site.where }}</template>
-            <template v-else>{{ point.where }}</template>
+          <p v-if="point" class="waypoint"><strong>{{ point.name }}</strong> · {{ point.level ? point.level + ' · Approx. approach' : point.grid + ' · ' + point.precision }}<br>
+            {{ point.where }}
           </p>
           <p v-else-if="site" class="waypoint"><strong>{{ site.name }}</strong> · {{ Object.hasOwn(x01Approaches, site.id) ? 'Approximate approach' : selected?.name + ' area only' }}<br>{{ site.where }}</p>
-          <DmzX01Map :floor="floor" :area="selected?.id" :site="point?.id || site?.id" :markers="markers" @select="select" @change="router.push(target(undefined, undefined, $event))" />
-          <p class="legend">Zoom for <b>◆</b> approaches, <b>■</b> stations, <b>◎</b> search areas and ⇅ stairs. Check the game for exact doors.</p>
+          <DmzX01Map :floor="floor" :interior="!!point?.level" :area="selected?.id" :site="point?.id || site?.id" :markers="markers" @select="select" @change="router.push(target(undefined, undefined, $event))" />
+          <p v-if="point?.level" class="legend">The diamond marks the player in a room capture. The game uses one outline for these levels. Walls can differ.</p>
+          <p v-else class="legend">Zoom for <b>◆</b> approaches, <b>■</b> stations, <b>↗</b> possible lifts, <b>◎</b> search areas and ⇅ stairs. Check the game for exact doors.</p>
         </div>
         <article class="readout" aria-live="polite">
           <template v-if="selected">
@@ -100,8 +115,7 @@ const orders = '/dmz/orders#page-x01-1-5'
               <h2>{{ point.name }}</h2>
               <NuxtLink v-if="site" :to="track(site.key)">Track {{ site.name }} →</NuxtLink>
               <template v-for="s in relatedKeys" :key="s.id">
-                <NuxtLink v-if="point.id === 'vault-gate'" :to="target(s.area, s.id)">{{ s.name }} directions →</NuxtLink>
-                <NuxtLink v-else :to="track(s.key)">Track {{ s.name }} →</NuxtLink>
+                <NuxtLink :to="track(s.key)">Track {{ s.name }} →</NuxtLink>
               </template>
               <NuxtLink v-for="s in alternativeSites" :key="s.id" :to="target(s.area, s.id)">Also at {{ x01PointForSite(s.id)?.name || s.name }} →</NuxtLink>
               <NuxtLink v-for="s in encodedRooms" :key="s.id" :to="target(s.area, s.id)">Find {{ s.name }} →</NuxtLink>
@@ -122,7 +136,7 @@ const orders = '/dmz/orders#page-x01-1-5'
             <template v-else>
               <h2>{{ selected.hint }}</h2>
               <p>{{ selected.detail }}</p>
-              <NuxtLink v-for="p in facilities.filter(p => p.area === selected?.id && !p.keySites?.length)" :key="p.id" :to="target(p.area, p.id)">{{ p.name }} →</NuxtLink>
+              <NuxtLink v-for="p in facilities.filter(p => p.area === selected?.id && !p.keySites?.length && !p.level)" :key="p.id" :to="target(p.area, p.id)">{{ p.name }} →</NuxtLink>
               <NuxtLink v-for="s in nearby" :key="s.id" :to="target(s.area, s.id)">{{ s.name }} · {{ x01PointForSite(s.id)?.name || (Object.hasOwn(x01Approaches, s.id) ? 'show approach' : 'directions') }} →</NuxtLink>
             </template>
           </template>
@@ -132,7 +146,11 @@ const orders = '/dmz/orders#page-x01-1-5'
               <NuxtLink v-for="a in visible" :key="a.id" :to="target(a.id)">{{ a.name }}</NuxtLink>
             </nav>
             <h3>Stations, exits and objectives</h3>
-            <NuxtLink v-for="p in facilities" :key="p.id" :to="target(p.area, p.id)">{{ p.name }} · {{ p.grid }} →</NuxtLink>
+            <NuxtLink v-for="p in facilities.filter(p => !p.level)" :key="p.id" :to="target(p.area, p.id)">{{ p.name }} · {{ p.grid }} →</NuxtLink>
+            <template v-if="floor === 'vault'">
+              <h3>Inside Deep Vault</h3>
+              <NuxtLink v-for="p in facilities.filter(p => p.level)" :key="p.id" :to="target(p.area, p.keySites?.[0] || p.id)">{{ p.name }} · {{ p.level }} →</NuxtLink>
+            </template>
             <h3>Door approaches</h3>
             <NuxtLink v-for="d in doors" :key="d.id" :to="target(d.area, d.id)">{{ d.name }} →</NuxtLink>
           </template>
@@ -148,7 +166,7 @@ const orders = '/dmz/orders#page-x01-1-5'
     <details class="dmz-section evidence">
       <summary>Sources and map accuracy</summary>
       <p>Checked 6 December 2026. CodWiki drew these plans using landmarks visible in both sets of Tac-Map captures. The striped spaces and interior blocks help orient you. Small partitions, openings and changes in elevation are simplified. The two floors share a scale and alignment.</p>
-      <p>Gold diamonds mark approaches estimated from room footage and map pings. Stations, exits and search areas link to their own evidence. Unlocated destinations open the surrounding area or the shared vault approach. Deep Vault has additional lab levels beyond the mapped approach. Guides sometimes use adjacent grid squares. Check the room sign.</p>
+      <p>Gold diamonds mark approaches estimated from room footage and map pings. Stations, exits and search areas link to their own evidence. Archive Closet opens its surrounding area. Deep Vault room views use a common footprint. Only the selected level’s observation is shown. Exit lifts vary by match. Guides sometimes use adjacent grid squares. Check the room sign.</p>
       <ul><li v-for="[name, url] in x01Sources" :key="url"><a :href="url">{{ name }}</a></li>
         <li v-for="s in x01KeySources" :key="s.url"><a :href="s.url">{{ s.label }}</a></li>
       </ul>
@@ -166,6 +184,9 @@ const orders = '/dmz/orders#page-x01-1-5'
 .floors { display: flex; gap: .35rem; margin: .5rem 0; }
 .floors a { flex: 1; text-align: center; border: 1px solid var(--dz-line-strong); background: #141c1b; color: var(--dz-ink); text-decoration: none; padding: .7rem .2rem; }
 .floors a[aria-current] { border-color: var(--dz-accent); background: #362e1f; box-shadow: inset 0 -3px var(--dz-accent); }
+.vault-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .2rem; margin-bottom: .45rem; }
+.vault-nav a { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--dz-line-strong); background: #141c1b; text-decoration: none; font-size: .92rem; }
+.vault-nav a[aria-current] { background: #ffd17d; color: #151a19; font-weight: 750; }
 .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); align-items: start; gap: 1rem; margin-bottom: .8rem; }
 .x01 .waypoint { max-width: none; padding: .5rem .7rem; background: #182525; font-size: .93rem; }
 .legend { font-size: .88rem; color: var(--dz-muted); }

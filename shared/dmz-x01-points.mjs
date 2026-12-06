@@ -10,6 +10,9 @@ export const x01PointSources = {
   staff: ['COD Central · emergency shaft footage', 'https://codcentral.net/mw4-dmz/items/staff-emergency-exfil-keycard/'],
   gate106: ['COD Central · gate approach with 106', 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-106-keycard/'],
   gate301: ['COD Central · gate approach with 301', 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-301-keycard/'],
+  room202: ['COD Central · level 2 room and minimap', 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-202-code/'],
+  room406: ['COD Central · level 4 room and minimap', 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-406-keycard/'],
+  core: ['COD Central · Core Room locker views', 'https://codcentral.net/blog/mw4-dmz-x01-vault-drc-locker-key/'],
   plans: ['Mission Key · both facility floors', 'https://missionkey.io/mw4/dmz/x01/map/'],
 }
 
@@ -30,10 +33,52 @@ export const x01Facilities = [
   },
   {
     id: 'vault-gate', area: 'deep-vault', at: [376, 304], kind: 'door',
-    name: 'Deep Vault gate', grid: 'near D3', precision: 'Approximate approach',
-    where: 'The gate is at the southeast end of the vault wing. Cards 106, 301 and 406 share this entrance. Their separate rooms below are unmapped.',
-    aliases: ['vault entrance', 'main gate'], keySites: ['x01-deep-vault-106-site-1', 'x01-deep-vault-301-site-1', 'x01-deep-vault-406-site-1'],
+    name: 'Deep Vault gate', grid: 'near D3', precision: 'Approach',
+    where: 'Use card 106, 301 or 406 here, then take the lift down.',
+    aliases: ['vault entrance', 'main gate', 'gate'],
     orders: ['x01-complete-defusal'], sources: ['gate106', 'gate301', 'plans'],
+  },
+  {
+    id: 'vault-106', area: 'deep-vault', at: [323, 236], kind: 'door', level: 'Level 1', tab: '106',
+    name: 'Room 106', grid: 'D2', precision: 'Approximate approach',
+    where: 'Ride down from the gate. Follow the corridor past the stairwell marked 1.',
+    aliases: ['lab 1', 'level 1', 'Deep Vault 106'], keySites: ['x01-deep-vault-106-site-1'], sources: ['gate106', 'plans'],
+  },
+  {
+    id: 'vault-202', area: 'deep-vault', at: [284, 227], kind: 'door', level: 'Level 2', tab: '202',
+    name: 'Room 202', grid: 'C2', precision: 'Approximate approach',
+    where: 'Follow the red stripe past Room 203 on level 2. This room has no keycard.',
+    aliases: ['lab 2', 'level 2', 'Deep Vault 202'], sources: ['room202', 'plans'],
+  },
+  {
+    id: 'vault-301', area: 'deep-vault', at: [267, 213], kind: 'door', level: 'Level 3', tab: '301',
+    name: 'Room 301', grid: 'C2', precision: 'Approximate approach',
+    where: 'Follow the railing past Rooms 303 and 302 on level 3.',
+    aliases: ['lab 3', 'level 3', 'Deep Vault 301'], keySites: ['x01-deep-vault-301-site-1'], sources: ['gate301', 'plans'],
+  },
+  {
+    id: 'vault-406', area: 'deep-vault', at: [320, 238], kind: 'door', level: 'Level 4', tab: '406',
+    name: 'Room 406', grid: 'D2', precision: 'Approximate approach',
+    where: 'Follow the railing on level 4. Room 106 is above this spot.',
+    aliases: ['lab 4', 'level 4', 'Deep Vault 406'], keySites: ['x01-deep-vault-406-site-1'], sources: ['room406', 'plans'],
+  },
+  {
+    id: 'vault-core', area: 'deep-vault', at: [228, 141], kind: 'door', level: 'Core Room', tab: 'Core',
+    name: 'DRC locker', grid: 'C2', precision: 'Approximate approach',
+    where: 'Inside the Core Room, look at the northwest end. Bring the separate X01 locker key.',
+    aliases: ['Core Room', 'vault locker'], keySites: ['x01-vault-drc-locker-key-site-1'], sources: ['core', 'plans'],
+  },
+  {
+    id: 'tech-lift', area: 'tech-lab', at: [508, 460], kind: 'exit',
+    name: 'Tech Lab lift', grid: 'E4', precision: 'Rotating exit',
+    where: 'West side of Tech Lab. Check the live Tac Map before heading here.',
+    aliases: ['extract', 'exfil lift', 'exit lift', 'First Win'], orders: ['x01-first-win'], sources: ['exits', 'plans'],
+  },
+  {
+    id: 'assembly-lift', area: 'production-assembly', at: [766, 614], kind: 'exit',
+    name: 'Assembly lift', grid: 'G5', precision: 'Rotating exit',
+    where: 'East of Assembly, toward Data Center. Seen as a final exit. Check your live Tac Map.',
+    aliases: ['extract', 'exfil lift', 'exit lift', 'Final Exfil', 'First Win'], orders: ['x01-first-win'], sources: ['exits', 'plans'],
   },
   {
     id: 'supply-encoder', area: 'supply-depot', at: [716, 220], kind: 'station',
@@ -77,11 +122,15 @@ export const x01Facilities = [
     orders: ['x01-water-wading'], sources: ['orders'],
   },
 ]
+// The HUD repeats one footprint across stacked levels. Only the selected
+// level's observation belongs on the detail view. The gate stays on the main plan.
+export const vaultStops = x01Facilities.filter(p => p.id === 'vault-gate' || p.level)
 export const x01PointForSite = id => x01Facilities.find(p => p.id === id || p.keySites?.includes(id))
 export const x01PointLink = p => ({ path: '/dmz/x01', query: { area: p.area, site: p.id }, hash: '#areas' })
 export function rankX01Point(p, query) {
   const text = normalizeLookup(query)
   if (!text) return 0
   if (text === normalizeLookup(p.name)) return 500
+  if (p.id === 'vault-gate' && p.aliases.some(alias => text === normalizeLookup(alias))) return 450
   return rankLookup(query, [p.name, ...(p.aliases || [])], [p.grid, p.area])
 }

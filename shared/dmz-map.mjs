@@ -9,6 +9,7 @@ import { guideSources } from './dmz-guide-sources.mjs'
 import { mapReports, mapReportSources } from './dmz-map-reports.mjs'
 import { mapRoutes, routeSources } from './dmz-routes.mjs'
 import { bubunYard, deadtownUav, HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBankTower, hajinBuildingSources, hajinX01Entrance, registeredServiceArt, reviewedClinics, reviewedFireStations, reviewedFuelSites, reviewedPoliceStations } from './dmz-map-buildings.mjs'
+import { hajinDbnHeadquarters, hajinThreatPlaces, hajinThreatSources } from './dmz-threat-places.mjs'
 
 export const HAJIN_MAP_CHECKED = '6 Dec 2026'
 
@@ -121,7 +122,7 @@ const POI_PARTS = {
   'Cheonwang Peak Array': [['Cheonwang Peak Array', 'Medium']],
   'Haneul Nuclear Reactor': [['Reactor', 'High'], ['South Korean Border Zone', 'Medium']],
   'NuriGO Mall': [['NuriGO East', 'Medium'], ['NuriGO West', 'High']],
-  'The Grid': [['The Grid', 'Critical'], ['Nenshin Tech Complex', 'Extreme'], ['DBN Headquarters', 'Critical'], ['Hanex Bank', 'Critical'], ['Minsok Art School', 'Critical'], ['Construction Zone', 'Critical']],
+  'The Grid': [['The Grid', 'Critical'], ['Netshin Tech Complex', 'Extreme'], ['DBN Headquarters', 'Critical'], ['Hanex Bank', 'Critical'], ['Minsok Art School', 'Critical'], ['Construction Zone', 'Critical']],
   'Songdo Wharf': [['Songdo Wharf', 'Low'], ['Oamsik Turtle Islands', 'Low'], ['Shoreline Station', 'Low']],
   'Wolves Stadium': [['Wolves Stadium', 'Medium'], ['Theatre', 'Medium']],
   'Hajin River Heights': [['Hajin River Heights', 'Medium'], ['South Island', 'Medium'], ['Jinseo Park Towers', 'Medium']],
@@ -141,6 +142,7 @@ const AREA_DESC = {
   'Imjin Suburb': 'A small hamlet of farm workers\' homes by the river, at the foot of a wooded hill near the railway.',
   'Mujin Pass': 'Farmland in a hollow on a main road between two forests, with the hospital to the north and the Array to the south.',
   'Daesong Ridge': 'A rural settlement on a cratered road lined with burned-out APCs, north-east of Imjin Farmland.',
+  'DBN Headquarters': 'The TV tower between Netshin Tech Complex and Hanex Bank. The marker covers the building.',
   'Hanex Bank': 'The main Hanex Bank tower in The Grid, not one of the five street branches. The Hanex Guard Station and the tower vault rooms are separate stops inside it.',
   'Namjin Riverside': 'Hajin\'s southern edge, where abandoned civilian cars cluster near a tunnel by the river\'s South Fork.',
 }
@@ -151,6 +153,8 @@ export const ALIASES = {
   'NuriGO Mall': ['NuriGo Mall', 'NuriGO'], 'Cheonwang Peak Array': ['Cheonwang'], 'The Grid': ['Nenshin', 'Netshin'], 'Songdo Wharf': ['Songdo'],
   'Hajin River Heights': ['River Heights'], 'The Citadel': ['Citadel'], 'Heavenly Luck Casino': ['Heavenly Luck', 'casino', 'Casino'],
   'Admin Complex No. 2': ['Admin Complex'], 'Re-Education Center': ['Re-Education'], 'Rice Mill': ['Imjin Mill'], 'Oamsik Turtle Islands': ['Oamsik'],
+  'Netshin Tech Complex': ['Nenshin Tech Complex', 'Nenshin', 'Netshin'],
+  'Theatre': ['Theater', 'Amphitheatre', 'Amphitheater'],
   'Bubun Yard': ['Buban Yard'],
 }
 // Intel categories that describe places on the map.
@@ -187,6 +191,7 @@ const peak = threats => threats.reduce((top, level) => threatLevels.indexOf(leve
 
 // Places first, so services can name the place they sit in.
 const pins = []
+const reviewedPublisherPlaces = { [HAJIN_BANK_HQ]: hajinBankTower, 'dbn-headquarters': hajinDbnHeadquarters }
 for (const layer of ['poi', 'fortress', 'area', 'compound']) {
   for (const [name, x, y] of OFFICIAL[layer]) {
     const parts = layer === 'poi' ? POI_PARTS[name] : undefined
@@ -194,7 +199,7 @@ for (const layer of ['poi', 'fortress', 'area', 'compound']) {
     const parent = layer !== 'poi' ? PARENT[name] || (layer === 'fortress' ? name : undefined) : undefined
     const threat = parts ? peak(parts.map(([, level]) => level)) : own
     const id = `${layer === 'fortress' ? 'fortress-' : ''}${slug(name)}`
-    const review = id === HAJIN_BANK_HQ ? hajinBankTower : undefined
+    const review = reviewedPublisherPlaces[id]
     const at = review ? fromArt(review.art) : layer === 'compound' ? fromArt(registeredServiceArt(toArt([x, y]))) : [x, y]
     pins.push({
       id, layer, name, at, square: review?.square || squareOf(at),
@@ -206,6 +211,17 @@ for (const layer of ['poi', 'fortress', 'area', 'compound']) {
   }
 }
 const places = [...pins]
+const surveyedPlaces = Object.entries(hajinThreatPlaces).map(([reportId, place]) => {
+  const { name, parent, art, square, precision, where, sources } = place
+  const threat = places.find(pin => pin.id === parent).parts.find(([part]) => part === name)[1]
+  return {
+    id: place.id || `area-${reportId}`, sourceReport: reportId,
+    layer: 'area', name, parent, at: fromArt(art), square, precision, threat, note: where,
+    review: { kind: 'reported', art, square, sources },
+  }
+})
+pins.push(...surveyedPlaces)
+const namedPlaces = [...places, ...surveyedPlaces]
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const reviewedServices = { ...reviewedClinics, ...reviewedFireStations, ...reviewedFuelSites, ...reviewedPoliceStations }
 const serviceNotes = {
@@ -292,6 +308,7 @@ export const REPORT_SIDES = ['north', 'north-east', 'east', 'south-east', 'south
 // nudges the pin and keeps the building's precision.
 export const SIDE_STEPS = { 'same-building': 22, adjacent: 35, short: 90, long: 170 }
 const pinById = new Map(pins.map(pin => [pin.id, pin]))
+const surveyedPlaceByReport = new Map(surveyedPlaces.map(pin => [pin.sourceReport, pin.id]))
 const squareIndex = square => [hajinMap.grid.columns.indexOf(square[0]), Number(square.slice(1)) - 1]
 // The point of a square nearest `at`, kept `inset` units inside its edges.
 function intoSquare(at, square, inset = 40) {
@@ -353,7 +370,8 @@ export const hajinReports = mapReports.map(report => {
   const building = site.precision === 'building' ? pinById.get(site.from) : null
   const square = report.type === 'x01' || report.below === 'X01' ? hajinX01Entrance.square
     : report.placement?.square || (building?.precision === 'building' && building.square) || squareOf(site.at)
-  return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...site, tier, square, top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
+  const namedArea = surveyedPlaceByReport.get(report.id)
+  return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...(namedArea ? { namedArea } : {}), ...site, tier, square, top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
 })
 const reportById = new Map(hajinReports.map(report => [report.id, report]))
 export const hajinReport = id => reportById.get(id)
@@ -379,24 +397,24 @@ function intelFor(names) {
     return patterns.some(pattern => pattern.test(text))
   }).map(entry => entry.id)
 }
-for (const pin of places) {
-  const children = places.filter(other => other !== pin && other.parent === pin.id && other.layer !== 'fortress')
+for (const pin of namedPlaces) {
+  const children = namedPlaces.filter(other => other !== pin && other.parent === pin.id && other.layer !== 'fortress')
   const names = [pin.name, ...(ALIASES[pin.name] || []), ...children.flatMap(child => [child.name, ...(ALIASES[child.name] || [])])]
   const intel = intelFor(names)
   if (intel.length) pin.intel = intel
 }
 
-// Activision lists named areas and starting AI ratings. Only assign a point
-// to a named subarea when it matches a known map label. Unlocated parts remain
-// in their parent location's breakdown, including the separate Russian Border.
+// Documented areas get an indicator only when an in-game label or landmark
+// locates them. Unlocated parts remain in the parent location breakdown.
 const LABEL_PART = { '14th Political Prison': 'Prison', 'Chang-san Air Base': 'Air Base Exterior', 'Deadtown': 'Deadtown Exterior', 'Imjin Farmland': 'Farmland Exterior', 'Haneul Nuclear Reactor': 'Reactor' }
 // Search radii for approximate reports only. AI ratings have no inferred reach.
 export const PLACE_REACH = { poi: 200, area: 140, fortress: 90, compound: 90 }
 export const hajinThreatParts = places.filter(poi => poi.layer === 'poi').flatMap(poi =>
   poi.parts.map(([name, level]) => {
     const place = name === (LABEL_PART[poi.name] || poi.name) ? poi
-      : places.find(other => other.parent === poi.id && other.name === name && !other.same)
-    return { id: `${poi.id}--${slug(name)}`, name, level, poi: poi.id, pin: place?.id || null, at: place?.at || null }
+      : namedPlaces.find(other => other.parent === poi.id && other.name === name && !other.same)
+    const id = name === 'Netshin Tech Complex' ? 'nenshin-tech-complex' : slug(name)
+    return { id: `${poi.id}--${id}`, name, level, poi: poi.id, pin: place?.id || null, at: place?.at || null }
   })
 )
 
@@ -419,14 +437,16 @@ export function threatMarkers(enabled = threatLevels, detailed = false) {
 // which side of it the stop lies. Official y grows southward.
 const AT_PLACE = 100
 const COMPASS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
-function stopAt(at) {
-  const { pin, off } = places.map(pin => ({ pin, off: distance(pin.at, at) })).sort((a, b) => a.off - b.off)[0]
+function stopAt(at, destination) {
+  const target = destination && pinById.get(destination)
+  const { pin, off } = target ? { pin: target, off: distance(target.at, at) }
+    : places.map(pin => ({ pin, off: distance(pin.at, at) })).sort((a, b) => a.off - b.off)[0]
   const dir = off > AT_PLACE ? COMPASS[Math.round(((Math.atan2(at[1] - pin.at[1], at[0] - pin.at[0]) * 180 / Math.PI) + 360) / 45) % 8] : undefined
   return { place: pin.same || pin.id, ...(dir ? { dir } : {}) }
 }
 export const hajinRoutes = mapRoutes.map(route => ({
   ...route,
-  stops: route.stops.map((at, index) => ({ n: index + 1, at, square: squareOf(at), ...stopAt(at) })),
+  stops: route.stops.map((at, index) => ({ n: index + 1, at, square: squareOf(at), ...stopAt(at, index === route.stops.length - 1 ? route.destination : undefined) })),
   squares: [...new Set(route.stops.map(squareOf))],
 }))
 export const hajinRoute = id => hajinRoutes.find(route => route.id === id)
@@ -439,4 +459,4 @@ export const routeStopLabel = stop => {
 export const hajinPins = pins
 export const hajinPin = id => pins.find(pin => pin.id === id)
 // Reports and routes may cite guide-only sources too, videos included.
-export const mapSources = { ...intelSources, ...guideSources, ...mapReportSources, ...routeSources, ...hajinBuildingSources }
+export const mapSources = { ...intelSources, ...guideSources, ...mapReportSources, ...routeSources, ...hajinBuildingSources, ...hajinThreatSources }

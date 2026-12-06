@@ -73,8 +73,10 @@ The DMZHUB layer snapshot is dated November 27. The dmzmap.net page renders its 
 | Lost supply drops | DMZHUB 12 possible markers, COD Central reports 11 from runs. The existing 11 reports stay, including grid-only sightings. A twelfth distinct live site was not independently established. |
 | Train and tram stations | DMZHUB lists three of each plus a tram route. Existing six stops retained after name and line cross-check. Network stop-by-stop geometry still needs a captured run. |
 | X01 transfer | Both community maps index the transfer. Existing elevator compound and deep link retained. This record concerns the Hajin surface. |
-| Routes | Existing Compound Delta to DBN route remains the attributed, hand-drawn route. The source footage did not yield a fresh trace. |
+| Routes | Existing Compound Delta to DBN route remains the attributed, hand-drawn route. The trace ends northwest of the corrected DBN building. The source footage did not yield a fresh trace. |
 | Spawn, hazards and other reference-only categories | Competitor maps include more player spawn, hazard and hidden-route layers. No developer-defined geometry or current independent capture supported full new layers. Player locations depend on deployment and radiation can vary during a deployment. Story start squares and sighting history are available. |
+
+See the [seven added named areas](dmz-threat-registration.md) for registration, AI levels and the linked reports that moved with them. The [B5 close-up](dmz-b5.md) documents the new optional local drawing over the fortress emblem.
 
 ## Asset and verification scope
 

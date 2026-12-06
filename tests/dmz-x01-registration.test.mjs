@@ -53,10 +53,10 @@ test('X01 stations, search areas and shared approaches preserve every key destin
     }
     for (const id of p.makes || []) assert.ok(x01Approaches[id], id)
   }
-  for (const n of [106,301,406]) assert.equal(x01PointForSite('x01-deep-vault-' + n + '-site-1').id, 'vault-gate')
+  for (const n of [106,301,406]) assert.equal(x01PointForSite('x01-deep-vault-' + n + '-site-1').id, 'vault-' + n)
   assert.match(x01PointForSite('x01-super-user-data-access-keycard-site-1').precision, /Approach only/)
   assert.deepEqual(rooms.filter(r => !x01Approaches[r.report] && !x01PointForSite(r.report)).map(r => r.report).sort(),
-    ['x01-archive-closet-site-1', 'x01-vault-drc-locker-key-site-1'])
+    ['x01-archive-closet-site-1'])
 })
 
 test('facility names select the correct saved site and the approach square stays separate', async () => {
@@ -78,4 +78,19 @@ test('field printer recipe searches identify the station separately from acquisi
   assert.match(target.action, /printer/i)
   assert.match(target.href, /site=field-printer/)
   assert.doesNotMatch(recipe.get || '', /mezzanine/)
+})
+
+test('stacked vault approaches stay in the shared survey frame and keep distinct levels', async () => {
+  const { vaultStops, x01PointForSite } = await import('../shared/dmz-x01-points.mjs')
+  const wing = readFileSync(new URL('../public/dmz/x01/vault-wing.svg', import.meta.url), 'utf8')
+  assert.match(wing, /viewBox="175 98 230 230"/)
+  assert.doesNotMatch(wing, /<image|href=|<script/)
+  assert.deepEqual(vaultStops.map(p => p.level), [undefined, 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Core Room'])
+  for (const p of vaultStops.filter(p => p.level)) {
+    const [x, y] = p.at
+    assert.ok(x > 175 && x < 405 && y > 98 && y < 328)
+    assert.equal(p.precision, 'Approximate approach')
+  }
+  assert.equal(x01PointForSite('x01-vault-drc-locker-key-site-1').id, 'vault-core')
+  assert.equal(x01PointForSite('vault-202').keySites, undefined)
 })

@@ -192,6 +192,9 @@ export function keyPickup(key) {
 }
 
 export function keyUse(key) {
+  const vault = x01PointForSite(key.rooms[0]?.report)
+  if (vault?.level) return vault.id === 'vault-core' ? 'DRC locker inside the Core Room. The gate needs a separate card.'
+    : `Deep Vault gate near D3 and ${vault.name} on ${vault.level.toLowerCase()}.`
   if (key.id === 'x01-encodable-blank-keycard') return 'Makes a specific access card at an encoder.'
   if (key.id === 'x01-super-user-data-access-keycard') return 'Extract with it for the Water Wading Order.'
   if (key.id === 'police-station-key') return keyDetail(key, 'Opens')
@@ -273,7 +276,11 @@ export function roomSearchNames(room) {
     'x01-audit-room-site-1': ['Audit Officer Access'],
   }
   const facility = room.region === 'x01' && x01PointForSite(room.report)
-  const siteNames = facility ? [facility.name, ...(facility.id.endsWith('-shaft') ? facility.aliases : [])] : []
+  const gate = facility?.level && facility.id !== 'vault-core' && x01PointForSite('vault-gate')
+  const siteNames = facility ? [
+    facility.name, ...(gate ? [gate.name, ...gate.aliases] : []),
+    ...(facility.level || facility.id.endsWith('-shaft') ? facility.aliases : []),
+  ] : []
   return [report?.name, report?.name && bare(report.name), report?.key, ...siteNames, ...aliases, ...(extra[room.report] || [])].filter(Boolean)
 }
 
@@ -289,7 +296,11 @@ export function rankKey(key, query) {
   if (square) {
     if (keySquares(key).includes(square)) return 100
     // Approach and room squares can differ. Preserve the original room labels.
-    return key.rooms.some(room => x01PointForSite(room.report)?.grid.match(/[A-J]\d+/g)?.includes(square)) ? 90 : 0
+    return key.rooms.some(room => {
+      const point = x01PointForSite(room.report)
+      return point?.grid.match(/[A-J]\d+/g)?.includes(square)
+        || (square === 'D3' && point?.level && point.id !== 'vault-core')
+    }) ? 90 : 0
   }
   const names = [key.name, `${key.name} ${key.type}`, key.id, keyDetail(key, 'Door label'),
     ...key.rooms.flatMap(room => [room.name, ...roomSearchNames(room)])]

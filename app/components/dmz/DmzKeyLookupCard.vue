@@ -2,7 +2,7 @@
 import { dmzKeys, keyHaul, keyOfReport, keyPickup, keyPickupEvidence, keyUse, keyVideos, orderedKeyRooms, KEY_MARKS } from '#shared/dmz-keys.mjs'
 import { hajinReport } from '#shared/dmz-map.mjs'
 import { intelEntry, placeLink } from '#shared/dmz-stations.mjs'
-import { x01Facilities, x01PointForSite, x01PointLink } from '#shared/dmz-x01-points.mjs'
+import { x01Facilities, x01PointForSite, x01PointLink, x01PointSources } from '#shared/dmz-x01-points.mjs'
 import { x01Approaches } from '#shared/dmz-x01.mjs'
 
 type Key = (typeof dmzKeys)[number]
@@ -30,9 +30,10 @@ function roomLink(room: Room) {
     : placeLink(room.report)
 }
 function roomLabel(room: Room) {
-  const x01Room = props.item.name.match(/^Deep Vault (\d+)$/)?.[1]
+  const interior = x01PointForSite(room.report)
+  if (interior?.level) return [interior.name, interior.level, interior.grid, 'approximate approach'].join(' · ')
   const door = room.name || hajinReport(room.report)?.name.replace(/\s*\([^)]*\)$/, '')
-    || (x01Room ? `Room ${x01Room}` : props.item.id === 'x01-staff-emergency-exfil-keycard' ? 'Emergency egress shaft' : props.item.name)
+    || (props.item.id === 'x01-staff-emergency-exfil-keycard' ? 'Emergency egress shaft' : props.item.name)
   const parts = [door, room.placeName, room.squares.join(' / ')].filter(Boolean)
   return parts.length ? parts.join(' · ') : 'See location notes'
 }
@@ -46,7 +47,7 @@ const map = computed(() => {
   if (room.value) return {
     href: roomLink(room.value), label: roomLabel(room.value),
     action: room.value.region === 'x01'
-      ? (point.value ? 'Find ' + point.value.name + (point.value.id === 'vault-gate' ? ' ' + point.value.grid : '') : Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
+      ? (point.value ? 'Find ' + point.value.name : Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
       : report.value?.tier === 'pinned' ? 'Show site on map' : 'Show area on map',
   }
   if (props.item.place) return { href: placeLink(props.item.place), label: props.item.placeName, action: 'Show area' }
@@ -64,6 +65,7 @@ const use = computed(() => (point.value?.kind === 'station' ? point.value.where 
     :use="use" :use-label="alternate ? 'Use' : 'Opens'" :map="map"
   >
     <template #actions>
+      <NuxtLink v-if="point?.level" to="/dmz/x01?area=deep-vault&site=vault-gate#areas">Find Deep Vault gate</NuxtLink>
       <NuxtLink v-if="encoder" :to="x01PointLink(encoder)">Make at {{ encoder.name }}</NuxtLink>
       <NuxtLink v-if="printer" :to="x01PointLink(printer)">Find printer</NuxtLink>
       <NuxtLink v-if="executive" :to="roomLink(executive)">Check Executive Room</NuxtLink>
@@ -74,7 +76,12 @@ const use = computed(() => (point.value?.kind === 'station' ? point.value.where 
     <details class="lookup-details">
       <summary>{{ rooms.length > 1 ? `Details & ${rooms.length - 1} more ${rooms.length === 2 ? 'location' : 'locations'}` : 'Details & sources' }}</summary>
       <p v-if="report?.tier === 'approx' || report?.gridOnly">The map marks the reported area. Use the door description below.</p>
-      <p v-if="room?.where">{{ room.where }}</p>
+      <template v-if="point?.level">
+        <p>{{ point.where }} The marker shows an approximate approach on the shared vault outline.</p>
+        <p v-if="room?.squares.length">Room approach near {{ point.grid }}. Other guides index the vault under {{ room.squares.join(' / ') }}.</p>
+        <p v-for="id in point.sources" :key="id"><a :href="x01PointSources[id][1]">{{ x01PointSources[id][0] }}</a></p>
+      </template>
+      <p v-else-if="room?.where">{{ room.where }}</p>
       <p v-if="room?.guide?.access.pickup && room.guide.access.pickup !== keyPickup(item)">{{ room.guide.access.pickup }}</p>
       <p v-if="prerequisite"><NuxtLink :to="`/dmz/stash#key-${prerequisite.id}`">Requires {{ prerequisite.name }}</NuxtLink></p>
       <ul v-if="rooms.length > 1">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { hajinLayer, hajinPins, hajinReports, hajinRoutes, mapSources, precisionOf, squareOf, routeStopLabel } from '#shared/dmz-map.mjs'
+import { hajinLayer, hajinThreatParts, hajinPins, hajinReports, hajinRoutes, mapSources, precisionOf, squareOf, routeStopLabel } from '#shared/dmz-map.mjs'
 import { siteLabel, squareLine } from '#shared/dmz-map-view.mjs'
 import { keyOfReport } from '#shared/dmz-keys.mjs'
 import { dmzIntel, intelSourceSite } from '#shared/dmz-intel.mjs'
@@ -13,8 +13,8 @@ interface Pin { precision?: string, note?: string, id: string, layer: string, na
 interface Source { label: string, url?: string, type?: string }
 interface VideoRef { id: string, at?: string, why: string }
 
-const props = defineProps<{ id: string, compact?: boolean, view: 'map' | 'threat', copied?: string, activeStop?: number }>()
-const emit = defineEmits<{ close: [], select: [id: string], zoom: [], area: [], copy: [], more: [], stop: [stop: any] }>()
+const props = defineProps<{ id: string, compact?: boolean, view: 'map' | 'threat', copied?: string, activeStop?: number, localMap?: 'close-up' | 'base' }>()
+const emit = defineEmits<{ close: [], select: [id: string], zoom: [], area: [], copy: [], more: [], stop: [stop: any], 'toggle-local-map': [] }>()
 
 const PLACES = ['poi', 'fortress', 'area', 'compound']
 const pinIndex = new Map((hajinPins as Pin[]).map(pin => [pin.id, pin]))
@@ -54,7 +54,7 @@ const place = computed(() => {
   const byType = new Map<string, any[]>()
   for (const item of unique) { if (!byType.has(item.type)) byType.set(item.type, []); byType.get(item.type)!.push(item) }
   return {
-    parts: (current.parts || []).map(([name, level]) => ({ name, level, pin: [...pinIndex.values()].find(other => other.name === name && other.layer !== 'poi' && !other.same && (other.parent === current.id || other.id === current.id))?.id })),
+    parts: hajinThreatParts.filter(part => part.poi === current.id),
     inside: (hajinPins as Pin[]).filter(other => other.parent === current.id && PLACES.includes(other.layer) && !other.same),
     services: (hajinPins as Pin[]).filter(other => other.near === current.id),
     reports: [...byType.entries()].map(([type, items]) => ({ type, label: hajinLayer(type)?.label || type, items })),
@@ -100,6 +100,9 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
     <div class="tc-head">
       <span class="tc-glyph" :class="`is-${report.tier}`"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[report.type]" /></svg></span>
       <span class="dmz-label dmz-mono">{{ layer.one }}</span>
+      <button v-if="localMap" type="button" class="tc-text tc-map-choice" data-local-map-toggle @click="emit('toggle-local-map')">
+        {{ localMap === 'close-up' ? 'Base map' : 'Show drawing' }}
+      </button>
       <button type="button" class="tc-text" @click="emit('close')">Close</button>
     </div>
     <h3 ref="headingRef" tabindex="-1">{{ report.name }}</h3>
@@ -163,6 +166,9 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
     <div class="tc-head">
       <span class="tc-glyph is-place" :data-threat="threatClass(pin.threat)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[pin.layer]" /></svg></span>
       <span class="dmz-label dmz-mono">{{ layer.one }}</span>
+      <button v-if="localMap" type="button" class="tc-text tc-map-choice" data-local-map-toggle @click="emit('toggle-local-map')">
+        {{ localMap === 'close-up' ? 'Base map' : 'Show drawing' }}
+      </button>
       <button type="button" class="tc-text" @click="emit('close')">Close</button>
     </div>
     <h3 ref="headingRef" tabindex="-1">{{ PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${layer.one} near ${placeName(pin.near)}` }}</h3>
@@ -170,9 +176,16 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
       <span v-if="pin.square !== squareOf(pin.at)">Reported {{ pin.square }} · map grid {{ squareOf(pin.at) }}</span>
       <span v-else>Square {{ pin.square }}</span>
       <span v-if="pin.threat" class="tc-threat" :data-threat="threatClass(pin.threat)">{{ pin.parts?.length ? 'Peak AI threat' : 'AI threat' }} · {{ pin.threat }}</span>
-      <span v-if="place?.count" class="tc-count">{{ place.count }} reported {{ place.count === 1 ? 'site' : 'sites' }}</span>
+      <span v-if="place?.count && !localMap" class="tc-count">{{ place.count }} reported {{ place.count === 1 ? 'site' : 'sites' }}</span>
     </p>
-    <p v-if="compact && view === 'threat' && pin.parts?.length" class="tc-line">{{ pin.parts.map(([name, level]) => `${name} · ${level}`).join(' / ') }}</p>
+    <select v-if="compact && view === 'threat' && place && place.parts.length > 1"
+      class="tc-local" aria-label="Local AI threat" :value="''"
+      @change="emit('select', ($event.target as HTMLSelectElement).value)">
+      <option disabled value="">Local AI threat · choose an area</option>
+      <option v-for="part in place.parts" :key="part.id" :value="part.pin || part.id" :disabled="!part.pin || part.pin === pin.id">
+        {{ part.name }} · {{ part.level }}{{ !part.pin ? ' (unmapped)' : '' }}
+      </option>
+    </select>
     <p v-if="pin.parent && pin.parent !== pin.id" class="tc-line">In <button type="button" class="tc-link" @click="emit('select', pin.parent)">{{ placeName(pin.parent) }}</button></p>
     <p v-if="pin.note" class="tc-line">{{ pin.note }}</p>
     <p v-else-if="pin.precision === 'near'" class="tc-line">Approximate area. Check nearby buildings.</p>
@@ -292,6 +305,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-note { color: #e7dcc2 !important; font-size: 0.875rem !important; }
 .tc-link { padding: 0; border: 0; background: none; color: var(--dz-ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; text-align: left; }
 .tc-text { min-height: 2.25rem; padding: 0 0.125rem; border: 0; background: none; color: var(--dz-ink); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.tc-map-choice { min-height: 2.75rem; padding-inline: 0.375rem; }
 .tc-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .tc-key-name { flex: 1 1 100%; font-size: 0.95rem; }
 .tc-key-marks { display: inline-flex; gap: 0.375rem; }
@@ -338,6 +352,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-stop-n { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #ff7ac6; color: #1a0b14; font-size: 0.75rem; font-weight: 800; }
 .tc-stops li:is(:first-child, :last-child) .tc-stop-n { background: transparent; color: #ff7ac6; box-shadow: inset 0 0 0 2px #ff7ac6; }
 .tc--compact { gap: 0.5rem; padding: 0.75rem 1rem 0.875rem; }
+.tc-local { width: 100%; min-height: 44px; padding: 0 .55rem; background: #101816; color: inherit; border: 1px solid var(--dz-line-strong); font-size: 1rem; }
 .tc--compact h3 { font-size: 1.15rem; }
 .tc--compact .tc-meta { font-size: 0.65rem !important; }
 .tc--compact .tc-where { padding: 0.5rem 0.625rem; }

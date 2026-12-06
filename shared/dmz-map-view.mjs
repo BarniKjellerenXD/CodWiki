@@ -29,9 +29,11 @@ export function siteLabel(report) {
     case 'building':
       if (report.placement && report.type === 'landmark') return `At ${report.name}`
       return SERVICE_KIND[from.layer] ? `Inside ${serviceName(from)}${side}` : `Somewhere inside ${from.name}${side}`
-    case 'near': return report.side
-      ? `${capital(report.side)} of ${PLACES.includes(from.layer) ? from.name : serviceName(from)}, rough spot`
-      : `Near ${from?.name || `square ${report.square}`}, rough spot`
+    case 'near':
+      if (report.namedArea) return `Near ${report.name}, rough spot`
+      return report.side
+        ? `${capital(report.side)} of ${PLACES.includes(from.layer) ? from.name : serviceName(from)}, rough spot`
+        : `Near ${from?.name || `square ${report.square}`}, rough spot`
     case 'place': return `Somewhere in ${from.name}`
     default: return `Somewhere in square ${report.squares[0]}`
   }
@@ -152,7 +154,10 @@ export function squareOfQuery(query) {
   return match ? `${match[1].toUpperCase()}${match[2]}` : ''
 }
 const aliasesOf = id => ALIASES[placeName(id)] || []
-const reportEntries = hajinReports.map(report => {
+// A named map pin and its older landmark record can describe the same place.
+// Keep the record addressable and search for its distinct name when it has one.
+const searchableReports = hajinReports.filter(report => !report.namedArea || report.name !== placeName(report.namedArea))
+const reportEntries = searchableReports.map(report => {
   const key = keyOfReport(report.id)
   const room = key?.rooms.find(room => room.report === report.id)
   return {
@@ -163,7 +168,7 @@ const reportEntries = hajinReports.map(report => {
   }
 })
 const pinEntries = hajinPins.filter(pin => !pin.same).map(pin => ({
-  kind: 'pin', id: pin.id, item: pin, name: norm(PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${hajinLayer(pin.layer).one} ${placeName(pin.near)}`), named: '',
+  kind: 'pin', id: pin.id, item: pin, name: norm(PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${hajinLayer(pin.layer).one} ${placeName(pin.near)}`), named: norm(aliasesOf(pin.id).join(' ')),
   about: norm([hajinLayer(pin.layer).one, hajinLayer(pin.layer).label, pin.layer === 'bank' ? 'bank branch Hanex vault' : pin.id === 'hanex-bank' ? 'headquarters tower bank HQ' : '', pin.square, ...(pin.parts || []).map(([part]) => part), placeName(pin.near), placeName(pin.parent), ...aliasesOf(pin.id)].join(' ')), where: norm([pin.desc, pin.note].filter(Boolean).join(' ')),
 }))
 const routeEntries = hajinRoutes.map(route => ({
@@ -187,8 +192,8 @@ function rankOf(entry, text, words) {
 export function searchMap(query, { held = {} } = {}) {
   const square = squareOfQuery(query)
   if (square) {
-    const sourced = hajinReports.filter(report => report.squares?.includes(square) || (report.tier !== 'area' && report.square === square))
-    const placeIn = hajinReports.filter(report => !report.squares?.length && !sourced.includes(report) && pinById.get(report.anchor)?.square === square)
+    const sourced = searchableReports.filter(report => report.squares?.includes(square) || (report.tier !== 'area' && report.square === square))
+    const placeIn = searchableReports.filter(report => !report.squares?.length && !sourced.includes(report) && pinById.get(report.anchor)?.square === square)
     return { square, sourced, placeIn, pins: hajinPins.filter(pin => !pin.same && (pin.square === square || squareOf(pin.at) === square)), routes: hajinRoutes.filter(route => route.squares.includes(square)) }
   }
   const text = norm(query).trim()

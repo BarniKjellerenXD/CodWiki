@@ -16,7 +16,7 @@ import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 // ?layer= focuses a layer. ?view=threat adds named AI ratings. Both URLs work
 // in the inline guide and the separate map tab.
 interface Pin { precision?: string, note?: string, id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
-interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean, access?: object, gridOnly?: boolean, bank?: string }
+interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean, access?: object, gridOnly?: boolean, bank?: string, namedArea?: string }
 interface RouteStop { n: number, at: [number, number], square: string, place: string, dir?: string }
 interface MapRoute { id: string, name: string, summary: string, confidence: string, sources: string[], stops: RouteStop[], path: [number, number][], squares: string[] }
 interface ThreatPart { id: string, name: string, level: string, poi: string, pin: string | null, at: [number, number] | null }
@@ -110,6 +110,28 @@ const selectedRoute = computed(() => routeIndex.get(selectedId.value))
 const selected = computed(() => selectedReport.value?.id || selectedPin.value?.id || selectedRoute.value?.id || '')
 const inSheet = computed(() => workspace && narrow.value && panelOpen.value && panelTab.value === 'results' && compactResult.value && !!selected.value)
 const roomFocus = computed(() => view.value === 'map' && selectedReport.value?.access ? selectedReport.value : undefined)
+// Small original drawings reveal buildings covered by baked-in symbols.
+// Bounds are in the same north-up pixel frame as the base. See the B5 and
+// threat registration notes for the observations behind the drawings.
+const closeUps = {
+  b5: {
+    file: 'b5-clinic-close-up.svg', bounds: [146, 597, 250, 680],
+    alt: 'Approximate B5 close-up. The clinic is northeast of Admin Complex No. 2, west of the diagonal access road.',
+  },
+  netshin: {
+    file: 'netshin-close-up.svg', bounds: [748, 708, 850, 763],
+    alt: 'Approximate building footprints in The Grid. Netshin Tech Complex is west of DBN Headquarters.',
+  },
+} as const
+type CloseUp = keyof typeof closeUps
+const closeUp = computed<CloseUp | undefined>(() => {
+  const place = selectedPin.value?.id || selectedReport.value?.namedArea || selectedReport.value?.from
+  if (place === 'clinic-b5' && view.value === 'map') return 'b5'
+  if (place === 'area-nenshin-tech-complex' || place === 'dbn-headquarters' ||
+    (selectedPin.value?.id === 'the-grid' && view.value === 'threat')) return 'netshin'
+})
+const hiddenDrawings = new Set<CloseUp>()
+const shownDrawing = ref<CloseUp>()
 
 // Quick finds temporarily focus a layer, without changing saved preferences.
 const hasHajinKeys = computed(() => reports.some(report => markOf(report) === 'held'))
@@ -125,7 +147,11 @@ const reportShown = (report: Report) => (focusFind.value ? inFocus(report) : sho
 const visibleReports = computed(() => {
   // A reviewed door is represented by its official building or the entire sourced square.
   if (roomFocus.value) return []
-  return distinctBankMarkers(reports.filter(report => reportShown(report) || report.id === selected.value),
+  const namedAreasVisible = !focusFind.value && shown.value.includes('area')
+  return distinctBankMarkers(reports.filter(report => {
+    if (report.id === selected.value) return true
+    return reportShown(report) && !(report.namedArea && namedAreasVisible)
+  }),
     { banksVisible: banksVisible.value, selected: selected.value }) as Report[]
 })
 
@@ -184,6 +210,7 @@ const inPlace = (pin: Pin) => reports.filter(report => report.top === pin.id).le
 // Leaflet
 let map: L.Map | undefined
 let overlay: L.ImageOverlay | undefined
+let drawing: L.ImageOverlay | undefined
 let placeLayer: L.LayerGroup | undefined
 let siteLayer: L.LayerGroup | undefined
 let gridLayer: L.LayerGroup | undefined
@@ -249,6 +276,22 @@ function updateZoom() {
   atMax.value = map.getZoom() >= map.getMaxZoom()
   canvasRef.value?.setAttribute('data-detail', detail())
 }
+// District and building ratings can be less than ten base pixels apart.
+// Allow more magnification for that overlay and direct named-area handoffs.
+const zoomLimit = () => fitZoom + (view.value === 'threat' || closeUp.value === 'netshin' || selectedPin.value?.layer === 'area' ? 4.25 : 2.75)
+function landmarkZoom(at: [number, number]) {
+  let zoom = fitZoom + (inSheet.value ? 2.25 : 1.5)
+  const nearby = view.value === 'threat'
+    ? threatMarkers(levelsOn.value, true).keys()
+    : hajinPins.filter(pin => ['area', 'poi'].includes(pin.layer)).map(pin => pin.id)
+  for (const id of nearby) {
+    const other = pinIndex.get(id)?.at
+    if (!other) continue
+    const distance = Math.hypot(other[0] - at[0], other[1] - at[1])
+    if (distance) zoom = Math.max(zoom, Math.ceil(4 * Math.log2(40 / pxPerUnit(0) / distance)) / 4)
+  }
+  return Math.min(zoomLimit(), zoom)
+}
 function measure() {
   if (!map) return
   // getBoundsZoom clamps to the current limits, so open them first.
@@ -256,7 +299,7 @@ function measure() {
   map.setMaxZoom(8)
   fitZoom = map.getBoundsZoom(imageBounds(), false, L.point(16, 16))
   map.setMinZoom(fitZoom - 0.25)
-  map.setMaxZoom(fitZoom + 2.75)
+  map.setMaxZoom(zoomLimit())
 }
 function fit() {
   if (!map) return
@@ -264,7 +307,15 @@ function fit() {
   map.fitBounds(imageBounds(), { padding: [8, 8], animate: false })
   updateZoom()
 }
-function zoomBy(step: number) { map?.setZoom(map.getZoom() + step, animate()) }
+function zoomBy(step: number) {
+  if (!map) return
+  const zoom = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), map.getZoom() + step))
+  if (inSheet.value && canvasRef.value) {
+    // Keep the middle of the visible strip stationary when the card covers the map center.
+    const { box, top, bottom } = clearStrip()
+    map.setZoomAround(L.point(box.width / 2, (top + bottom) / 2), zoom, animate())
+  } else map.setZoom(zoom, animate())
+}
 
 function renderGrid() {
   gridLayer?.clearLayers()
@@ -415,7 +466,7 @@ function renderPlaces() {
     if (roomFocus.value && (roomFocus.value.gridOnly || pin.id !== roomFocus.value.anchor)) continue
     const isSelected = pin.id === current || (!!pin.same && pin.same === current)
     // A bank and its open vault share a building marker, not two stacked pins.
-    if (selectedReport.value?.bank === pin.id) continue
+    if (selectedReport.value?.bank === pin.id || selectedReport.value?.namedArea === pin.id) continue
     const find = focusFind.value
     const inQuickFind = find?.pins && find.layers.some(id => pinHasLayer(pin, id))
     const rating = ratings.get(pin.id)
@@ -427,7 +478,7 @@ function renderPlaces() {
     const dim = !roomFocus.value && !!hits && !hits.has(pin.id) && !(pin.same && hits.has(pin.same))
     const marker = L.marker(point(pin.at), {
       icon: L.divIcon({ html: placeIcon(pin, isSelected, dim, rating), className: 'tm-marker', iconSize: [22, 22], iconAnchor: [11, 11] }),
-      keyboard: true, riseOnHover: true, zIndexOffset: (z[pin.layer] || 0) + (isSelected ? 20000 : 0) + (dim ? -20000 : 0),
+      keyboard: true, riseOnHover: true, zIndexOffset: (rating && !rating.major ? 10500 : z[pin.layer] || 0) + (isSelected ? 20000 : 0) + (dim ? -20000 : 0),
     })
     if (!PLACES.includes(pin.layer) || pin.same) {
       const tip = document.createElement('span')
@@ -448,7 +499,10 @@ function renderPlaces() {
 // its own tag, more make a chip, and the open chip spreads into a fan.
 function regroup() {
   if (!map) return false
-  const sites = visibleReports.value.map(report => ({ id: report.id, at: report.at, top: report.top, tier: report.tier, type: report.type, name: report.name }))
+  const showThreatParts = view.value === 'threat' && detail() !== 'far'
+  const sites = visibleReports.value
+    .filter(report => !showThreatParts || !report.namedArea || report.id === selected.value || !levelsOn.value.includes(report.threat || ''))
+    .map(report => ({ id: report.id, at: report.at, top: report.top, tier: report.tier, type: report.type, name: report.name }))
   groups = groupSites(sites, pxPerUnit(map.getZoom()), radius()) as Group[]
   groupIndex = new Map(groups.map(group => [group.key, group]))
   groupOf = new Map(groups.flatMap(group => group.members.map(id => [id, group.key] as [string, string])))
@@ -666,10 +720,35 @@ function focusStop(stop: RouteStop) {
 }
 function renderAll() {
   regroup()
+  renderCloseUp()
   renderPlaces()
   renderSites()
   renderAreas()
   renderRoutes()
+}
+
+function renderCloseUp() {
+  if (!map) return
+  const id = closeUp.value
+  const show = id && !hiddenDrawings.has(id) && detail() === 'near' ? id : undefined
+  if (show === shownDrawing.value) return
+  drawing?.remove()
+  drawing = undefined
+  shownDrawing.value = show
+  if (!show) return
+  const { file, bounds: [west, north, east, south], alt } = closeUps[show]
+  drawing = L.imageOverlay('/maps/mw4-hajin/' + file, L.latLngBounds([H - south, west], [H - north, east]), {
+    pane: 'tmLocalDetail', className: 'tm-close-up tm-' + show + '-close-up', alt,
+  }).addTo(map)
+}
+
+function toggleCloseUp() {
+  const id = closeUp.value
+  if (!id) return
+  if (shownDrawing.value) hiddenDrawings.add(id)
+  else hiddenDrawings.delete(id)
+  renderCloseUp()
+  if (!hiddenDrawings.has(id) && !shownDrawing.value) zoomTo()
 }
 
 function frameSelection() {
@@ -687,6 +766,11 @@ function frameSelection() {
   }
   const at = selectedReport.value?.at || selectedPin.value?.at
   if (!at) return
+  // At overview scale a district square can cover nearby local ratings.
+  if (closeUp.value === 'netshin' || selectedPin.value?.layer === 'area' || (view.value === 'threat' && selectedPin.value?.threat)) {
+    showAt(at, Math.max(map.getZoom(), landmarkZoom(at)))
+    return
+  }
   if (fromMap) {
     if (selectedPin.value && ['clinic', 'fire', 'bank'].includes(selectedPin.value.layer)) showAt(at, Math.max(map.getZoom(), fitZoom + 2.5))
     else if (inSheet.value) showAt(at, map.getZoom())
@@ -694,7 +778,7 @@ function frameSelection() {
     return
   }
   // At overview zoom several roofs can fit beneath a single service symbol.
-  const building = selectedPin.value && ['clinic', 'fire', 'bank'].includes(selectedPin.value.layer)
+  const building = closeUp.value === 'b5' || selectedPin.value && ['clinic', 'fire', 'bank'].includes(selectedPin.value.layer)
   showAt(at, Math.max(map.getZoom(), fitZoom + (building ? 2.5 : 1.25)))
 }
 function showArea() {
@@ -957,6 +1041,7 @@ function resize() {
     else if (first || untouched) map.fitBounds(imageBounds(), { padding: [8, 8], animate: false })
     else if (center) map.setView(center, map.getZoom(), { animate: false })
     updateZoom()
+    renderCloseUp()
     if (regroup() || fanKey()) renderSites()
   })
 }
@@ -969,6 +1054,7 @@ function trackCursor(event: L.LeafletMouseEvent) {
 }
 function onZoomEnd() {
   updateZoom()
+  renderCloseUp()
   if (view.value === 'threat') renderPlaces()
   else queueLabels()
   // Groups change with the zoom; an open fan's legs do too.
@@ -989,6 +1075,8 @@ function measureNarrow() {
 }
 
 watch(selectedId, () => {
+  map?.setMaxZoom(zoomLimit())
+  updateZoom()
   if (workspace && selected.value) showWorkspacePanel('results', true)
   if (selectedId.value !== ownPick) revealSelection()
   ownPick = null
@@ -1022,8 +1110,14 @@ watch(linkedLayer, (now, before) => {
 })
 watch([enabled, collapsed, hideUsed], save, { deep: true })
 watch([shown, focus, hideUsed, marks], () => renderAll(), { deep: true })
-watch(view, () => { layersOpen.value = false; renderAll() })
-watch(levelsOn, () => { renderPlaces(); save() })
+watch(view, () => {
+  layersOpen.value = false
+  map?.setMaxZoom(zoomLimit())
+  updateZoom()
+  renderAll()
+  if (selectedPin.value?.threat) nextTick(frameSelection)
+})
+watch(levelsOn, () => { renderAll(); save() })
 watch(query, () => {
   if (roomFocus.value && query.value.trim()) select('')
   clearTimeout(queryTimer)
@@ -1078,6 +1172,7 @@ onMounted(async () => {
     // As in InteractiveMap: no zoom animation, so a route change cannot leave
     // Leaflet's transition timer running against a removed pane.
     map = L.map(canvasRef.value, { crs: L.CRS.Simple, zoomSnap: 0.25, zoomDelta: 0.5, zoomControl: false, attributionControl: false, scrollWheelZoom: wheelZoom.value, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: !reducedMotion, maxBounds: imageBounds().pad(0.15), maxBoundsViscosity: 0.8, bounceAtZoomLimits: false })
+    map.createPane('tmLocalDetail').style.zIndex = '410'
     map.createPane('tmGrid').style.zIndex = '420'
     map.createPane('tmArea').style.zIndex = '425'
     map.createPane('tmRoutes').style.zIndex = '430'
@@ -1253,6 +1348,7 @@ const PRECISION_HELP = [
         <div v-show="!workspace || panelTab === 'results'" class="tm-panel-body">
           <DmzTacmapCard
             v-if="selected" :id="selected" ref="cardRef" :view="view" :compact="inSheet" :copied="copyMessage" :active-stop="activeStop"
+            :local-map="closeUp ? (shownDrawing ? 'close-up' : 'base') : undefined" @toggle-local-map="toggleCloseUp"
             @close="close" @select="pick" @zoom="zoomTo" @area="showArea" @copy="copyLink" @more="showMore" @stop="focusStop"
           />
           <template v-if="!roomFocus && !inSheet">
@@ -1690,6 +1786,7 @@ span.tm-group-btn { cursor: default; }
 /* Number and shape carry the rating even without colour. */
 .tm .tm-hud, .tm .tm-only { font-family: system-ui, sans-serif; }
 .tm :deep(.tm-pin .tm-label) { font: 650 12px/1.4 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+.tm :deep(.tm-canvas:has(.tm-b5-close-up) [data-pin="chang-san-air-base"] .tm-label) { visibility: hidden; pointer-events: none; }
 .tm :deep(.tm-marker:not(:hover, :focus-visible) .tm-label.is-crowded) { visibility: hidden; pointer-events: none; }
 .tm :deep(.tm-pin.tm-rating .tm-glyph) {
   width: 26px; height: 26px; border: 2px solid #101514; border-radius: 6px;

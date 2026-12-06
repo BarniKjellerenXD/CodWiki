@@ -48,7 +48,7 @@ async function capture(b, mobile) {
     const r = await p.goto(base + url, { waitUntil: 'load', timeout: 60000 })
     if (r.status() !== 200) throw Error(url + ' ' + r.status())
     if (url.includes('hajin/map')) {
-      await p.waitForFunction(() => document.querySelector('.tm-canvas img.leaflet-image-layer')?.naturalWidth > 0)
+      await p.waitForFunction(() => document.querySelector('.tm-canvas img.leaflet-image-layer:not(.tm-close-up)')?.naturalWidth > 0)
       if (id.startsWith('clinic-')) await p.locator('[data-pin="' + id + '"]').waitFor({ state: 'attached' })
       if (id.startsWith('roof-')) {
         const zoom = p.getByRole('button', { name: 'Zoom in', exact: true }).first()
@@ -68,7 +68,7 @@ async function capture(b, mobile) {
           'map width',
           id,
           await p
-            .locator('.tm-canvas img.leaflet-image-layer')
+            .locator('.tm-canvas img.leaflet-image-layer:not(.tm-close-up)')
             .first()
             .evaluate((e) => e.getBoundingClientRect().width),
         )
