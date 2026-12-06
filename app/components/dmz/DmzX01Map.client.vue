@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { x01Areas, x01Centers, x01FloorStairs, x01Square } from '#shared/dmz-x01.mjs'
+import { x01Areas, x01Centers, x01FloorStairs, x01Grid, x01Square } from '#shared/dmz-x01.mjs'
 
 import { encodeX01Layers, x01LayerById, x01MarkerLayers } from '#shared/dmz-x01-layers.mjs'
 
@@ -14,8 +14,13 @@ const emit = defineEmits<{
 }>()
 const host = ref<HTMLElement>()
 const grid = ref('')
+const ready = ref(false)
+const edges = ref<{ refresh: () => void }>()
+onUpdated(() => edges.value?.refresh())
 const enabled = (id: string) => props.layers === null || props.layers.includes(id)
-const coordinate = (e: L.LeafletMouseEvent) => { grid.value = x01Square([e.latlng.lng, -e.latlng.lat]) }
+const coordinate = (e: L.LeafletMouseEvent) => {
+  grid.value = extent().contains(e.latlng) ? x01Square([e.latlng.lng, -e.latlng.lat]) : ''
+}
 let keepPosition = false
 let map: L.Map | undefined
 let base: L.ImageOverlay | undefined
@@ -28,6 +33,10 @@ const facilityBounds = L.latLngBounds([[-1100, 0], [0, 1200]])
 // vault-wing.svg uses the same east/south coordinates as both full plans.
 const wingBounds = L.latLngBounds([[-328, 175], [-98, 405]])
 const extent = () => props.interior ? wingBounds : facilityBounds
+const crop = computed(() => {
+  const bounds = extent()
+  return { left: bounds.getWest(), top: -bounds.getNorth(), right: bounds.getEast(), bottom: -bounds.getSouth() }
+})
 function fit() { map?.fitBounds(extent(), { animate: false }) }
 function focus() {
   if (map && props.interior) {
@@ -51,7 +60,7 @@ function placeLabels() {
   if (!root) return
   const frame = root.getBoundingClientRect()
   const occupied = [...root.querySelectorAll<HTMLElement>('.x-symbol, .leaflet-control-zoom'),
-    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north, .shared, .grid-readout')].map(el => el.getBoundingClientRect())
+    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north, .shared, .grid-readout, .dmz-grid-edge')].map(el => el.getBoundingClientRect())
   const labels = Array.from(root.querySelectorAll<HTMLElement>('.x-label'), el => ({
     el, symbol: el.parentElement!.getBoundingClientRect(), size: el.getBoundingClientRect(),
     priority: el.closest('.active') ? 2 : el.closest('.area') ? 1 : 0,
@@ -231,6 +240,7 @@ watch(host, element => {
     draw()
   })
   observer.observe(element)
+  ready.value = true
 }, { flush: 'post' })
 watch(() => [props.floor, props.interior] as const, ([floor, interior], [oldFloor, oldInterior]) => {
   if (floor === oldFloor && interior === oldInterior) return
@@ -251,7 +261,9 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 <template>
   <div class="frame">
     <div ref="host" class="canvas" role="region" :aria-label="interior ? 'Deep Vault shared outline' : 'X01 interactive floor plan'" />
-    <span v-if="interior" class="shared">Shared outline</span>
+    <DmzGridEdges v-if="ready && map" ref="edges" :map="map" :grid="x01Grid" :point="point" :crop="crop" top-first
+      avoid=".leaflet-control-zoom, .leaflet-popup, .fit, .north, .shared, .grid-readout, .x-symbol" @settled="placeLabels" />
+    <span v-if="interior" class="shared">Shared outline<br>Lower floor grid</span>
     <button class="fit" type="button" @click="fit">{{ interior ? 'Fit vault' : 'Fit floor' }}</button>
     <span v-if="grid" class="grid-readout" aria-hidden="true">{{ grid }}</span>
     <span class="north" aria-hidden="true">↑ N</span>
@@ -261,8 +273,8 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 <style scoped>
 .frame { position: relative; isolation: isolate; }
 .canvas { height: clamp(390px, 64svh, 740px); background-color: #0c1617; background-image: radial-gradient(#364444 1px, transparent 1px); background-size: 21px 21px; }
-.shared { position: absolute; z-index: 500; top: 16px; left: 54px; padding: .3rem .38rem; color: #c6e4d9; background: #102120ed; font: 600 .77rem/1.2 system-ui; pointer-events: none; }
-.fit, .north { position: absolute; z-index: 500; top: 12px; right: 12px; color: white; background: #162324; padding: .55rem .75rem; border: 1px solid #81938a; }
+.shared { position: absolute; z-index: 500; top: 24px; left: 55px; padding: .3rem .38rem; color: #c6e4d9; background: #102120ed; font: 600 .77rem/1.2 system-ui; pointer-events: none; }
+.fit, .north { position: absolute; z-index: 500; top: 24px; right: 23px; color: white; background: #162324; padding: .55rem .75rem; border: 1px solid #81938a; }
 .grid-readout { position: absolute; left: 10px; bottom: 10px; z-index: 500; padding: .25rem .45rem; background: #111d1b; color: #fff; font: 650 .95rem monospace; pointer-events: none; }
 .canvas :deep(.group .x-symbol) { width: 28px; height: 28px; background: #ffce78; color: #121b18; border: 2px solid #17201d; box-shadow: 0 0 0 1px #ffce78; font: 700 14px system-ui; }
 .canvas :deep(.x-neighbours) { display: grid; gap: 2px; min-width: 140px; }
@@ -283,6 +295,7 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 .canvas :deep(.objective .x-symbol) { border-style: dashed; }
 .canvas :deep(.stairs .x-symbol) { color: #8fe2ff; font-size: 15px; }
 .canvas :deep(.active .x-symbol), .canvas :deep(.active .x-label) { background: #ffd17d; color: #141a19; box-shadow: 0 0 0 2px #151a19; }
+.canvas :deep(.leaflet-control-zoom) { margin-top: 24px; }
 .canvas :deep(.leaflet-control-zoom a) { width: 38px; height: 38px; line-height: 38px; color: #13201e; background: #f4f6f5; }
 @media (max-height: 500px) { .canvas { height: 58svh; min-height: 200px; } }
 @media (max-width: 530px) {

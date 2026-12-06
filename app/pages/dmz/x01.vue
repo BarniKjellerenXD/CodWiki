@@ -313,7 +313,7 @@ summary { cursor: pointer; min-height: 44px; font-weight: 650; }
   .expanded:has(.waypoint) :deep(.canvas) { height: 62dvh; }
 }
 @media (min-width: 761px) and (max-height: 500px) {
-  #areas { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; scroll-margin-top: .3rem; align-content: start; }
+  #areas { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: .25rem; scroll-margin-top: .3rem; align-content: start; }
   #areas > :not(.toolbar, .floors) { grid-column: 1/-1; }
   .floors { grid-area: 1/2; margin: 0; }
   .quick { margin: 0; }

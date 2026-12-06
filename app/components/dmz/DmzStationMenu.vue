@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { dmzStations, dmzRailBreaks, dmzBulletin, DMZ_CHECKED } from '#shared/dmz.mjs'
 
-// The DMZ station menu. On /dmz it is the start screen; under 900px it opens
-// over the page as the station sheet. Wide screens preview the selected
+// The /dmz start screen and the in-place station menu share this component.
+// The parent dialog handles Escape, focus containment and restoration. Wide screens preview the selected
 // station on the right; on phones the current station is expanded and one tap
 // opens any station. The Zombies | DMZ pill in the header is the way out.
-const props = defineProps<{ overlay?: boolean, start?: string, current?: string }>()
+const props = defineProps<{ overlay?: boolean, canSearch?: boolean, start?: string, current?: string }>()
 const emit = defineEmits<{ close: [] }>()
 
 type Station = (typeof dmzStations)[number] & { index: string }
@@ -13,7 +13,6 @@ const stations: Station[] = dmzStations.map((station, i) => ({ ...station, index
 const known = (id?: string) => !!id && stations.some(station => station.id === id)
 const active = ref(known(props.start) ? props.start! : known(props.current) ? props.current! : stations[0]!.id)
 const selected = computed(() => stations.find(station => station.id === active.value)!)
-const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
 const compact = () => window.matchMedia('(max-width: 899px)').matches
 // current lights the station; only its own page hides the Open pill. Intel's
@@ -21,14 +20,16 @@ const compact = () => window.matchMedia('(max-width: 899px)').matches
 const route = useRoute()
 const here = (station: Station) => station.route === (route.path.replace(/\/+$/, '') || '/')
 const { openSpotlight, prefetchSpotlight } = useSpotlight()
-let previousOverflow = ''
 
 // On phones hover and focus leave the rows alone, so nothing grows under a tap.
 function hover(id: string) { if (!compact()) active.value = id }
 function onFocus(id: string) { if (!compact()) active.value = id }
 function open(station: Station) {
   if (!station.route) return
-  if (props.overlay) emit('close')
+  if (props.overlay) {
+    emit('close')
+    if (here(station)) return
+  }
   navigateTo(station.route)
 }
 // Search closes the sheet first, so focus is back on the dock before Spotlight opens.
@@ -62,32 +63,20 @@ function onPageKey(event: KeyboardEvent) {
   if (event.defaultPrevented || (document.activeElement && document.activeElement !== document.body)) return
   onListKey(event)
 }
-function onRootKey(event: KeyboardEvent) {
-  if (!props.overlay) return
-  if (event.key === 'Escape') { event.preventDefault(); emit('close'); return }
-  if (event.key !== 'Tab' || !root.value) return
-  const focusable = [...root.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(el => el.offsetParent !== null)
-  const first = focusable[0], last = focusable.at(-1)
-  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
-}
 watch(active, () => nextTick(() => {
   if (compact()) list.value?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
 }))
 onMounted(() => {
   if (!props.overlay) { window.addEventListener('keydown', onPageKey); return }
-  previousOverflow = document.documentElement.style.overflow
-  document.documentElement.style.overflow = 'hidden'
   nextTick(() => list.value?.querySelector<HTMLElement>('.is-active .sm-item')?.focus())
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onPageKey)
-  if (props.overlay) document.documentElement.style.overflow = previousOverflow
 })
 </script>
 
 <template>
-  <div ref="root" class="sm" :class="{ 'sm--overlay': overlay }" :role="overlay ? 'dialog' : undefined" :aria-modal="overlay ? 'true' : undefined" :aria-labelledby="overlay ? 'dmz-menu-title' : undefined" @keydown="onRootKey">
+  <div class="sm" :class="{ 'sm--overlay': overlay }">
     <div class="sm-panel">
       <header class="sm-head">
         <span class="sm-emblem" aria-hidden="true">CW</span>
@@ -96,7 +85,7 @@ onBeforeUnmount(() => {
           <span class="sm-mode-opt is-on">DMZ<span class="sr-only"> (current mode)</span></span>
         </div>
         <div v-if="overlay" class="sm-tools">
-          <button type="button" class="sm-close sm-search" aria-label="Search CodWiki" aria-haspopup="dialog" @click="search" @pointerenter="prefetchSpotlight" @focus="prefetchSpotlight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13z M15.5 15.5L21 21" /></svg></button>
+          <button v-if="canSearch" type="button" class="sm-close sm-search" aria-label="Search CodWiki" aria-haspopup="dialog" @click="search" @pointerenter="prefetchSpotlight" @focus="prefetchSpotlight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13z M15.5 15.5L21 21" /></svg></button>
           <button type="button" class="sm-close" aria-label="Close menu" @click="emit('close')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg></button>
         </div>
       </header>
@@ -172,7 +161,14 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .sm { position: relative; display: grid; grid-template-columns: minmax(28rem, 46%) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
-.sm--overlay { position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: rgba(8, 10, 9, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.sm--overlay .sm-head { position: sticky; top: 0; z-index: 4; padding-block: .6rem; background: #14201efe; }
+.sm--overlay .sm-panel { padding-top: 0; }
+.sm--overlay .sm-item { scroll-margin-top: 7rem; }
+.sm .sm-mode-opt, .sm .dmz-pill, .sm-inline p, .sm-preview-desc, .sm-toast strong { font-family: system-ui, sans-serif; }
+.sm .sm-mode-opt { font-size: .9rem; letter-spacing: .02em; padding-inline: .85rem; }
+.sm .dmz-pill { font-size: .95rem; letter-spacing: .03em; }
+.sm--overlay .sm-close { font-family: system-ui, sans-serif; }
+
 
 .sm-panel { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 2rem 0 1.5rem; background: var(--dz-glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-right: 1px solid rgba(233, 230, 214, 0.12); border-radius: 0 2.75rem 2.75rem 0; }
 .sm-head { display: flex; align-items: center; gap: 1.5rem; padding: 0 1.5rem 0 3.5rem; }
@@ -249,7 +245,7 @@ a.sm-mode-opt:hover { background: rgba(233, 230, 214, 0.1); color: #fff !importa
 
 @media (max-width: 899px) {
   .sm { display: block; }
-  .sm-panel { min-height: 100vh; min-height: 100dvh; padding: 1rem 0 1rem; border-radius: 0; border-right: 0; overflow-x: hidden; }
+  .sm-panel { min-height: 100vh; min-height: 100dvh; padding: 1rem 0 1rem; border-radius: 0; border-right: 0; overflow-x: clip; }
   .sm-head { gap: 0.75rem; padding: 0 1rem; }
   .sm-close { width: 2.75rem; height: 2.75rem; }
   .sm-emblem { width: 3.5rem; height: 3.5rem; font-size: 1.125rem; }
@@ -271,7 +267,8 @@ a.sm-mode-opt:hover { background: rgba(233, 230, 214, 0.1); color: #fff !importa
 }
 /* The emblem is decoration; at 320px the mode pill, Search and Close need the room. */
 @media (max-width: 380px) {
-  .sm--overlay .sm-emblem { display: none; }
+  .sm-emblem { display: none; }
+  .sm .sm-mode-opt { padding-inline: .68rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .is-active .sm-item, .sm-flare, .sm-g1, .sm-g2, .sm-preview, .sm-inline { animation: none; }

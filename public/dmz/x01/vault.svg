@@ -23,7 +23,6 @@
       .detail { fill: none; stroke: #84a1aa; stroke-width: .8 }
       .grid { fill: none; stroke: #9dbabc; stroke-opacity: .22; stroke-width: 1.15 }
       .ticks { fill: none; stroke: #bad0cc; stroke-opacity: .52; stroke-width: 1.45 }
-      text { font-family: monospace; font-size: 30px; font-weight: bold; fill: #a9c0bc; text-anchor: middle }
     </style>
   </defs>
   <g id="other-floor-context" class="other">
@@ -283,37 +282,5 @@
       M732.2 818.5h8m-4 -4v8 M878.9 818.5h8m-4 -4v8 M1025.6 818.5h8m-4 -4v8"/>
     <path class="ticks" d="M145.4 965.2h8m-4 -4v8 M292.1 965.2h8m-4 -4v8 M438.8 965.2h8m-4 -4v8 M585.5 965.2h8m-4 -4v8
       M732.2 965.2h8m-4 -4v8 M878.9 965.2h8m-4 -4v8 M1025.6 965.2h8m-4 -4v8"/>
-    <text x="76.0" y="29">B</text>
-    <text x="76.0" y="1086">B</text>
-    <text x="222.7" y="29">C</text>
-    <text x="222.7" y="1086">C</text>
-    <text x="369.4" y="29">D</text>
-    <text x="369.4" y="1086">D</text>
-    <text x="516.1" y="29">E</text>
-    <text x="516.1" y="1086">E</text>
-    <text x="662.9" y="29">F</text>
-    <text x="662.9" y="1086">F</text>
-    <text x="809.6" y="29">G</text>
-    <text x="809.6" y="1086">G</text>
-    <text x="956.2" y="29">H</text>
-    <text x="956.2" y="1086">H</text>
-    <text x="1102.9" y="29">I</text>
-    <text x="1102.9" y="1086">I</text>
-    <text x="17" y="55.0">1</text>
-    <text x="1185" y="55.0">1</text>
-    <text x="17" y="168.3">2</text>
-    <text x="1185" y="168.3">2</text>
-    <text x="17" y="315.0">3</text>
-    <text x="1185" y="315.0">3</text>
-    <text x="17" y="461.8">4</text>
-    <text x="1185" y="461.8">4</text>
-    <text x="17" y="608.4">5</text>
-    <text x="1185" y="608.4">5</text>
-    <text x="17" y="755.1">6</text>
-    <text x="1185" y="755.1">6</text>
-    <text x="17" y="901.8">7</text>
-    <text x="1185" y="901.8">7</text>
-    <text x="17" y="1048.5">8</text>
-    <text x="1185" y="1048.5">8</text>
   </g>
 </svg>

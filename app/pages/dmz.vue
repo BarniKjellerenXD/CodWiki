@@ -30,21 +30,30 @@ let returnFocus: HTMLElement | null = null
 // window at 899.5px never gets one from CSS and the other from script.
 let narrow: MediaQueryList | undefined
 
-// Phones: the station sheet over the page. Focus goes back where it was, or
-// to the CW button when nothing had it (Esc, or a tap in Safari).
+// The same station screen as /dmz opens above either map. Native modality
+// keeps the underlying page mounted, including Leaflet's view and the rail.
+const stationDialog = ref<HTMLDialogElement>()
+const menuSearch = ref(false)
 function openMenu(id?: string) {
+  if (isHub.value || menuOpen.value || !stationDialog.value) return
   const active = document.activeElement
   returnFocus = active instanceof HTMLElement && active !== document.body ? active : null
   menuStart.value = id || current.value
+  // Site search lives outside the expanded map's top layer.
+  menuSearch.value = !isMapWorkspace.value && !document.querySelector('#x01-full[open]')
   menuOpen.value = true
+  stationDialog.value.showModal()
 }
-function closeMenu() {
+provide('openDmzMenu', () => openMenu())
+function closeMenu(restore = true) {
+  if (!menuOpen.value) return
   menuOpen.value = false
-  const back = returnFocus?.isConnected ? returnFocus : dockMenu.value?.[0]
+  stationDialog.value?.close()
+  const back = returnFocus?.isConnected ? returnFocus : narrow?.matches ? dockMenu.value?.[0] : emblem.value
   returnFocus = null
-  nextTick(() => back?.focus({ preventScroll: true }))
+  if (restore) nextTick(() => back?.focus({ preventScroll: true }))
 }
-// Wide screens: the CW disc or Esc opens the rail in place, wider and with job
+// Wide screens: the CW disc opens the rail in place, wider and with job
 // names and Intel's shelves. It is a disclosure, not a dialog: no focus trap and
 // no scroll lock, and the server always renders it closed.
 const railOpen = ref(false)
@@ -56,7 +65,7 @@ let railReturn: HTMLElement | null = null
 
 // The rail links that are showing: the stations, plus the shelves while open.
 function railLinks() {
-  return [...(railList.value?.querySelectorAll<HTMLElement>('a.dmz-rail-link') || [])].filter(link => link.offsetParent !== null)
+  return [...(rail.value?.querySelectorAll<HTMLElement>('a.dmz-rail-link, button.dmz-rail-link') || [])].filter(link => link.offsetParent !== null)
 }
 function openRail() {
   const active = document.activeElement
@@ -105,7 +114,7 @@ function onRailKey(event: KeyboardEvent) {
 // a dialog opened from the rail (Search, Ctrl K), which hands focus back to it.
 function onRailFocusOut(event: FocusEvent) {
   const next = event.relatedTarget
-  if (!railOpen.value || !(next instanceof Element) || rail.value?.contains(next) || next.closest('[aria-modal="true"]')) return
+  if (menuOpen.value || !railOpen.value || !(next instanceof Element) || rail.value?.contains(next) || next.closest('[aria-modal="true"]')) return
   closeRail(false)
 }
 // Search does not hand focus back when it closes to a result for this page or
@@ -132,27 +141,25 @@ function revealCurrent() {
   updateRailMore()
 }
 
-// Esc opens the rail on wide screens and the sheet on phones, as the pause
-// menu does in the game. Typing in a field never triggers it.
+// Capture before Leaflet, the native search clear action and local panel
+// shortcuts. Actual dialogs own Escape. X01's expanded map is a workspace
+// and can host the station menu above it without leaving the current floor.
 function onKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented || isHub.value || isMapWorkspace.value || menuOpen.value) return
-  if (document.querySelector('dialog[open]') || (event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return
-  if (narrow?.matches) return openMenu()
-  if (railOpen.value) closeRail()
-  else openRail()
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || isHub.value) return
+  if (event.repeat) { event.preventDefault(); event.stopPropagation(); return }
+  if (menuOpen.value || spotlightOpen.value || intelOpen.value ||
+    document.querySelector('dialog[open]:not(#x01-full), [aria-modal="true"]:not(#x01-full)')) return
+  event.preventDefault()
+  event.stopPropagation()
+  openMenu()
 }
-// The rail is for wide screens and the sheet for phones, so each closes when
-// the window crosses 900px. A rail that has just appeared (a phone turned to
-// landscape) has never shown the lit station yet.
+// Keep the station dialog open through rotation. Only the desktop rail changes.
 function onNarrow(event: MediaQueryListEvent) {
   if (event.matches) railOpen.value = false
-  else {
-    menuOpen.value = false
-    nextTick(revealCurrent)
-  }
+  else nextTick(revealCurrent)
 }
 watch(() => route.fullPath, () => {
-  menuOpen.value = false
+  closeMenu(false)
   if (railOpen.value) closeRail(false)
   nextTick(revealCurrent)
 })
@@ -160,7 +167,7 @@ onMounted(() => {
   hydrated.value = true
   narrow = window.matchMedia('(max-width: 899px)')
   narrow.addEventListener('change', onNarrow)
-  window.addEventListener('keydown', onKey)
+  window.addEventListener('keydown', onKey, true)
   window.addEventListener('resize', updateRailMore)
   revealCurrent()
   // Nuxt leaves the first load's #hash to the browser, which jumps before the
@@ -169,27 +176,21 @@ onMounted(() => {
   if (hash) document.fonts.ready.then(() => document.getElementById(decodeURIComponent(hash))?.scrollIntoView({ behavior: 'instant' }))
 })
 onBeforeUnmount(() => {
+  closeMenu(false)
   narrow?.removeEventListener('change', onNarrow)
-  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('keydown', onKey, true)
   window.removeEventListener('resize', updateRailMore)
 })
 </script>
 
 <template>
   <div class="dmz" :class="{ 'dmz--hub': isHub, 'dmz--workspace': isMapWorkspace }">
-    <div v-if="!isMapWorkspace" class="dmz-bg" aria-hidden="true">
-      <span class="dmz-blob dmz-blob--teal" />
-      <span class="dmz-blob dmz-blob--olive" />
-      <span class="dmz-blob dmz-blob--deep" />
-      <span class="dmz-blob dmz-blob--sand" />
-      <span v-if="!isHub" class="dmz-grid" />
-      <svg class="dmz-grain" width="100%" height="100%"><filter id="dmz-grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#dmz-grain)" /></svg>
-    </div>
+    <DmzBackdrop v-if="!isMapWorkspace" :grid="!isHub" />
 
     <template v-if="!isHub && !isMapWorkspace">
       <nav id="dmz-rail" ref="rail" class="dmz-rail" :class="{ 'is-open': railOpen }" aria-label="DMZ stations" @keydown="onRailKey" @focusout="onRailFocusOut" @transitionend="updateRailMore">
         <div class="dmz-rail-head">
-          <button ref="emblem" type="button" class="dmz-emblem" aria-label="Station menu" :aria-expanded="railOpen ? 'true' : 'false'" aria-controls="dmz-rail" @click="toggleRail"><span aria-hidden="true">CW</span></button>
+          <button ref="emblem" type="button" class="dmz-emblem" aria-label="Station sidebar" :aria-expanded="railOpen ? 'true' : 'false'" aria-controls="dmz-rail" @click="toggleRail"><span aria-hidden="true">CW</span></button>
           <span class="dmz-rail-mode dmz-mono" aria-hidden="true">MODE</span>
           <span class="dmz-rail-mode-name" aria-hidden="true">DMZ</span>
         </div>
@@ -213,6 +214,10 @@ onBeforeUnmount(() => {
           </li>
         </ul>
         <div class="dmz-rail-foot">
+          <button type="button" class="dmz-rail-link" title="DMZ menu (Esc)" aria-label="Open DMZ menu" aria-haspopup="dialog" aria-keyshortcuts="Escape" @click="openMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>
+            <span class="dmz-rail-text"><span class="dmz-rail-name">DMZ menu</span><span class="dmz-rail-sub dmz-mono">Esc</span></span>
+          </button>
           <button type="button" class="dmz-rail-link" title="Search (Ctrl K)" aria-label="Search CodWiki" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /" @click="openSpotlight()" @pointerenter="prefetchSpotlight" @focus="prefetchSpotlight">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13z M15.5 15.5L21 21" /></svg>
             <span class="dmz-rail-text"><span class="dmz-rail-name">Search</span><span class="dmz-rail-sub dmz-mono">Ctrl K</span></span>
@@ -227,7 +232,7 @@ onBeforeUnmount(() => {
 
       <nav class="dmz-dock" aria-label="DMZ stations">
         <template v-for="station in dock" :key="station?.id || 'menu'">
-          <button v-if="!station" ref="dockMenu" type="button" class="dmz-dock-menu" aria-label="All stations" aria-haspopup="dialog" @click="openMenu()"><span class="dmz-dock-disc" aria-hidden="true">CW</span><span class="dmz-dock-word" aria-hidden="true">Stations</span></button>
+          <button v-if="!station" ref="dockMenu" type="button" class="dmz-dock-menu" aria-label="Open DMZ menu" aria-keyshortcuts="Escape" aria-haspopup="dialog" @click="openMenu()"><span class="dmz-dock-disc" aria-hidden="true">CW</span><span class="dmz-dock-word" aria-hidden="true">DMZ menu</span></button>
           <NuxtLink v-else-if="station.route" :to="station.route" class="dmz-dock-link" :aria-current="ariaCurrent(station)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="station.icon" /></svg>
             <span>{{ station.short || station.label }}</span>
@@ -242,10 +247,12 @@ onBeforeUnmount(() => {
 
     <div class="dmz-main"><NuxtPage /></div>
 
-    <!-- Teleported above the site's floating gear and search, so it carries the .dmz theme itself. -->
-    <Teleport to="body">
-      <LazyDmzStationMenu v-if="menuOpen && !isMapWorkspace" class="dmz" overlay :start="menuStart" :current="current" @close="closeMenu" />
-    </Teleport>
+    <dialog v-if="!isHub" id="dmz-main-menu" ref="stationDialog" aria-labelledby="dmz-menu-title" @cancel.prevent="closeMenu()">
+      <template v-if="menuOpen">
+        <DmzBackdrop />
+        <DmzStationMenu overlay :start="menuStart" :current="current" :can-search="menuSearch" @close="closeMenu()" />
+      </template>
+    </dialog>
     <LazyDmzIntelDrawer v-if="intelOpen" />
   </div>
 </template>
@@ -278,6 +285,9 @@ onBeforeUnmount(() => {
   font-size: 1rem;
   line-height: 1.55;
 }
+#dmz-main-menu { position: fixed; inset: 0; isolation: isolate; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--dz-bg); color: var(--dz-ink); overscroll-behavior: contain; }
+#dmz-main-menu::backdrop { background: var(--dz-bg); }
+html:has(#dmz-main-menu[open]) { overflow: hidden; }
 .dmz a { color: var(--dz-ink); }
 .dmz a:hover { color: #fff; }
 .dmz :focus-visible { outline: 2px solid var(--dz-ink); outline-offset: 3px; }
@@ -389,7 +399,7 @@ onBeforeUnmount(() => {
   /* The raised CW disc with a word under it, so the other stations are findable. */
   .dmz-dock-menu { justify-self: center; align-self: start; margin-top: -1.875rem; display: flex; flex-direction: column; align-items: center; gap: 0.125rem; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; cursor: pointer; }
   .dmz-dock-disc { width: 4.25rem; height: 4.25rem; font-size: 1.25rem; background: rgba(10, 12, 11, 0.9); }
-  .dmz-dock-word { font: 600 .75rem/1.2 system-ui, sans-serif; color: #d6d3c4; }
+  .dmz-dock-word { white-space: nowrap; font: 600 .75rem/1.2 system-ui, sans-serif; color: #d6d3c4; }
   .dmz-blob { filter: blur(70px); }
   .dmz-blob--teal { width: 90vw; height: 50vh; }
   .dmz-blob--olive { width: 90vw; height: 30vh; }

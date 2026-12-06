@@ -70,9 +70,13 @@ export function x01FloorFor(area, requested) {
 
 // Calibrated on the labeled full Tac Maps. Grid edges are approximate at the
 // resolution of a minimap. Keep reported squares searchable alongside these.
+// The northwest corner of B2 is (2.7, 85). The plans crop rows 1 and 8.
+// The inset is a crop of the same surveyed lower-floor frame.
+export const x01Grid = { left: 2.7, top: 85 - 146.7, cell: 146.7, columns: 'BCDEFGHI', rows: 8 }
 export function x01Square([x, y]) {
-  const column = 1 + Math.floor((x - 2.7) / 146.7)
-  const row = 2 + Math.floor((y - 85) / 146.7)
-  return column >= 0 && column <= 9 && row >= 0 && row <= 9 ? 'ABCDEFGHIJ'[column] + row : ''
+  const { left, top, cell, columns, rows } = x01Grid
+  const column = Math.floor((x - left) / cell + 1e-9)
+  const row = 1 + Math.floor((y - top) / cell + 1e-9)
+  return column >= 0 && column < columns.length && row >= 1 && row <= rows ? columns[column] + row : ''
 }
 export const x01FloorStairs = floor => [...x01Stairs, floor === 'warehouse' ? [663,149] : [690,129]]

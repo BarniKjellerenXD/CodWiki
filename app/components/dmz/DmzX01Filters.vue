@@ -7,7 +7,12 @@ const props = defineProps<{
   counts: Record<string, Record<string, number>>
 }>()
 const emit = defineEmits<{ apply: [layers: string[] | null, floor: string] }>()
+const openDmzMenu = inject<() => void>('openDmzMenu')!
 const dialog = ref<HTMLDialogElement>()
+function stations() {
+  dialog.value?.close()
+  openDmzMenu()
+}
 const chosen = ref<string[]>([])
 const automatic = ref(true)
 const activeFloor = ref('')
@@ -37,7 +42,11 @@ function apply() {
   </button>
   <dialog ref="dialog" aria-labelledby="x-layer-title" @click.self="dialog?.close()">
     <form @submit.prevent="apply">
-      <header><h2 id="x-layer-title">Map filters</h2><button type="button" aria-label="Cancel filters" @click="dialog?.close()">×</button></header>
+      <header>
+        <h2 id="x-layer-title">Map filters</h2>
+        <button type="button" class="stations" aria-label="Open DMZ menu" aria-haspopup="dialog" @click="stations">DMZ menu</button>
+        <button type="button" aria-label="Cancel filters" @click="dialog?.close()">×</button>
+      </header>
       <div class="floor-choice" role="group" aria-label="Floor to show">
         <button v-for="f in ['warehouse','vault']" :key="f" type="button" :aria-pressed="activeFloor === f" @click="activeFloor = f">{{ f === 'warehouse' ? 'Upper' : 'Lower' }}</button>
       </div>
@@ -74,6 +83,7 @@ form { display: flex; flex-direction: column; max-height: 93dvh; padding: 0 .9re
 header, .presets, .floor-choice, .row, label { display: flex; align-items: center; gap: .4rem; }
 header { justify-content: space-between; padding: .45rem 0; }
 header h2 { margin: 0; font: 700 1.25rem/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+header .stations { width: auto; margin-left: auto; font-size: .89rem; }
 header button { width: 44px; font-size: 1.5rem; }
 .floor-choice button, .presets button { flex: 1; }
 .presets { margin-top: .45rem; }

@@ -41,6 +41,7 @@ const tiers = tierCounts()
 const majors = pins.filter(pin => pin.layer === 'poi')
 
 const { workspace = false } = defineProps<{ workspace?: boolean }>()
+const openDmzMenu = inject<() => void>('openDmzMenu')!
 const route = useRoute()
 const router = useRouter()
 const workspaceLocation = computed(() => hajinMapLocation(route.query, { workspace: true }))
@@ -59,6 +60,8 @@ const levelsOn = ref<string[]>([...threatLevels])
 const collapsed = ref<string[]>(MAP_SECTIONS.filter(section => !section.open).map(section => section.id))
 const hideUsed = ref(false)
 const showGrid = ref(true)
+const edges = ref<{ refresh: () => void }>()
+onUpdated(() => edges.value?.refresh())
 const wheelZoom = ref(true)
 const scaleOpen = ref(true)
 const view = computed(() => route.query.view === 'threat' ? 'threat' : 'map')
@@ -326,13 +329,6 @@ function renderGrid() {
   const line = { className: 'tm-grid-line', weight: 1, interactive: false, pane: 'tmGrid' }
   for (let i = 0; i <= columns.length; i++) L.polyline([point([left + i * cell, top]), point([left + i * cell, bottom])], line).addTo(gridLayer)
   for (let j = 0; j <= rows; j++) L.polyline([point([left, top + j * cell]), point([right, top + j * cell])], line).addTo(gridLayer)
-  const label = (text: string, at: [number, number]) => {
-    const element = document.createElement('span')
-    element.textContent = text
-    L.marker(point(at), { interactive: false, keyboard: false, zIndexOffset: -1000, icon: L.divIcon({ html: element, className: 'tm-grid-label', iconSize: [22, 18], iconAnchor: [11, 9] }) }).addTo(gridLayer!)
-  }
-  ;[...columns].forEach((letter, i) => label(letter, [left + (i + 0.5) * cell, top - 34]))
-  for (let j = 0; j < rows; j++) label(String(j + 1), [left - 40, top + (j + 0.5) * cell])
 }
 
 // The squares a search names or a selected site's sources give, outlined, and
@@ -425,7 +421,7 @@ function queueLabels() {
     if (!canvas || !map) return
     const bounds = canvas.getBoundingClientRect()
     const occupied = [...canvas.querySelectorAll<HTMLElement>('.tm-glyph, .tm-tag-box, .tm-chip-in, .tm-stop'),
-      ...canvas.parentElement!.querySelectorAll<HTMLElement>('.tm-hud > *, .tm-controls, .tm-rating-key, .tm-only')]
+      ...canvas.parentElement!.querySelectorAll<HTMLElement>('.tm-hud > *, .tm-controls, .tm-rating-key, .tm-only, .dmz-grid-edge')]
       .filter(el => el.offsetWidth).map(el => el.getBoundingClientRect())
     const labels = [...canvas.querySelectorAll<HTMLElement>('.tm-pin .tm-label')]
     const priority = (el: HTMLElement) => el.closest('.is-on, .tm-pin--clinic') ? 0 : el.closest('.tm-pin--poi') ? 1 : 2
@@ -969,17 +965,6 @@ function onFocusOut(event: FocusEvent) {
     }
   }, 0)
 }
-function onRootKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented) return
-  if (event.target === searchRef.value && query.value) query.value = ''
-  else if (layersOpen.value) closeLayers()
-  else if (workspace && panelOpen.value && !inSheet.value) hideWorkspacePanel()
-  else if (fanKey()) closeFan(true)
-  else if (selected.value) close()
-  else if (panelGroup.value || listLayer.value) clearList()
-  else return
-  event.preventDefault()
-}
 // Runs in the capture phase, ahead of the site-wide search's own '/' shortcut.
 function onSlash(event: KeyboardEvent) {
   if (event.defaultPrevented || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || touch.value) return
@@ -1048,9 +1033,7 @@ function resize() {
 function trackCursor(event: L.LeafletMouseEvent) {
   const { scale, x, y } = hajinMap.toArt
   const ox = (event.latlng.lng - x) / scale, oy = (H - event.latlng.lat - y) / scale
-  const { left, top, cell, columns, rows } = hajinMap.grid
-  const column = Math.floor((ox - left) / cell), row = Math.floor((oy - top) / cell) + 1
-  cursor.value = column >= 0 && column < columns.length && row >= 1 && row <= rows ? `${columns[column]}${row}` : ''
+  cursor.value = squareOf([ox, oy]) || ''
 }
 function onZoomEnd() {
   updateZoom()
@@ -1134,7 +1117,7 @@ watch(query, () => {
     if (workspace) showWorkspacePanel('results')
   }
 })
-watch(showGrid, () => { renderGrid(); save() })
+watch(showGrid, () => { renderGrid(); queueLabels(); save() })
 watch(wheelZoom, () => { applyGestures(); save() })
 onMounted(async () => {
   await nextTick()
@@ -1231,7 +1214,7 @@ const PRECISION_HELP = [
   <div
     ref="rootRef" class="tm"
     :class="{ 'tm--workspace': workspace, 'tm--panel-open': workspace && panelOpen, 'tm--threat': view === 'threat', 'tm--sheet': inSheet, 'tm--touch': touch, 'tm--narrow': narrow }"
-    @keydown="onRootKey" @focusout="onFocusOut"
+    @focusout="onFocusOut"
   >
     <Teleport defer to="#tm-workspace-tools" :disabled="!workspace">
       <div class="tm-tools">
@@ -1264,6 +1247,10 @@ const PRECISION_HELP = [
         <a class="tm-skip" href="#tm-panel" @click.prevent="skipToList">Skip to the list</a>
         <div class="tm-frame">
           <div ref="canvasRef" class="tm-canvas" data-detail="far" role="region" :aria-label="inlineTouch ? 'Hajin Tac-Map. Open the full map to pan and zoom.' : 'Hajin Tac-Map. Arrow keys pan, plus and minus zoom.'" :inert="imageError || mapError" />
+          <DmzGridEdges v-if="ready && map && showGrid" ref="edges" :map="map" :grid="hajinMap.grid" :point="point"
+            :panel="workspace && panelOpen ? panelRef : undefined" :top-first="inSheet" :single-row="inSheet"
+            avoid=".tm-hud > *, .tm-controls, .tm-rating-key, .tm-only, .tm-open-full, .tm-layers-panel, .tm-glyph, .tm-tag-box, .tm-chip-in, .tm-stop, .tm-square-tag span"
+            @settled="queueLabels" />
           <div class="tm-hud">
             <NuxtLink v-if="workspace" :to="guideLocation" class="tm-hud-btn tm-back" aria-label="Back to the Hajin guide">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7l-7 7 7 7" /></svg><span>Back</span>
@@ -1330,10 +1317,8 @@ const PRECISION_HELP = [
       <aside id="tm-panel" v-show="!workspace || panelOpen" ref="panelRef" class="tm-panel" :aria-label="workspace ? 'Tac-Map filters and results' : 'Tac-Map list and details'" tabindex="-1">
         <header v-if="workspace" v-show="!inSheet" class="tm-workspace-head">
           <div class="tm-workspace-heading">
-            <div>
-              <p class="dmz-mono">HAJIN · TAC-MAP</p>
-              <h2>Map controls</h2>
-            </div>
+            <h2>Hajin<span class="sr-only"> map controls</span></h2>
+            <button type="button" class="tm-hud-btn tm-main-menu" aria-label="Open DMZ menu" aria-keyshortcuts="Escape" aria-haspopup="dialog" @click="openDmzMenu">DMZ menu</button>
             <button type="button" class="tm-hud-btn tm-workspace-hide" @click="hideWorkspacePanel()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>Hide<span class="sr-only"> map panel</span>
             </button>
@@ -1620,7 +1605,6 @@ span.tm-group-btn { cursor: default; }
 .tm :deep(.leaflet-container) { background: #0b0d0c; font: inherit; }
 .tm :deep(.leaflet-image-layer) { max-width: none !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; cursor: grab; }
 .tm :deep(.tm-grid-line) { stroke: rgba(159, 216, 207, 0.32); }
-.tm :deep(.tm-grid-label) { display: grid; place-items: center; color: var(--dz-teal); font: 700 12px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .tm :deep(.tm-square) { stroke: var(--dz-accent); fill: var(--dz-accent); }
 .tm :deep(.tm-square-tag) { pointer-events: none; }
 .tm :deep(.tm-square-tag span) { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--dz-accent); color: #15120a; font: 700 11px/1.5 system-ui, sans-serif; white-space: nowrap; }
@@ -1742,8 +1726,8 @@ span.tm-group-btn { cursor: default; }
 .tm--workspace .tm-panel { font-family: system-ui, sans-serif; height: 100%; max-height: none; border: 0; border-left: 1px solid var(--dz-line); border-radius: 0; background: #151a18; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
 .tm-workspace-head { position: sticky; top: 0; z-index: 2; display: grid; gap: 0.625rem; padding: max(0.875rem, env(safe-area-inset-top)) 0.875rem 0.875rem; border-bottom: 1px solid var(--dz-line); background: #191f1c; }
 .tm-workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.tm-workspace-heading p { color: var(--dz-teal); font-size: 0.65rem; letter-spacing: 0.1em; }
-.tm-workspace-heading h2 { margin: 0; color: var(--dz-ink); font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+.tm-main-menu { margin-left: auto; white-space: nowrap; font: 650 .9rem/1.2 system-ui, sans-serif; }
+.tm-workspace-heading h2 { margin: 0; color: var(--dz-ink); font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
 .tm-workspace-hide { flex: none; }
 .tm-workspace-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tm-workspace-seg button { min-height: 2.75rem; }
@@ -1824,6 +1808,13 @@ span.tm-group-btn { cursor: default; }
   .tm .tm-hud-btn, .tm .tm-view button { letter-spacing: 0; font-size: 0.75rem; text-transform: none; }
   .tm-rating-key { padding: 0.5rem 0.625rem; }
 }
+/* Leave the bottom coordinate row clear without changing Leaflet bounds. */
+.tm-frame:has(.dmz-grid-edges) :is(.tm-open-full, .tm-rating-key, .tm-only) { bottom: calc(23px + env(safe-area-inset-bottom)); }
+.tm-frame:has(.dmz-grid-edges) .tm-rating-key:has(~ .tm-only) { bottom: calc(23px + 4rem + env(safe-area-inset-bottom)); }
+.tm--touch.tm--narrow:not(.tm--workspace) .tm-frame:has(.dmz-grid-edges) .tm-only { bottom: calc(23px + 3.75rem); }
+.tm--sheet .tm-frame:has(.dmz-grid-edges) .tm-hud { top: calc(23px + env(safe-area-inset-top)); }
+.tm--sheet .tm-frame:has(.dmz-grid-edges) .tm-only { top: calc(23px + 3.75rem + env(safe-area-inset-top)); bottom: auto; }
+.tm--sheet .tm-frame:has(.dmz-grid-edges) .tm-controls { bottom: calc(var(--tm-sheet-h, 0px) + 23px); }
 /* Touch: every control is at least 44px tall. */
 @media (pointer: coarse) {
   .tm-text, .tm-seg button, .tm-group-btn, .tm-check { min-height: 2.75rem; }
