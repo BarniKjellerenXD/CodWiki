@@ -806,14 +806,15 @@ export const materialPlaybooks = [
     sources: [SPOTS, HINTS, 'allthings-mw4-dmz-how-to-print', LEVELS],
   },
   {
-    name: 'Structural Alloy', rarity: 'Rare', hint: 'Chang-san hangars and repair bay (game hint only)',
+    name: 'Structural Alloy', rarity: 'Rare', hint: 'Tool chests at Bubun Yard or the Chang-san Air Base repair bay.',
     spots: [
-      { pin: 'chang-san-air-base', where: 'The hangars and repair bay (Extreme threat). Game hint; nobody has published a find yet.' },
+      { pin: 'bubun-yard', where: 'Tool chests around the wrecked vehicles.' },
+      { pin: 'chang-san-air-base', where: 'Hangars and repair bay, per the in-game hint.' },
     ],
     also: [levelReward(43)],
     print: 'Cannot be printed. Alloyed Plating is printed from it.',
     confidence: 'reported',
-    sources: [SPOTS, HINTS, LEVELS],
+    sources: ['brizzle-bubun-yard', 'dmzmap-bubun-yard', 'central-structural-alloy', LEVELS],
   },
   {
     name: 'Comms Module', rarity: 'Epic', hint: 'Top-floor computers in Deadtown\'s hillside buildings',
@@ -845,15 +846,16 @@ export const materialPlaybooks = [
     sources: [SPOTS, HINTS, RECIPES, 'destructoid-3d-printer-recipes'],
   },
   {
-    name: 'Alloyed Plating', rarity: 'Epic', hint: 'Print it from Structural Alloy',
+    name: 'Alloyed Plating', rarity: 'Epic', hint: 'Tool chests at Bubun Yard, or print it at the FOB.',
     spots: [
-      { pin: 'chang-san-air-base', where: 'The hangars and repair bays (Extreme threat). The game\'s hint and DMZ Codex both name them, and one player rates the air base buildings his likeliest place.' },
+      { pin: 'bubun-yard', where: 'Tool chests around the wrecked vehicles.' },
+      { pin: 'chang-san-air-base', where: 'Hangars and repair bay, per the in-game hint.' },
     ],
     also: ['One player with three tank kills and one Colossus kill found alloy plating each time, most likely this item'],
     print: 'Epic Ingredient Printing: 100 Metals and 3 Structural Alloy.',
-    note: 'No exact world spot is published yet. The hint also names Bubun Yard, which no map places.',
+    note: 'Tool chest contents vary by run.',
     confidence: 'reported',
-    sources: [SPOTS, RECIPES, HINTS, 'reddit-1xdvyoy'],
+    sources: ['brizzle-bubun-yard', 'dmzmap-bubun-yard', RECIPES, HINTS, 'reddit-1xdvyoy'],
   },
   {
     name: 'Nylon Laminate', rarity: 'Epic', hint: 'Print it from Nylon Cloth',
@@ -985,12 +987,15 @@ export const materialPlaybooks = [
     sources: ['callofduty-call-of-duty-modern-warfare', 'allthings-dmz-full-extraction-run'],
   },
   {
-    name: 'Chemicals', rarity: 'Resource', hint: 'Chemical storage cabinets in clinics and hospitals',
+    name: 'Chemicals', rarity: 'Resource', hint: 'Yellow cabinets at the Cheongun, Daesong Ridge or Chang-san clinics.',
     spots: [
-      { pin: 'mirae-general-hospital', where: 'Hospitals and clinics hold chemical storage cabinets, the quickest Chemicals one Orders guide found.', search: 'Chemical storage cabinets and chemical lockers' },
+      { pin: 'clinic-f4', label: 'Cheongun Village clinic', where: 'Yellow cabinets in the clinic south of the main road.' },
+      { pin: 'clinic-e7', label: 'Daesong Ridge clinic', where: 'Yellow cabinet in the clinic by the road junction.' },
+      { pin: 'clinic-b5', label: 'Chang-san Air Base clinic', where: 'Yellow cabinets inside the base clinic.' },
+      { pin: 'mirae-general-hospital', where: 'Look in medical rooms and triage tents.' },
     ],
     confidence: 'reported',
-    sources: ['codcentral-mw4-dmz-orders', 'callofduty-call-of-duty-modern-warfare'],
+    sources: ['codcentral-mw4-dmz-orders', 'codcentral-mw4-dmz-loot-strategies', 'arekkz-airbase-clinic', 'callofduty-call-of-duty-modern-warfare'],
   },
   {
     name: 'Metals', rarity: 'Resource', hint: 'Tool chests at industrial sites',

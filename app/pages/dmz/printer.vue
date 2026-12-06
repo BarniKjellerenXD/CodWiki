@@ -17,7 +17,7 @@ const PRINTER_VIDEOS = [
 ]
 const { state, saveError, prints, change, clear } = useDmzPrinter()
 const query = ref('')
-const station = ref('')
+const station = ref(useRoute().query.station === 'x01' ? 'x01' : '')
 const category = ref('')
 const locations = [{ id: 'fob', label: 'FOB' }, { id: 'x01', label: 'X01 field Printer' }]
 const categories = [...new Set(printerRecipes.map(recipeCategory))].sort()
@@ -114,6 +114,7 @@ function showPlan() {
             </select>
           </label>
         </div>
+        <NuxtLink v-if="station === 'x01'" class="dmz-pill dmz-pill--ghost" to="/dmz/x01?area=production-assembly&site=field-printer#areas">Find the X01 field printer →</NuxtLink>
         <p class="pr-count dmz-mono" role="status">{{ shown.length }} of {{ printerRecipes.length }} recipes</p>
         <ul class="pr-list">
           <li v-for="entry in shown" :id="`recipe-${entry.id}`" :key="entry.id" class="pr-recipe" :class="{ 'is-planned': prints(entry.id) }" :data-intel="entry.id">
@@ -260,7 +261,7 @@ function showPlan() {
 
 <style scoped>
 .pr { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; gap: 1.5rem; margin-top: 1rem; }
-.pr-search { max-width: 34rem; }
+.pr-search { font-family: system-ui, sans-serif; max-width: 34rem; }
 .pr-lookup { margin: 0.85rem 0; }
 .pr-lookup h2 { margin: 0 0 0.45rem; font-size: 1.05rem; font-weight: 700; }
 .pr-material-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.75rem), 1fr)); align-items: start; gap: 0.6rem; }

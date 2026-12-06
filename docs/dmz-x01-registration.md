@@ -39,9 +39,32 @@ Each linked COD Central screenshot shows a player near a door. Rotate its headin
 | [Maintenance](https://codcentral.net/blog/mw4-dmz-x01-maintenance-room-keycard/) | Lower | 288° | Assembly printer and south stair | 530,670 |
 | [Small Test Chamber](https://codcentral.net/blog/mw4-dmz-x01-small-test-chamber-keycard/) | Lower | 98° | Tech Lab block and road to its south | 582,483 |
 
-The 15 area landmarks include the lower Logistics Tunnel. Generators appears on both layers. Six keyed approaches and eight paired stairs become clickable with zoom. The index and search also reach the approaches without precise taps. The optional site parameter uses existing room report IDs. Legacy area and floor links, the #areas anchor and all saved keys remain intact.
+## Additional registration and evidence
 
-Remaining area-only links include the vault cards and DRC locker, Archive Closet, Super User access, emergency shafts and blank-card encoders. They retain the existing directions. Pinning these needs identifiable current HUD positions and matching room or interaction views. Numbered vault interiors also need separate aligned plans. No general loot, dynamic exits, enemy positions or route guidance is inferred from floor shading. This is a partial field map.
+See the [floor drawing review](dmz-x01-art-detail.md) for changes to the room groups, edges and landmarks. The coordinates below use the same frame. All references were reviewed on 6 December 2026.
+
+Five measurements use the map panels in [COD Central’s Orders guide](https://codcentral.net/blog/mw4-dmz-orders/) (updated 4 December). They were aligned to the corresponding Mission Key still with local image features and a robust similarity fit, then checked visually against room context. Inputs are approximate pixels in the 1600 × 700 two-panel captures, measured from the top left. The residuals describe alignment of shared map features. A good fit cannot establish a pickup, floor height or door threshold.
+
+| Marker | Floor | Input x,y | Matching features / median residual in reference pixels | Output x,y | Interpretation |
+| --- | --- | --- | --- | --- | --- |
+| Supply Depot encoder | Lower | 410,405 | 228 / 0.39 | 716,220 | Kiosk east of center. [Encoder menu](https://codcentral.net/blog/mw4-dmz-x01-maintenance-room-keycard/) updated 30 November. |
+| Flooded barracks | Lower | 410,390 | 187 / 0.35 | 741,247 | Approach beneath the east end of Supply Depot. No submerged interior or precise Super User pickup. |
+| Field printer | Lower | 418,395 | 217 / 0.35 | 553,607 | Printer symbol and office on the west mezzanine of Production Assembly. |
+| Explorer stash | Lower | 410,390 | 189 / 0.26 | 619,545 | North storeroom vicinity. Use the yellow tool cabinet as a nearby landmark. |
+| Surveillance room | Upper | 414,390 | 669 / 0.38 | 363,522 | Desk objective east of the Admin atrium. Room vicinity only. |
+
+Four further markers use separate visual checks.
+
+- **Data Center encoder, lower (1098,553).** The kiosk symbol near pixel (2569,1101) matches the east alcove north of the server rows in the [Audit Room encoder capture](https://codcentral.net/blog/mw4-dmz-x01-audit-room-keycard/) (updated 30 November, 93° HUD). The two encoder menus offer different cards.
+- **Medical Wing shaft, lower (283,520).** The east-facing door view matches eight nearby wing corners, placing the player near (277,521). The ping agrees with the approach a few units east. Checked against the west shaft, north stair and eastern junction.
+- **Cargo Bay shaft, upper (557,108).** The ping and its icon anchor fall within a few units of one another when aligned on seven building corners, including the two north projections. The adjoining road and northwest-facing bay edge distinguish it from the lower exit. Both shaft approaches use [Mission Key’s exit views](https://missionkey.io/mw4/dmz/x01/exfil/) (guide updated 17 November) and [COD Central’s Staff Keycard evidence](https://codcentral.net/mw4-dmz/items/staff-emergency-exfil-keycard/) (25 November). Neither is a guaranteed active exit.
+- **Deep Vault gate, lower (376,304).** Six local corners at the angled bays and branch elbow align the [106](https://codcentral.net/blog/mw4-dmz-x01-deep-vault-106-keycard/) and [301](https://codcentral.net/blog/mw4-dmz-x01-deep-vault-301-keycard/) views (updated 22 November). The 330° and 344° views put the player near (376,304) and (375,323). One approximate approach near D3 serves all three cards. Room labels refer to the larger vault complex or separate interior levels. A DRC locker key cannot substitute for a gate card.
+
+## Coverage and limits
+
+There are 15 area landmarks, eight paired stairs and 15 more selectable targets across both floors. Those targets comprise six room approaches, two shaft approaches, one shared gate, three stations and three objective areas. Search and the index reach them without precise taps. Labels move or hide when space runs out. Original area, floor, #areas and key-site links remain valid.
+
+Of the 16 existing key destinations, six open room approaches, two open shaft approaches, three share the vault gate, two open encoders and one opens the barracks approach. Two still open an area only. The [Archive Closet tooltip](https://missionkey.io/mw4/dmz/loot/keys/archive-closet/) (17 November) says upstairs inside the Data Center server rooms, on the lower facility map. The [DRC locker](https://codcentral.net/blog/mw4-dmz-x01-vault-drc-locker-key/) (2 December) is inside the Core Room. Neither has a defensible threshold on these plans. Extending this needs identifiable current HUD and room views, plus aligned interior plans for the deeper levels. No general loot, rotating lifts or traversable paths are inferred from floor shading.
 
 The additional Motor Pool approach uses the player arrow in the door view, checked against the preceding 181° catwalk view. Turning both south-facing minimaps north puts the door approach by the thin southern strip of the west workshop. It is above the workshop. The floor map cannot distinguish every elevation within a floor.
 
@@ -50,3 +73,6 @@ The additional Motor Pool approach uses the player arrow in the door view, check
 An isolated production build initially failed on direct entry because Leaflet started before Nuxt attached the client map element. Initialization now waits for that element. Chromium loaded both 1200-unit SVGs directly and through navigation from the DMZ hub. At 320, 390 and 1280 CSS pixels, the checks exercised floor selection, Executive search, the Small Test Chamber area link, drag, Fit, zoom, a stair transfer and the legacy lower-floor generator URL. Narrow views used emulated touch for taps and a mouse drag for pan. These checks do not establish physical-device pinch behavior. Inspection found crowded labels at 320 pixels. Moving Cargo Bay and Pump Station above their markers eliminated overview label intersections at the three tested sizes in a browser layout check. The integration preview remains the authority for final rendering.
 
 The integrated checks also exercised touch drag and a two-contact pinch through Chromium's input protocol, both directions of a stair transfer, the additional Motor Pool approach, encoder aliases and a round trip through Stash. All six approach markers opened on their expected floors. Physical hardware and native Safari remain untested.
+
+
+A later visual pass found that the Medical Wing dot intercepted shaft taps, two return links reset to the first destination, and the phone dock covered some selected destinations. Close area dots now yield to actionable markers, links preserve the selected shaft or encoder, and the plan returns into view after following a link below it. The short-phone check inspects the center of the selected symbol and its label at 320 × 620. The desktop and phone checks also exercise both shafts, both encoders, three card links to the shared entrance, the flooded approach, the printer and the two room objectives.

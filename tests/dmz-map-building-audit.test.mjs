@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hajinMap, hajinPin, hajinPins, hajinReport, pinHasLayer, resolvePinId, squareOf, toArt } from '../shared/dmz-map.mjs'
+import { hajinMap, hajinPin, hajinPins, hajinReport, mapSources, pinHasLayer, resolvePinId, squareOf, toArt } from '../shared/dmz-map.mjs'
 import { distinctBankMarkers, hajinBankBranches, hajinBuildingSources, reviewedFireStations } from '../shared/dmz-map-buildings.mjs'
 import { searchMap } from '../shared/dmz-map-view.mjs'
 
@@ -11,11 +11,48 @@ test('clinic pins sit on the surveyed building footprints and keep their links',
     ['clinic-c4', 'clinic-f4', 'clinic-f7', 'clinic-b7', 'clinic-h5'].map(id => toArt(hajinPin(resolvePinId(id)).at).map(Math.round)),
     [[370, 517], [628, 538], [696, 857], [218, 829], [863, 640]],
   )
-  assert.ok(clinics.every(pin => pin.precision === 'building' && pin.review.sources.every(id => hajinBuildingSources[id]?.url)))
+  assert.ok(clinics.every(pin => pin.precision === 'building' && pin.review.sources.every(id => mapSources[id]?.url)))
   assert.ok(searchMap('Pyonghwa clinic').items.some(({ id }) => id === 'clinic-c4'))
   const chemicalStorage = hajinReport('chemical-storage-chang-san-clinic')
   assert.equal(chemicalStorage.precision, 'building')
   assert.deepEqual(chemicalStorage.at, hajinPin('clinic-b5').at)
+})
+
+test('gameplay approaches leave clinic pins at the buildings', () => {
+  for (const [id, pixels, evidence] of [
+    ['clinic-b5', [198, 631], 'arekkz-airbase-clinic'],
+    ['clinic-e7', [534, 808], 'troublechute-daesong-clinic'],
+  ]) {
+    const clinic = hajinPin(resolvePinId(id))
+    assert.deepEqual(toArt(clinic.at).map(Math.round), pixels)
+    assert.equal(clinic.precision, 'building')
+    assert.match(clinic.note, /window/)
+    assert.ok(clinic.review.sources.includes(evidence))
+  }
+  for (const [loot, clinic] of [
+    ['chemical-storage-cheongun-clinic', 'clinic-f4'],
+    ['chemical-storage-daesong-clinic', 'clinic-e7'],
+  ]) assert.deepEqual(hajinReport(loot).at, hajinPin(clinic).at)
+  assert.equal(hajinReport('chemical-storage-outskirts-pharmacy').precision, 'near')
+})
+
+test('Bubun Yard is an approximate named area and accepts the alternate spelling', () => {
+  const yard = hajinPin('bubun-yard')
+  assert.equal(yard.square, 'A4')
+  assert.equal(yard.precision, 'near')
+  assert.deepEqual(toArt(yard.at).map(Math.round), [102, 519])
+  assert.ok(yard.review.sources.every(id => mapSources[id]?.url))
+  assert.equal(searchMap('Buban Yard').items[0].id, yard.id)
+})
+
+test('the rotating riverside exfil stays distinct from the other south Hajin exits', () => {
+  const riverside = hajinReport('exfil-hajin-river-heights-riverside')
+  assert.equal(riverside.square, 'F8')
+  assert.equal(riverside.precision, 'near')
+  assert.deepEqual(toArt(riverside.at).map(Math.round), [704, 975])
+  for (const id of ['exfil-hajin-river-heights-roundabout', 'exfil-wolves-stadium-south-west-f8']) {
+    assert.notDeepEqual(riverside.at, hajinReport(resolvePinId(id)).at)
+  }
 })
 
 test('Deadtown UAV and registered service landmarks remain distinct', () => {

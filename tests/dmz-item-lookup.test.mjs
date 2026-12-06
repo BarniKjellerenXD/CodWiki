@@ -50,6 +50,18 @@ test('item lookup supports names, partial names, aliases and reported loot locat
   assert.equal(itemMapSpots(local, 'DBN Headquarters')[0].href, '/dmz/hajin?pin=dbn-headquarters#map')
 })
 
+test('material spots resolve the Bubun Yard alias and the clinic matched by query', () => {
+  for (const query of ['Bubun Yard', 'Buban Yard']) {
+    const found = searchLookupItems(query, { materials: true })
+    assert.deepEqual(found.map(({ item }) => item.id), ['alloyed-plating', 'structural-alloy'])
+    for (const { item } of found) assert.equal(itemMapSpots(item, query)[0].href, '/dmz/hajin?pin=bubun-yard#map')
+  }
+  const query = 'Chemicals Daesong Ridge'
+  const [{ item }] = searchLookupItems(query, { materials: true })
+  assert.equal(item.id, 'chemicals')
+  assert.equal(itemMapSpots(item, query)[0].href, '/dmz/hajin?pin=clinic-e7#map')
+})
+
 test('lookup records preserve real source IDs and do not point to nonexistent Hajin layers', () => {
   assert.equal(new Set(dmzLookupItems.map(item => item.id)).size, dmzLookupItems.length)
   for (const item of dmzLookupItems) {

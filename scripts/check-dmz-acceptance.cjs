@@ -67,6 +67,15 @@ async function check(browser, mobile) {
     await p.waitForURL((u) => u.pathname.startsWith('/dmz/hajin') && !!u.searchParams.get('pin'))
     await p.locator('.tm-canvas .is-on').first().waitFor()
     console.log(profile, 'first-screen lookup and material area link passed')
+    await visit('/dmz/stash')
+    await field.fill('Structural Alloy')
+    await field.blur()
+    await result.locator('h3', { hasText: 'Structural Alloy' }).waitFor()
+    await shot('structural')
+    await hit(result.locator('.lr-map'))
+    await p.waitForURL((u) => u.searchParams.get('pin') === 'bubun-yard')
+    await p.locator('[data-pin="bubun-yard"]').first().waitFor()
+    await shot('yard')
     for (const suffix of ['d3', 'c4', 'b5', 'f4', 'd5', 'e7', 'f7', 'b7', 'h5']) {
       await visit('/dmz/hajin/map?layer=clinic')
       const marker = p.locator('[data-pin="clinic-' + suffix + '"] .tm-glyph')
@@ -185,8 +194,127 @@ async function check(browser, mobile) {
     await floor('vault')
     await hit(canvas.locator('.stairs').nth(2))
     await floor('warehouse')
-    assert.deepEqual(errors, [])
     console.log(profile, 'pan, zoom, Fit, six approaches, Stash round trip and paired stairs passed')
+    const waypoint = p.locator('.waypoint')
+    const activePoint = async (expected, title) => {
+      await floor(expected)
+      await canvas.locator('.x-pin.active', { hasText: title }).waitFor()
+      await waypoint.filter({ hasText: title }).waitFor()
+      // Inspect actual hit targets. A nearby area dot or a label must not cover the selected marker.
+      await p.waitForFunction(() => {
+        const el = document.querySelector('.x-pin.active .x-symbol')
+        if (!el) return false
+        const b = el.getBoundingClientRect()
+        const label = el.querySelector('.x-label')
+        const r = label?.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+          && label && getComputedStyle(label).visibility === 'visible'
+          && label.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+      })
+    }
+    await visit('/dmz/x01?floor=vault#areas')
+    await floor('vault')
+    await hit(canvas.locator('.area[title="Medical Wing"]'))
+    await p.waitForURL((u) => u.searchParams.get('area') === 'medical-wing')
+    const shaft = canvas.locator('.door[title^="Medical Wing shaft"]')
+    for (let i = 0; i < 4 && !(await shaft.count()); i++) {
+      await hit(canvas.getByRole('button', { name: 'Zoom in' }))
+    }
+    await hit(shaft.locator('.x-symbol'))
+    await activePoint('vault', 'Medical Wing shaft')
+    for (const [query, title, layer, id] of [
+      ['Supply Depot encoder', 'Supply Depot encoder', 'vault', 'supply-encoder'],
+      ['Data Center encoder', 'Data Center encoder', 'vault', 'data-encoder'],
+      ['Medical Wing shaft', 'Medical Wing shaft', 'vault', 'medical-shaft'],
+      ['Cargo Bay shaft', 'Cargo Bay shaft', 'warehouse', 'cargo-shaft'],
+      ['Super User Data Access', 'Flooded barracks', 'vault', 'flooded-barracks'],
+      ...[106, 301, 406].map(n => ['Room ' + n, 'Deep Vault gate', 'vault', 'vault-' + n]),
+    ]) {
+      await visit('/dmz/stash')
+      await field.fill(query)
+      await field.blur()
+      await hit(result.locator('.lr-map'))
+      await activePoint(layer, title)
+      if (id.startsWith('vault-')) assert.match(await waypoint.innerText(), new RegExp('Room ' + id.slice(-3)))
+      if (id === 'flooded-barracks') assert.match(await waypoint.innerText(), /pickup position is unconfirmed/)
+      await shot(id)
+      if (id === 'cargo-shaft' || id === 'data-encoder') {
+        await hit(p.locator('.readout a[href*="#key-"]').first())
+        await hit(p.locator('.lookup-result.is-target .lr-map'))
+        await activePoint(layer, title)
+      }
+      if (id === 'supply-encoder') {
+        await hit(canvas.locator('.objective[title^="Flooded barracks"] .x-symbol'))
+        await activePoint('vault', 'Flooded barracks')
+      }
+    }
+    for (const [order, title, layer, id] of [
+      ['explorer', 'Hidden stash', 'vault', 'assembly-stash'],
+      ['video-footage', 'Surveillance room', 'warehouse', 'admin-footage'],
+      ['crafting-material', 'X01 field printer', 'vault', 'field-printer'],
+    ]) {
+      await visit('/dmz/orders#order-x01-' + order)
+      await hit(p.locator('#order-x01-' + order + ' .ord-named-link', { hasText: title }))
+      await activePoint(layer, title)
+      await shot(id)
+    }
+    await hit(p.getByRole('link', { name: /X01 recipes/ }))
+    await hit(p.getByRole('link', { name: /Find the X01 field printer/ }))
+    await activePoint('vault', 'X01 field printer')
+    await visit('/dmz/stash#key-x01-executive-room')
+    await hit(p.locator('#key-x01-executive-room').getByRole('link', { name: /Make at Supply Depot/ }))
+    await activePoint('vault', 'Supply Depot encoder')
+    await hit(p.getByRole('link', { name: /Find Executive Room/ }))
+    await activePoint('warehouse', 'Executive Room')
+    assert.deepEqual(errors, [])
+    console.log(profile, 'encoder, shaft, shared gate, flooded approach, Order and Printer handoffs passed')
+  } finally {
+    await ctx.close()
+  }
+}
+async function shortPhone(browser) {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 320, height: 620 }, screen: { width: 320, height: 620 }, deviceScaleFactor: 1 })
+  try {
+    const page = await ctx.newPage()
+    await page.goto(base + '/dmz/x01#areas')
+    for (const [query, title] of [
+      ['Superintendent', 'Superintendent'], ['Supply Depot encoder', 'Supply Depot encoder'],
+      ['Flooded barracks', 'Flooded barracks'], ['Room 406', 'Deep Vault gate'],
+    ]) {
+      await page.getByRole('searchbox', { name: 'Search both X01 floors' }).fill(query)
+      const match = page.locator('.matches a').first()
+      const url = new URL(await match.getAttribute('href'), base)
+      await match.tap()
+      await page.waitForURL(url.href)
+      await page.locator('.x-pin.active .x-label', { hasText: title }).waitFor()
+      const layer = query === 'Superintendent' ? 'warehouse' : 'vault'
+      await page.locator('.canvas img.leaflet-image-layer[src$="/' + layer + '.svg"]').evaluate(async img => {
+        await Promise.all([img.decode(), document.fonts.ready])
+        // Leaflet fades a newly attached floor into view.
+        await new Promise(resolve => setTimeout(resolve, 350))
+      })
+      await page.waitForFunction(() => {
+        const el = document.querySelector('.x-pin.active .x-symbol')
+        const label = el?.querySelector('.x-label')
+        return el && label && [el, label].every(node => {
+          const b = node.getBoundingClientRect()
+          return node.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+        })
+      })
+      const detached = await page.locator('.canvas').evaluate(root => {
+        const frame = root.getBoundingClientRect()
+        return [...root.querySelectorAll('.x-label')].filter(label => {
+          if (getComputedStyle(label).visibility !== 'visible') return false
+          const s = label.parentElement.getBoundingClientRect(), r = label.getBoundingClientRect()
+          const x = s.left + s.width / 2, y = s.top + s.height / 2
+          return x < frame.left || x > frame.right || y < frame.top || y > frame.bottom
+            || r.left > s.right + 7 || r.right < s.left - 7 || r.top > s.bottom + 7 || r.bottom < s.top - 7
+        }).map(label => label.textContent)
+      })
+      assert.deepEqual(detached, [], query + ' has detached labels: ' + detached.join(', '))
+      if (process.env.DMZ_SHOTS) await page.screenshot({ path: process.env.DMZ_SHOTS + '/short-' + query.split(' ')[0] + '.png' })
+    }
+    console.log('320×620 selected marker and label taps clear the dock')
   } finally {
     await ctx.close()
   }
@@ -194,7 +322,7 @@ async function check(browser, mobile) {
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN })
   try {
-    for (const result of await Promise.allSettled([check(b, false), check(b, true)])) {
+    for (const result of await Promise.allSettled([check(b, false), check(b, true), shortPhone(b)])) {
       if (result.status === 'rejected') {
         console.error(result.reason)
         process.exitCode = 1

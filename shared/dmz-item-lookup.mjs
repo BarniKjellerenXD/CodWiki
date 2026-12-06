@@ -1,5 +1,5 @@
 import { dmzIntel } from './dmz-intel.mjs'
-import { hajinPin, hajinReport } from './dmz-map.mjs'
+import { ALIASES, hajinPin, hajinReport } from './dmz-map.mjs'
 import { dmzKeys } from './dmz-keys.mjs'
 import { materialPlaybooks } from './dmz-playbooks.mjs'
 import { recipePlaybooks } from './dmz-recipe-spots.mjs'
@@ -57,7 +57,8 @@ function lootMap(spot) {
   const id = spot.report || spot.pin
   const place = id && (hajinPin(id) || hajinReport(id))
   if (place) return {
-    label: place.name, href: placeLink(id), square: spot.square || place.square,
+    label: spot.label || place.name, href: placeLink(id), square: spot.square || place.square,
+    aliases: ALIASES[place.name] || [],
     action: spot.action || (spot.report && place.tier === 'pinned' ? 'Show site on map' : 'Show area on map'),
   }
   if (spot.layer) return { label: spot.where, href: layerLink(spot.layer) }
@@ -75,7 +76,7 @@ const materialItems = materialPlaybooks.map(book => {
       || (book.rarity === 'Resource' ? 'Automatically collected for crafting and FOB upgrades.' : undefined)
       || (uses.length ? `Used to print ${uses.slice(0, 2).join(' and ')}${uses.length > 2 ? ', among others' : ''}.` : 'Crafting or FOB upgrades.'),
     spots, material: book.name, sources: book.sources,
-    locations: spots.flatMap(spot => [spot.where, spot.search, spot.map?.label, spot.map?.square]),
+    locations: spots.flatMap(spot => [spot.where, spot.search, spot.map?.label, spot.map?.square, ...(spot.map?.aliases || [])]),
     search: [...(book.also || []), book.print, ...uses],
   }
 })
@@ -177,6 +178,11 @@ const recipeItems = printerRecipes
     const book = recipePlaybooks[entry.id]
     const spots = (book?.rows || []).map(spot => ({ ...spot, map: lootMap(spot) }))
     const find = spots.find(spot => spot.map)
+    // The printer is a crafting destination. Never use it as pickup evidence.
+    if (recipeStation(entry) === 'x01') spots.push({
+      where: 'Production Assembly', search: 'West mezzanine office',
+      map: { label: 'X01 field printer', square: 'E5', action: 'Find printer on X01', href: '/dmz/x01?area=production-assembly&site=field-printer#areas' },
+    })
     return {
       id: entry.id, name: entry.name, kind: 'Recipe', recipe: entry.id,
       get: find ? [find.search, find.where].filter(Boolean).join(' · ') : recipeGet(entry),
@@ -220,7 +226,7 @@ export function itemMapSpots(item, query = '') {
   const unique = new Set()
   const placeQuery = locationSearch(query, [item.name, ...itemLookupAliases(item)])
   return (item.spots || []).filter(spot => spot.map)
-    .map(spot => ({ ...spot.map, score: rankLookup(placeQuery, [], [spot.map.label, spot.map.square], [spot.where, spot.search]) }))
+    .map(spot => ({ ...spot.map, score: rankLookup(placeQuery, [], [spot.map.label, spot.map.square, ...(spot.map.aliases || [])], [spot.where, spot.search]) }))
     .sort((a, b) => b.score - a.score)
     .filter(map => !unique.has(map.href) && unique.add(map.href))
 }

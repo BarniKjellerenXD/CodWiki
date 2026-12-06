@@ -2,6 +2,7 @@
 import { dmzKeys, keyHaul, keyOfReport, keyPickup, keyPickupEvidence, keyUse, keyVideos, orderedKeyRooms, KEY_MARKS } from '#shared/dmz-keys.mjs'
 import { hajinReport } from '#shared/dmz-map.mjs'
 import { intelEntry, placeLink } from '#shared/dmz-stations.mjs'
+import { x01Facilities, x01PointForSite, x01PointLink } from '#shared/dmz-x01-points.mjs'
 import { x01Approaches } from '#shared/dmz-x01.mjs'
 
 type Key = (typeof dmzKeys)[number]
@@ -35,18 +36,24 @@ function roomLabel(room: Room) {
   const parts = [door, room.placeName, room.squares.join(' / ')].filter(Boolean)
   return parts.length ? parts.join(' · ') : 'See location notes'
 }
+const point = computed(() => x01PointForSite(room.value?.report))
+const encoder = computed(() => x01Facilities.find(p => p.makes?.includes(room.value?.report)))
+const printer = computed(() => ['x01-encodable-blank-keycard', 'x01-staff-emergency-exfil-keycard'].includes(props.item.id)
+  ? x01PointForSite('field-printer') : undefined)
+const executive = computed(() => props.item.id === 'x01-deep-vault-406'
+  ? dmzKeys.find(key => key.id === 'x01-executive-room')?.rooms[0] : undefined)
 const map = computed(() => {
   if (room.value) return {
     href: roomLink(room.value), label: roomLabel(room.value),
     action: room.value.region === 'x01'
-      ? (Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
+      ? (point.value ? 'Find ' + point.value.name + (point.value.id === 'vault-gate' ? ' ' + point.value.grid : '') : Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
       : report.value?.tier === 'pinned' ? 'Show site on map' : 'Show area on map',
   }
   if (props.item.place) return { href: placeLink(props.item.place), label: props.item.placeName, action: 'Show area' }
   return undefined
 })
 const alternate = computed(() => keyUse(props.item))
-const use = computed(() => alternate.value || (room.value ? roomLabel(room.value)
+const use = computed(() => (point.value?.kind === 'station' ? point.value.where : alternate.value) || (room.value ? roomLabel(room.value)
   : props.item.placeName ? `Door unknown · ${props.item.placeName}` : 'Door unknown'))
 </script>
 
@@ -57,6 +64,9 @@ const use = computed(() => alternate.value || (room.value ? roomLabel(room.value
     :use="use" :use-label="alternate ? 'Use' : 'Opens'" :map="map"
   >
     <template #actions>
+      <NuxtLink v-if="encoder" :to="x01PointLink(encoder)">Make at {{ encoder.name }}</NuxtLink>
+      <NuxtLink v-if="printer" :to="x01PointLink(printer)">Find printer</NuxtLink>
+      <NuxtLink v-if="executive" :to="roomLink(executive)">Check Executive Room</NuxtLink>
       <button v-for="value in KEY_MARKS" :key="value" type="button" :aria-pressed="mark === value" @click="setMark(item.id, value)">
         {{ value === 'held' ? 'Held' : 'Used' }}
       </button>

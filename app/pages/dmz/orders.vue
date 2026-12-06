@@ -3,6 +3,7 @@ import { dmzOrders, dmzOrderChapters, dmzStations, dmzTaskMax, orderComplete, or
 import { orderIntel } from '#shared/dmz-stations.mjs'
 import { intelSources } from '#shared/dmz-intel.mjs'
 import { dmzOrderSources } from '#shared/dmz-order-pages.mjs'
+import { x01Facilities, x01PointLink } from '#shared/dmz-x01-points.mjs'
 import { x01Areas } from '#shared/dmz-x01.mjs'
 
 type Order = (typeof dmzOrders)[number]
@@ -60,7 +61,9 @@ const x01OrderAreas: Record<string, string[]> = {
   'x01-water-wading': ['supply-depot'],
   'x01-source-code': ['data-center'],
 }
-const areasFor = (order: Order) => (x01OrderAreas[order.id] || []).flatMap(id => x01Areas.filter(area => area.id === id))
+const pointsFor = (order: Order) => x01Facilities.filter(p => p.orders?.includes(order.id))
+const areasFor = (order: Order) => (x01OrderAreas[order.id] || []).flatMap(id =>
+  x01Areas.filter(area => area.id === id && !pointsFor(order).some(p => p.area === id)))
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 let collapseTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -201,9 +204,10 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
               </li>
             </ul>
             <p v-if="order.note" v-show="isOpen(order)" class="ord-note ord-task-note">{{ order.note }}</p>
-            <p v-if="areasFor(order).length" v-show="isOpen(order)" class="ord-named">
+            <p v-if="areasFor(order).length || pointsFor(order).length" v-show="isOpen(order)" class="ord-named">
               <span class="dmz-mono">X01 map</span>
-              <NuxtLink v-for="area in areasFor(order)" :key="area.id" :to="{ path: '/dmz/x01', query: { area: area.id } }" class="ord-named-link">{{ area.name }}</NuxtLink>
+              <NuxtLink v-for="point in pointsFor(order)" :key="point.id" :to="x01PointLink(point)" class="ord-named-link">{{ point.name }}</NuxtLink>
+              <NuxtLink v-for="area in areasFor(order)" :key="area.id" :to="{ path: '/dmz/x01', query: { area: area.id }, hash: '#areas' }" class="ord-named-link">{{ area.name }}</NuxtLink>
             </p>
             <p v-if="named[order.id]!.length" v-show="isOpen(order)" class="ord-named">
               <span class="dmz-mono">Intel</span>

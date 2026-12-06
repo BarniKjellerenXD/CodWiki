@@ -7,6 +7,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { x01Facilities } from '../shared/dmz-x01-points.mjs'
 import { x01Areas } from '../shared/dmz-x01.mjs'
 import { dmzPages, dmzBriefingSections, dmzOrders, dmzStations } from '../shared/dmz.mjs'
 import { dmzIntel, intelCategory } from '../shared/dmz-intel.mjs'
@@ -148,6 +149,7 @@ for (const [name, route, station, keywords, preview] of [
   ['Weapon Manual spots', '/dmz/guide?stage=mid#loot-manuals', 'guide', 'weapon manuals where find farm loot chang-san air base barracks train duffel bags', lootPreview('mid', 'loot-manuals')],
 ]) add(name, 'dmz-section', route, { context: `DMZ · ${dmzStations.find(item => item.id === station).label}`, keywords: words(keywords, name), badge: 'Section', preview })
 add('DMZ level rewards', 'dmz-section', '/dmz/guide#levels', { context: 'DMZ · Progression', keywords: 'rank unlocks stash upgrades levels 1 70', preview: 'Look up a DMZ level or reward. Check which unlocks give a recipe and which give a single item.' })
+for (const p of x01Facilities) add(p.name, 'dmz-place', `/dmz/x01?area=${p.area}&site=${p.id}#areas`, { context: `DMZ · X01 · ${p.grid}`, keywords: ['X01', p.area, ...(p.aliases || [])].join(' ') })
 for (const area of x01Areas) add(area.name, 'dmz-place', `/dmz/x01?area=${area.id}#areas`, { context: `DMZ · X01 · ${area.grid}`, keywords: `x01 black site floor map ${area.hint} ${area.grid}`, preview: area.detail })
 add('Hajin AI threat ratings', 'dmz-place', '/dmz/hajin?view=threat#map', { context: 'DMZ · Tac-Map', keywords: `threat level zones low medium high critical danger map` })
 for (const pin of hajinPins.filter(pin => !pin.same)) {

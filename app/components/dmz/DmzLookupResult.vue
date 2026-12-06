@@ -33,7 +33,7 @@ defineProps<{
 </template>
 
 <style scoped>
-.lookup-result { min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem 1rem; background: #161c18; border: 1px solid var(--dz-line-strong); border-radius: 9px; scroll-margin-top: 4.5rem; overflow-wrap: anywhere; }
+.lookup-result { font-family: system-ui, sans-serif; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem 1rem; background: #161c18; border: 1px solid var(--dz-line-strong); border-radius: 9px; scroll-margin-top: 4.5rem; overflow-wrap: anywhere; }
 .lookup-result:focus-visible, .lookup-result.is-target { outline: 2px solid var(--dz-accent); outline-offset: 2px; }
 .lookup-result.is-held { border-color: var(--dz-green); }
 .lookup-result.is-used { border-color: var(--dz-muted); }

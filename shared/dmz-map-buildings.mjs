@@ -34,13 +34,18 @@ const clinic = (art, square, near, landmark, sources = [], kind = 'repositioned'
 export const reviewedClinics = {
   'clinic-d3': clinic([442, 432], 'D3', 'tong-il-village', 'West of the north–south road.'),
   'clinic-c4': clinic([370, 517], 'C4', 'pyonghwa-village', 'Look on the west bank.', ['codex-pyonghwa-clinic']),
-  'clinic-f4': clinic([628, 538], 'F4', 'cheongun-village', 'South side of the main road.'),
+  'clinic-f4': clinic([628, 538], 'F4', 'cheongun-village', 'South side of the main road.', ['laserbolt-yellow-locker-run']),
   'clinic-d5': clinic([493, 595], 'D5', 'imjin-suburb', 'At the bend where the side road branches east.'),
-  'clinic-b5': clinic([198, 631], 'B5', 'fortress-admin-complex-no-2', 'Inside Chang-san Air Base. The fortress symbol covers part of the roof.', ['central-airbase-clinic']),
-  'clinic-e7': clinic([534, 808], 'E7', 'daesong-ridge', 'Beside the road junction.'),
+  'clinic-b5': clinic([198, 631], 'B5', 'chang-san-air-base', 'Northeast of Admin Complex No. 2. A low window on the south side offers access.', ['arekkz-airbase-clinic', 'central-airbase-clinic']),
+  'clinic-e7': clinic([534, 808], 'E7', 'daesong-ridge', 'Beside the road junction. Gameplay shows window access from the car park.', ['troublechute-daesong-clinic']),
   'clinic-f7': clinic([696, 857], 'F7', 'wolves-stadium', 'West of the stadium by the angled intersection.'),
   'clinic-b7': clinic([218, 829], 'B7', 'deadtown', 'West side of Deadtown, by the bend in the road.', ['central-deadtown-clinic'], 'reported'),
   'clinic-h5': clinic([863, 640], 'H5', 'nurigo-mall', 'Northwest of the police station.', ['central-hajin-police', 'dmzhub-hajin'], 'reported'),
+}
+
+export const bubunYard = {
+  art: [102, 519], square: 'A4', kind: 'reported', precision: 'near',
+  sources: ['brizzle-bubun-yard', 'dmzmap-bubun-yard', 'central-structural-alloy'],
 }
 
 export const deadtownUav = {

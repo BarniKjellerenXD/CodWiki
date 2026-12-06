@@ -20,7 +20,7 @@ const placeName = (id?: string) => (id && hajinPin(id)?.name) || ''
       <component :is="h" class="ms-label dmz-mono">Reported locations</component>
       <ul class="ms-spots">
         <li v-for="spot in spots.spots" :key="`${spot.pin}-${spot.where}`">
-          <NuxtLink v-if="spot.pin && placeName(spot.pin)" :to="placeLink(spot.pin)" class="ms-place">{{ placeName(spot.pin) }}</NuxtLink>
+          <NuxtLink v-if="spot.pin && placeName(spot.pin)" :to="placeLink(spot.pin)" class="ms-place">{{ spot.label || placeName(spot.pin) }}</NuxtLink>
           <span class="ms-where">{{ spot.where }}</span>
           <span v-if="spot.search" class="ms-search"><span class="dmz-mono">Search</span> {{ spot.search }}</span>
         </li>

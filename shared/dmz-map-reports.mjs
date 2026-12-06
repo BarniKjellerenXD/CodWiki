@@ -21,7 +21,13 @@ import { startSources, startReports } from './dmz-infil.mjs'
 
 export const mapReportSources = {
   'portalspin-songdo-sam': { label: 'PortalSpin: Songdo Wharf SAM Tac-Map capture', url: 'https://portalspin.com/mw4-dmz/locations/sam-site-east-of-songdo-wharf/', type: 'guide', date: '2026-10-20' },
-  'arekkz-airbase-clinic': { label: 'Arekkz Gaming: Chang-san Air Base clinic run', url: 'https://www.youtube.com/watch?v=LTQSGP1JGuI&t=377s', type: 'video', date: '2026-10-29' },
+  'arekkz-airbase-clinic': { label: 'Arekkz Gaming: Air Base clinic Tac-Map and window approach', url: 'https://www.youtube.com/watch?v=LTQSGP1JGuI&t=377s', type: 'video', date: '2026-10-29' },
+  'troublechute-daesong-clinic': { label: 'TroubleChute Basics: Daesong Ridge clinic approach and Tac-Map', url: 'https://www.youtube.com/watch?v=PdTapdnZMe4&t=138s', type: 'video', date: '2026-10-21' },
+  'brizzle-bubun-yard': { label: 'Brizzle: Bubun Yard Tac-Map and Tool Chest loot', url: 'https://www.youtube.com/watch?v=lhrC0oalv0U&t=32s', type: 'video', date: '2026-10-31' },
+  'dmzmap-bubun-yard': { label: 'DMZMap: Bubun Yard', url: 'https://dmzmap.com/guides/bubun-yard', type: 'guide', date: '2026-11-23' },
+  'central-structural-alloy': { label: 'COD Central: Structural Alloy printer location hint', url: 'https://codcentral.net/mw4-dmz/items/structural-alloy/#in-game-hint-vs-our-finds', type: 'guide', date: '2026-11-18' },
+  'laserbolt-yellow-locker-run': { label: 'LaserBolt: Cheongun clinic, Outskirts pharmacy and riverside exfil', url: 'https://www.youtube.com/watch?v=eVxSNz_efXk&t=90s', type: 'video', date: '2026-10-27' },
+  'dmzmap-riverside-exfil': { label: 'DMZMap: Hajin exfil 23, southwest of River Heights', url: 'https://dmzmap.com/guides/exfil-locations', type: 'guide', date: '2026-12-05' },
   ...startSources,
   "reddit-hajin-loot-radio-towers": {"label":"Player reports: radio towers near Deadtown and the Rice Mill","url":"https://www.reddit.com/r/DMZ/comments/1xogf6v/loot_radio_tower_side_op_i_cant_find_any_can/","type":"reddit"},
   "reddit-grid-hanex-tower": {"label":"Player screenshot and reports from the Hanex tower","url":"https://www.reddit.com/r/DMZ/comments/1xur9jm/has_anyone_figured_out_how_to_open_the_huge_bank/","type":"reddit"},
@@ -424,6 +430,12 @@ export const mapReports = [
     sources: ['missionkey-hajin', 'codcentral-mw4-dmz-loot-strategies', 'dmzmap-net-hajin'], added: '6 Dec 2026',
   },
   {
+    id: 'exfil-hajin-river-heights-riverside', type: 'exfil', name: 'Exfil (Hajin River Heights riverside)', anchor: 'hajin-river-heights',
+    where: 'North bank of the river, southwest of River Heights and south of Wolves Stadium.', squares: ['F8'],
+    placement: { art: [704, 975], precision: 'near' }, note: 'Look for the active exfil on your Tac-Map.',
+    confidence: 'confirmed', sources: ['laserbolt-yellow-locker-run', 'dmzmap-riverside-exfil', 'dmzmap-net-hajin'], added: '6 Dec 2026',
+  },
+  {
     id: 'sam-site-songdo-wharf-east', type: 'sam', name: 'SAM Site (Songdo Wharf east)', anchor: 'songdo-wharf',
     where: 'By the curved-roof building just east of La Grande Vie, next to the shoreline road.', squares: ['I7'],
     placement: { art: [1004, 805], precision: 'near' }, confidence: 'confirmed',
@@ -447,6 +459,25 @@ export const mapReports = [
     where: 'Look for yellow chemical storage cabinets inside the air base clinic.', squares: ['B5'],
     note: 'Contents vary by run.', confidence: 'confirmed',
     sources: ['codcentral-mw4-dmz-loot-strategies', 'arekkz-airbase-clinic'], added: '6 Dec 2026',
+  },
+  {
+    id: 'chemical-storage-cheongun-clinic', type: 'loot', name: 'Chemical storage (Cheongun Village clinic)',
+    anchor: 'cheongun-village', service: 'clinic-f4', squares: ['F4'],
+    where: 'Check the yellow cabinets inside the clinic on the south side of the main road.',
+    note: 'Contents vary by run.', confidence: 'confirmed', sources: ['laserbolt-yellow-locker-run', 'central-hajin-services'], added: '6 Dec 2026',
+  },
+  {
+    id: 'chemical-storage-daesong-clinic', type: 'loot', name: 'Chemical storage (Daesong Ridge clinic)',
+    anchor: 'daesong-ridge', service: 'clinic-e7', squares: ['E7'],
+    where: 'Check the yellow cabinet in the clinic by the road junction.',
+    note: 'Contents vary by run.', confidence: 'reported', sources: ['troublechute-daesong-clinic'], added: '6 Dec 2026',
+  },
+  {
+    id: 'chemical-storage-outskirts-pharmacy', type: 'loot', name: 'Chemical storage (Outskirts pharmacy)',
+    anchor: 'cheongun-outskirts', squares: ['D5'], placement: { art: [489, 598], precision: 'near' },
+    where: 'Yellow cabinets in the green-fronted building near the east-bank road bend, southwest of Cheongun Village.',
+    note: 'The footage labels this stop a pharmacy. The marker covers the vicinity.', confidence: 'reported',
+    sources: ['laserbolt-yellow-locker-run'], added: '6 Dec 2026',
   },
   {
     id: 'dynamic-op-phone-heavenly-luck-casino', type: 'op', name: 'Dynamic Op phone (Heavenly Luck Casino)',

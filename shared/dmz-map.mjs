@@ -8,7 +8,7 @@ import { dmzIntel, intelSources } from './dmz-intel.mjs'
 import { guideSources } from './dmz-guide-sources.mjs'
 import { mapReports, mapReportSources } from './dmz-map-reports.mjs'
 import { mapRoutes, routeSources } from './dmz-routes.mjs'
-import { deadtownUav, HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBankTower, hajinBuildingSources, hajinX01Entrance, registeredServiceArt, reviewedClinics, reviewedFireStations, reviewedFuelSites, reviewedPoliceStations } from './dmz-map-buildings.mjs'
+import { bubunYard, deadtownUav, HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBankTower, hajinBuildingSources, hajinX01Entrance, registeredServiceArt, reviewedClinics, reviewedFireStations, reviewedFuelSites, reviewedPoliceStations } from './dmz-map-buildings.mjs'
 
 export const HAJIN_MAP_CHECKED = '6 Dec 2026'
 
@@ -34,7 +34,7 @@ export const threatLevels = ['Low', 'Medium', 'High', 'Critical', 'Extreme']
 export const hajinLayers = [
   { id: 'poi', group: 'Places', label: 'Major locations', one: 'Major location', desc: 'One of Hajin\'s 13 points of interest. The Deep Dive rates each part from Low to Extreme threat.', on: true },
   { id: 'fortress', group: 'Places', label: 'Fortresses', one: 'Fortress', desc: 'The hardest-held building inside a major location, marked with its own icon on the official map.', on: false },
-  { id: 'area', group: 'Places', label: 'Named areas', one: 'Named area', desc: 'A smaller place named on the Tac-Map.', on: false },
+  { id: 'area', group: 'Places', label: 'Named areas', one: 'Named area', desc: 'A smaller place named on the Tac-Map or in the game HUD.', on: false },
   { id: 'compound', group: 'Places', label: 'Compounds', one: 'Compound', desc: 'A fortified military position with better loot and intel. Expect heavy resistance and armored vehicles such as the LTV.', on: false },
   { id: 'police', group: 'Services', label: 'Police stations', one: 'Police station', desc: 'Blue buildings with several rooms to clear and sometimes roof access. Military gear and a locked armory.', on: false },
   { id: 'bank', group: 'Places', label: 'Banks', one: 'Bank branch', desc: 'Five Hanex branch buildings and the separate Hanex Bank tower. These markers locate buildings, not doors.', on: false },
@@ -151,6 +151,7 @@ export const ALIASES = {
   'NuriGO Mall': ['NuriGo Mall', 'NuriGO'], 'Cheonwang Peak Array': ['Cheonwang'], 'The Grid': ['Nenshin', 'Netshin'], 'Songdo Wharf': ['Songdo'],
   'Hajin River Heights': ['River Heights'], 'The Citadel': ['Citadel'], 'Heavenly Luck Casino': ['Heavenly Luck', 'casino', 'Casino'],
   'Admin Complex No. 2': ['Admin Complex'], 'Re-Education Center': ['Re-Education'], 'Rice Mill': ['Imjin Mill'], 'Oamsik Turtle Islands': ['Oamsik'],
+  'Bubun Yard': ['Buban Yard'],
 }
 // Intel categories that describe places on the map.
 const PLACE_CATEGORIES = ['map', 'keys', 'enemies', 'missions', 'exfil', 'crafting', 'gear', 'vehicles', 'tips']
@@ -241,6 +242,11 @@ for (const [id, review] of Object.entries(hajinBankBranches)) {
   const { layer, name, art, square, near, precision } = review
   pins.push({ id, layer, name, at: fromArt(art), square, near, precision, review, intel: ['bank-branch-vault-access'] })
 }
+pins.push({
+  id: 'bubun-yard', layer: 'area', name: 'Bubun Yard', at: fromArt(bubunYard.art), square: bubunYard.square,
+  precision: bubunYard.precision, review: bubunYard,
+  desc: 'Wrecked vehicles along the dirt road northwest of Eun Pond. Check tool chests for Structural Alloy or Alloyed Plating.',
+})
 // Count the original publisher markers separately from new surveyed sites.
 export const hajinPublisherMarkerCount = pins.filter(pin => pin.review?.kind !== 'reported').length
 

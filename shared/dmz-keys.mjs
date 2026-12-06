@@ -2,6 +2,7 @@
 // the key rooms reported on the Hajin Tac-Map. Players mark keys held or used;
 // marks stay on the device, apart from Zombies progress and the Orders tracker.
 
+import { x01PointForSite } from './dmz-x01-points.mjs'
 import { dmzIntel } from './dmz-intel.mjs'
 import { hajinPins, hajinPin, hajinReport, hajinReports } from './dmz-map.mjs'
 import { locationSearch, normalizeLookup, rankLookup } from './dmz-lookup-search.mjs'
@@ -271,7 +272,9 @@ export function roomSearchNames(room) {
     'x01-small-test-chamber-site-1': ['Engineering Access'],
     'x01-audit-room-site-1': ['Audit Officer Access'],
   }
-  return [report?.name, report?.name && bare(report.name), report?.key, ...aliases, ...(extra[room.report] || [])].filter(Boolean)
+  const facility = room.region === 'x01' && x01PointForSite(room.report)
+  const siteNames = facility ? [facility.name, ...(facility.id.endsWith('-shaft') ? facility.aliases : [])] : []
+  return [report?.name, report?.name && bare(report.name), report?.key, ...siteNames, ...aliases, ...(extra[room.report] || [])].filter(Boolean)
 }
 
 const roomPlaces = room => [
@@ -283,7 +286,11 @@ const gridQuery = query => query.trim().match(/^([a-j])[\s-]*([1-9]|10)$/i)?.sli
 
 export function rankKey(key, query) {
   const square = gridQuery(query)
-  if (square) return keySquares(key).includes(square) ? 100 : 0
+  if (square) {
+    if (keySquares(key).includes(square)) return 100
+    // Approach and room squares can differ. Preserve the original room labels.
+    return key.rooms.some(room => x01PointForSite(room.report)?.grid.match(/[A-J]\d+/g)?.includes(square)) ? 90 : 0
+  }
   const names = [key.name, `${key.name} ${key.type}`, key.id, keyDetail(key, 'Door label'),
     ...key.rooms.flatMap(room => [room.name, ...roomSearchNames(room)])]
   const locations = [key.placeName, ...key.rooms.flatMap(roomPlaces)]

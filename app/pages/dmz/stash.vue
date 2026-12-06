@@ -175,7 +175,7 @@ watch(() => route.hash, revealHash)
 </template>
 
 <style scoped>
-.ks-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0.55rem; margin-top: 1rem; }
+.ks-controls { font-family: system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0.55rem; margin-top: 1rem; }
 .ks-search { min-width: 0; display: flex; align-items: center; gap: 0.55rem; min-height: 2.85rem; padding: 0 0.75rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #101412; }
 .ks-search:focus-within { border-color: var(--dz-accent); }
 .ks-search svg { flex: none; width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--dz-muted); stroke-width: 2; stroke-linecap: round; }

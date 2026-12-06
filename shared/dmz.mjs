@@ -21,7 +21,7 @@ export const dmzStations = [
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
     desc: 'Find buildings, keys, mission starts and exits. Turn on AI threat ratings by location.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
-    facts: ['13 major locations · 137 publisher markers', '269 reported sites with location evidence'],
+    facts: ['13 major locations · 137 publisher markers', '273 reported sites with location evidence'],
   },
   {
     id: 'x01', label: 'X01', title: 'X01 Black Site', route: '/dmz/x01',
