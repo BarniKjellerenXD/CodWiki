@@ -36,12 +36,31 @@ test('every eligible page has a distinct factual title and description, and over
   for (const route of Object.keys(seoOverrides)) assert.ok(createSeoPages(catalogue).has(route), route)
 })
 
+
+test('each published Zombies guide has its own search copy, without adding URLs', () => {
+  const published = [...createSeoPages(catalogue).values()].filter(page => page.type === 'guide' && page.indexable)
+  const guideOverrides = Object.keys(seoOverrides).filter(path => path.startsWith('/guides/'))
+  assert.deepEqual(guideOverrides.sort(), published.map(page => page.path).sort())
+
+  for (const page of published) {
+    assert.equal(page.title, seoOverrides[page.path].title, page.path)
+    assert.equal(page.description, seoOverrides[page.path].description, page.path)
+    assert.ok(page.title.length <= 75, page.path)
+    assert.ok(page.description.length >= 80 && page.description.length <= 160, page.path)
+    assert.doesNotMatch(page.description, /with quick checklists and detailed reference steps/, page.path)
+  }
+})
+
 test('metadata distinguishes map editions and does not invent main quests', () => {
   const bo2 = resolvePageSeo(catalogue, '/guides/bo2-origins')
   const bo3 = resolvePageSeo(catalogue, '/guides/bo3-origins')
   assert.match(bo2.title, /Black Ops 2/)
   assert.match(bo3.title, /Black Ops 3/)
   assert.match(bo3.description, /Chronicles/)
+  assert.match(bo2.title, /Origins Easter Egg & Staff Guide/)
+  assert.match(bo3.title, /Origins Easter Egg & Staff Guide/)
+  assert.match(bo2.description, /Little Lost Girl/)
+  assert.match(bo3.description, /doll secret/)
   assert.doesNotMatch(resolvePageSeo(catalogue, '/guides/bo1-kino-der-toten').title, /Easter Egg|main quest/i)
   assert.notEqual(resolvePageSeo(catalogue, '/guides/cw-outbreak-ravenov').title, resolvePageSeo(catalogue, '/guides/cw-outbreak-excision').title)
 })

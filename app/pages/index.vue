@@ -39,6 +39,11 @@ function saveGroup(id: string, event: Event) {
   try { localStorage.setItem('codwiki-game-groups', JSON.stringify(closedGames.value)) } catch {}
 }
 const gameMaps = (id:string) => catalogue.maps.filter(map => map.gameId === id)
+const publishedNameCounts = new Map<string, number>()
+for (const map of catalogue.maps) {
+  if (map.status !== 'planned') publishedNameCounts.set(map.name, (publishedNameCounts.get(map.name) ?? 0) + 1)
+}
+const hasMultipleEditions = (name: string) => (publishedNameCounts.get(name) ?? 0) > 1
 const { progress, run } = useProgress()
 // The search box hands its text to Spotlight, the site-wide search, so both
 // rank the same way and this page bundles no index of its own. Keys typed
@@ -84,7 +89,7 @@ function count(id:string) {
         <summary v-if="group==='survival'"><span>Survival &amp; extra modes</span><small>{{ gameMaps(game.id).filter(m=>m.group==='survival').length }} maps</small><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
         <p v-if="group==='survival'" class="survival-intro">Standalone Survival maps, Grief and Turned.</p>
         <h3 v-if="game.id==='bo3'" class="map-group-name">{{ group==='chronicles' ? 'Zombies Chronicles' : 'Original maps' }}</h3>
-        <div class="guide-grid"><NuxtLink v-for="map in gameMaps(game.id).filter(m=>(m.group || '')===group)" :key="map.id" :to="map.route" class="guide-card"><div v-if="artwork(map).src" class="guide-thumb"><img :src="artwork(map).src" :srcset="artwork(map).srcset" sizes="(min-width: 1440px) 391px, (min-width: 1100px) calc((100vw - 268px) / 3), (min-width: 901px) calc((100vw - 88px) / 3), (min-width: 561px) calc((100vw - 68px) / 2), calc(100vw - 36px)" :style="{objectPosition:artwork(map).position || '50% 50%'}" alt="" width="960" height="540" loading="lazy" decoding="async" /></div><div class="guide-body"><span v-if="!artwork(map).src" class="map-edition">{{ group==='chronicles' ? 'Zombies Chronicles' : game.name }}</span><h3>{{ map.name }}</h3><p>{{ map.status==='planned' ? 'Guide planned' : count(map.id) }}</p><small v-if="map.status==='planned'">{{ map.edition }} · {{ map.mode }}</small><small v-else>{{ catalogue.tools.filter(t=>t.map===map.id).length }} tools</small><span class="map-card-action">{{ map.status==='planned' ? 'View map entry' : 'Open guide' }} →</span></div></NuxtLink></div>
+        <div class="guide-grid"><NuxtLink v-for="map in gameMaps(game.id).filter(m=>(m.group || '')===group)" :key="map.id" :to="map.route" class="guide-card"><div v-if="artwork(map).src" class="guide-thumb"><img :src="artwork(map).src" :srcset="artwork(map).srcset" sizes="(min-width: 1440px) 391px, (min-width: 1100px) calc((100vw - 268px) / 3), (min-width: 901px) calc((100vw - 88px) / 3), (min-width: 561px) calc((100vw - 68px) / 2), calc(100vw - 36px)" :style="{objectPosition:artwork(map).position || '50% 50%'}" alt="" width="960" height="540" loading="lazy" decoding="async" /></div><div class="guide-body"><span v-if="!artwork(map).src || hasMultipleEditions(map.name)" class="map-edition">{{ group==='chronicles' ? 'Zombies Chronicles' : game.name }}</span><h3>{{ map.name }}</h3><p>{{ map.status==='planned' ? 'Guide planned' : count(map.id) }}</p><small v-if="map.status==='planned'">{{ map.edition }} · {{ map.mode }}</small><small v-else>{{ catalogue.tools.filter(t=>t.map===map.id).length }} tools</small><span class="map-card-action">{{ map.status==='planned' ? 'View map entry' : 'Open guide' }} →</span></div></NuxtLink></div>
       </component>
       </template>
     </details>
