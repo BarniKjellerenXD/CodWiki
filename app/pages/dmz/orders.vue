@@ -6,7 +6,7 @@ type Order = (typeof dmzOrders)[number]
 type Task = Order['tasks'][number]
 type Chapter = ReturnType<typeof dmzOrderChapters>[number]
 
-const { state, saveError, setCount, setCollapsed, reset } = useDmzOrders()
+const { state, ready, saveError, setCount, setCollapsed, reset } = useDmzOrders()
 const route = useRoute()
 const icon = dmzStations.find(station => station.id === 'orders')!.icon
 const chapters = dmzOrderChapters()
@@ -15,12 +15,43 @@ const named = Object.fromEntries(dmzOrders.map(order => [order.id, orderIntel(or
 const progress = computed(() => orderProgress(state.value.counts))
 const toast = ref('')
 const confirmReset = ref(false)
+const query = ref('')
+const pageDirectoryOpen = ref(false)
+const openByDefault = ref(dmzOrders[0]?.id || '')
+const opened = ref<Record<string, boolean>>({})
+const searchOpened = ref<Record<string, boolean>>({})
+const searchTerms = computed(() => query.value.toLowerCase().trim().split(/\s+/).filter(Boolean))
+const searching = computed(() => searchTerms.value.length > 0)
+const searchIndex = Object.fromEntries(dmzOrders.map(order => [order.id,
+  [order.name, order.chapter, order.summary, order.note, ...order.tasks.map(task => task.text), ...named[order.id]!.map(entry => entry.name)].join(' ').toLowerCase(),
+]))
+const visibleChapters = computed(() => chapters.map(chapter => ({
+  ...chapter,
+  visibleOrders: chapter.orders.filter((order: Order) => searchTerms.value.every(term => searchIndex[order.id]?.includes(term))),
+})).filter(chapter => chapter.visibleOrders.length))
+const visibleOrders = computed(() => visibleChapters.value.reduce((total, chapter) => total + chapter.visibleOrders.length, 0))
+watch(query, () => { searchOpened.value = {} })
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 let collapseTimer: ReturnType<typeof setTimeout> | undefined
 
 const count = (task: Task) => state.value.counts[task.id] || 0
 const done = (task: Task) => count(task) >= dmzTaskMax(task)
-const isOpen = (order: Order) => !state.value.collapsed[order.id]
+const isOpen = (order: Order) => searching.value
+  ? searchOpened.value[order.id] !== false
+  : (opened.value[order.id] ?? (order.id === openByDefault.value && !state.value.collapsed[order.id]))
+function foldOrder(order: Order, nextOpen: boolean) {
+  if (searching.value) searchOpened.value[order.id] = nextOpen
+  else {
+    opened.value[order.id] = nextOpen
+    setCollapsed(order.id, !nextOpen)
+  }
+}
+function pickDefault() {
+  const started = dmzOrders.find(order => !state.value.collapsed[order.id] && !orderComplete(order, state.value.counts)
+    && order.tasks.some(task => count(task) > 0))
+  openByDefault.value = (started || dmzOrders.find(order => !state.value.collapsed[order.id] && !orderComplete(order, state.value.counts)))?.id || ''
+}
+watch(ready, active => { if (active) pickDefault() }, { immediate: true })
 const doneIn = (order: Order) => order.tasks.filter(done).length
 const pageId = (chapter: Chapter) => `page-${chapter.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`
 const ordersDone = (chapter: Chapter) => chapter.orders.filter((order: Order) => doneIn(order) === order.tasks.length).length
@@ -34,7 +65,12 @@ function change(order: Order, task: Task, value: number) {
   toastTimer = setTimeout(() => { toast.value = '' }, 4000)
   // Let the tick land before the finished order folds away.
   clearTimeout(collapseTimer)
-  collapseTimer = setTimeout(() => setCollapsed(order.id, true), 700)
+  collapseTimer = setTimeout(() => {
+    if (!orderComplete(order, state.value.counts)) return
+    const row = document.getElementById(`order-${order.id}`)
+    if (row?.contains(document.activeElement)) row.querySelector<HTMLButtonElement>('.ord-head')?.focus({ preventScroll: true })
+    foldOrder(order, false)
+  }, 700)
 }
 // A finished task resets on the next tap; counters also have a minus button.
 const tap = (order: Order, task: Task) => change(order, task, done(task) ? 0 : count(task) + 1)
@@ -43,6 +79,9 @@ const taskLabel = (task: Task) => !task.max ? task.text
 function resetAll() {
   if (!confirmReset.value) { confirmReset.value = true; return }
   reset()
+  opened.value = {}
+  searchOpened.value = {}
+  pickDefault()
   confirmReset.value = false
 }
 // Links and site search open #order-<id>: unfold that Order and mark it. The
@@ -51,9 +90,16 @@ const target = ref('')
 function markTarget(hash: string) {
   target.value = hash
   const order = dmzOrders.find(item => `#order-${item.id}` === hash)
-  if (order && !isOpen(order)) setCollapsed(order.id, false)
+  if (order) {
+    query.value = ''
+    opened.value[order.id] = true
+    if (state.value.collapsed[order.id]) setCollapsed(order.id, false)
+  } else if (chapters.some(chapter => `#${pageId(chapter)}` === hash)) query.value = ''
 }
-onMounted(() => markTarget(route.hash))
+onMounted(() => {
+  pageDirectoryOpen.value = window.matchMedia('(min-width: 900px)').matches
+  markTarget(route.hash)
+})
 watch(() => route.hash, markTarget)
 onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
 </script>
@@ -63,23 +109,42 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
     <DmzPageHead title="DMZ Orders" :icon="icon" :checked="DMZ_ORDERS_CHECKED" :status="`Tracked · ${progress.done}/${progress.total} tasks done`" />
 
     <div class="ord-layout">
+      <div class="ord-directory">
+        <p v-if="saveError" class="dmz-note" role="alert">This browser blocked saving, so ticks will reset when you leave the page.</p>
+        <label class="ord-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
+          <span class="sr-only">Search DMZ Orders</span>
+          <input v-model="query" type="search" placeholder="Find an Order or task" autocomplete="off" spellcheck="false">
+        </label>
+        <details v-if="!searching" class="ord-jump" :open="pageDirectoryOpen" @toggle="pageDirectoryOpen = ($event.currentTarget as HTMLDetailsElement).open">
+          <summary>Jump to a page</summary>
+          <nav class="ord-jump-grid" aria-label="Orders pages">
+            <NuxtLink
+              v-for="chapter in chapters" :key="chapter.title" :to="{ hash: `#${pageId(chapter)}` }" class="ord-jump-link"
+              :class="{ 'is-complete': ordersDone(chapter) === chapter.orders.length }" :aria-label="`${chapter.title}: ${ordersDone(chapter)} of ${chapter.orders.length} Orders done`"
+            >{{ chapter.title }}<span aria-hidden="true">{{ ordersDone(chapter) }}/{{ chapter.orders.length }}</span></NuxtLink>
+          </nav>
+        </details>
+        <div v-else class="ord-search-state">
+          <p role="status">{{ visibleOrders }} matching {{ visibleOrders === 1 ? 'Order' : 'Orders' }}</p>
+          <button type="button" @click="query = ''">Clear search</button>
+        </div>
+      </div>
       <section class="ord-card" aria-label="Tracked DMZ Orders">
-        <nav class="ord-jump" aria-label="Orders pages">
-          <NuxtLink
-            v-for="chapter in chapters" :key="chapter.title" :to="{ hash: `#${pageId(chapter)}` }" class="ord-jump-link dmz-mono"
-            :class="{ 'is-complete': ordersDone(chapter) === chapter.orders.length }" :aria-label="`${chapter.title}: ${ordersDone(chapter)} of ${chapter.orders.length} Orders done`"
-          >{{ chapter.title }}<span aria-hidden="true">{{ ordersDone(chapter) }}/{{ chapter.orders.length }}</span></NuxtLink>
-        </nav>
-        <template v-for="chapter in chapters" :key="chapter.title">
-          <h2 :id="pageId(chapter)" class="ord-chapter dmz-mono"><span>{{ chapter.title }}</span><span>{{ chapter.inGame ? 'Checked in-game' : 'Task text from guides' }}</span></h2>
-          <p v-if="chapter.reward" class="ord-reward"><span class="dmz-mono">Pays</span>{{ chapter.reward }}</p>
-          <div v-for="(order, index) in chapter.orders" :id="`order-${order.id}`" :key="order.id" class="ord" :class="{ 'is-complete': doneIn(order) === order.tasks.length, 'is-target': target === `#order-${order.id}` }">
+        <p v-if="visibleOrders === 0" class="ord-empty-state">No Orders match that search. Try a shorter name or a word from a task.</p>
+        <section v-for="chapter in visibleChapters" :key="chapter.title" class="ord-page" :aria-labelledby="pageId(chapter)">
+          <div class="ord-page-meta">
+            <h2 :id="pageId(chapter)" class="ord-chapter">{{ chapter.title }}</h2>
+            <span class="ord-source">{{ chapter.inGame ? 'Checked in-game' : 'Task text from guides' }}</span>
+          </div>
+          <p v-if="chapter.reward" class="ord-reward"><span class="ord-overline">Page reward</span>{{ chapter.reward }}</p>
+          <div v-for="order in chapter.visibleOrders" :id="`order-${order.id}`" :key="order.id" class="ord" :class="{ 'is-complete': doneIn(order) === order.tasks.length, 'is-target': target === `#order-${order.id}` }">
             <h3>
-              <button type="button" class="ord-head dmz-mono" :aria-expanded="isOpen(order)" :aria-controls="`ord-${order.id}`" @click="setCollapsed(order.id, isOpen(order))">
-                <span>0{{ index + 1 }}</span>
+              <button type="button" class="ord-head" :aria-expanded="isOpen(order)" :aria-controls="`ord-${order.id}`" @click="foldOrder(order, !isOpen(order))">
+                <span class="ord-index dmz-mono" aria-hidden="true">{{ String(chapter.orders.indexOf(order) + 1).padStart(2, '0') }}</span>
                 <span class="ord-name">{{ order.name }}</span>
                 <span v-if="doneIn(order) === order.tasks.length" class="ord-chip">Complete</span>
-                <span v-else class="ord-progress">{{ doneIn(order) }}/{{ order.tasks.length }}</span>
+                <span v-else class="ord-progress dmz-mono" :aria-label="`${doneIn(order)} of ${order.tasks.length} tasks done`">{{ doneIn(order) }}/{{ order.tasks.length }}</span>
                 <svg class="ord-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
               </button>
             </h3>
@@ -103,13 +168,14 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
               <DmzIntelLink v-for="entry in named[order.id]" :id="entry.id" :key="entry.id" class="ord-named-link">{{ entry.name }}</DmzIntelLink>
             </p>
           </div>
-        </template>
+        </section>
         <p class="ord-foot dmz-mono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6" /></svg>Task text checked {{ DMZ_ORDERS_CHECKED }}</p>
       </section>
 
       <div class="ord-side">
-        <section class="dmz-panel dmz-section">
-          <span class="dmz-label dmz-mono">How Orders work</span>
+        <details class="ord-help">
+          <summary>How Orders work</summary>
+          <div class="ord-help-body">
           <p>DMZ Orders come in pages of three, picked up at the FOB. Each Order is a short list of tasks you can finish across several matches, and a page pays out once all three are done.</p>
           <p>Page 1 is the tutorial. Then you pick a chapter: Human Intel, Underground or Counterfeit. Each has two pages and ends with a story mission. Pages 4 and 7 are the same for everyone and sit between the chapters, so your page numbers depend on the order you pick.</p>
           <p>The Boss Board, which sells intel on Lieutenants, opens once you finish your second page.</p>
@@ -120,16 +186,18 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
             <DmzIntelLink id="dynamic-operations" class="ord-named-link">Dynamic Ops</DmzIntelLink>
             <DmzIntelLink id="side-ops" class="ord-named-link">Side Ops</DmzIntelLink>
           </p>
-        </section>
-        <section class="dmz-panel dmz-section">
-          <span class="dmz-label dmz-mono">Saved on this device</span>
+          </div>
+        </details>
+        <details class="ord-help">
+          <summary>Saved on this device</summary>
+          <div class="ord-help-body">
           <p>Ticks stay in this browser between matches. They are not linked to your game account.</p>
-          <p v-if="saveError" class="dmz-note" role="alert">This browser blocked saving, so ticks will reset when you leave the page.</p>
           <div class="ord-reset">
             <button type="button" class="dmz-pill dmz-pill--ghost" @click="resetAll">{{ confirmReset ? 'Confirm: clear all ticks' : 'Clear all ticks' }}</button>
             <button v-if="confirmReset" type="button" class="dmz-pill dmz-pill--ghost" @click="confirmReset = false">Keep them</button>
           </div>
-        </section>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -143,41 +211,55 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
 </template>
 
 <style scoped>
-.ord-layout { display: grid; grid-template-columns: minmax(0, 40rem) minmax(16rem, 1fr); align-items: start; gap: 2rem; margin-top: 1.5rem; }
-.ord-card { padding: 0.25rem 1.5rem 0.75rem; background: linear-gradient(180deg, rgba(74, 150, 142, 0.55), rgba(34, 70, 66, 0.5)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(170, 220, 210, 0.24); border-top: 2px solid rgba(200, 240, 230, 0.55); }
-.ord-chapter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 1.125rem 0 0; padding-bottom: 0.375rem; border-bottom: 1px solid rgba(233, 230, 214, 0.35); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #f0eee2; }
-.ord-jump + .ord-chapter { margin-top: 0.5rem; }
-.ord-chapter { scroll-margin-top: 1.5rem; }
-.ord-jump { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.875rem 0 0.75rem; }
-.ord-jump-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; padding: 0 0.625rem; border: 1px solid rgba(233, 230, 214, 0.3); background: rgba(10, 12, 11, 0.22); color: #f0eee2 !important; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; }
-.ord-jump-link span { color: #cfe9e4; font-weight: 500; }
-.ord-jump-link:hover { border-color: rgba(233, 230, 214, 0.6); }
+.ord-layout { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); align-items: start; column-gap: 1.5rem; row-gap: 0.75rem; margin-top: 1.5rem; }
+.ord-directory, .ord-page, .ord-help { background: #151a18; border: 1px solid var(--dz-line); border-radius: 12px; }
+.ord-directory { grid-column: 1; position: sticky; top: 1rem; padding: 0.625rem; }
+.ord-card { grid-column: 2; grid-row: 1 / span 2; min-width: 0; display: grid; gap: 0.85rem; }
+.ord-page { padding: 0.75rem 1rem 0.125rem; min-width: 0; }
+.ord-page-meta { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.2rem 0.75rem; }
+.ord-chapter { margin: 0; font-size: 1.2rem; font-weight: 750; color: var(--dz-ink); scroll-margin-top: 1.5rem; }
+.ord-source { color: var(--dz-muted); font-size: 0.78rem; }
+.ord-overline { margin: 0; font-size: 0.73rem; font-weight: 700; color: var(--dz-muted); }
+.ord-jump { margin-top: 0.4rem; }
+.ord-jump summary { min-height: 2.75rem; padding: 0.65rem 0.25rem; color: var(--dz-ink-2); font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.ord-jump-grid { display: grid; gap: 0.1rem; margin-top: 0.25rem; }
+.ord-jump-link { display: flex; align-items: center; justify-content: space-between; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.5rem; border-radius: 6px; color: var(--dz-ink) !important; font: inherit; font-size: 0.9rem; text-decoration: none; }
+.ord-jump-link span { color: var(--dz-muted); font-size: 0.75rem; white-space: nowrap; }
+.ord-jump-link:hover { background: rgba(233, 230, 214, 0.07); }
 .ord-jump-link.is-complete, .ord-jump-link.is-complete span { color: var(--dz-green-ink) !important; }
-.ord-reward { display: flex; flex-wrap: wrap; gap: 0.25rem 0.625rem; margin: 0.5rem 0 0.125rem; font-size: 0.9375rem; color: #e4ece6; }
-.ord-reward .dmz-mono { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #cfe9e4; padding-top: 0.2rem; }
-.ord-chapter span + span { font-weight: 500; color: #cfe9e4; }
-.ord { border-bottom: 1px solid rgba(233, 230, 214, 0.2); padding: 0.25rem 0 0.375rem; scroll-margin-top: 1.5rem; }
-.ord.is-target { margin: 0 -0.75rem; padding-left: 0.75rem; padding-right: 0.75rem; background: rgba(221, 179, 99, 0.14); box-shadow: inset 3px 0 var(--dz-accent), 0 0 0 1px rgba(221, 179, 99, 0.55); }
+.ord-search { display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.55rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #101412; }
+.ord-search:focus-within { border-color: var(--dz-accent); }
+.ord-search svg { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: var(--dz-muted); stroke-width: 2; stroke-linecap: round; }
+.ord-search input { min-width: 0; width: 100%; border: 0; background: transparent; color: var(--dz-ink); font: inherit; outline: none; }
+.ord-search input::placeholder { color: var(--dz-muted); }
+.ord-search-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
+.ord-search-state p, .ord-empty-state { margin: 0; color: var(--dz-muted); font-size: 0.9rem; }
+.ord-search-state button { min-height: 2.75rem; padding: 0 0.25rem; color: var(--dz-ink); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+.ord-reward { display: flex; flex-wrap: wrap; gap: 0.1rem 0.55rem; align-items: baseline; margin: 0.3rem 0 0.5rem; font-size: 0.875rem; color: var(--dz-ink-2); }
+.ord { border-top: 1px solid var(--dz-line); scroll-margin-top: 1.5rem; }
+.ord.is-target { margin: 0 -0.5rem; padding: 0 0.5rem; background: rgba(221, 179, 99, 0.11); box-shadow: inset 2px 0 var(--dz-accent); }
 .ord h3 { margin: 0; font-size: 1rem; }
-.ord-head { width: 100%; min-height: 3.25rem; display: flex; align-items: center; gap: 0.875rem; padding: 0; border: 0; background: none; color: #f0eee2; font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.03em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.ord-head { width: 100%; min-height: 3rem; display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem 0; border: 0; background: none; color: var(--dz-ink); font-size: 1rem; font-weight: 700; text-align: left; cursor: pointer; }
+.ord-head:hover { color: #fff; }
+.ord-index { color: var(--dz-muted); font-size: 0.72rem; }
 .ord-name { flex: 1 1 auto; }
 .is-complete .ord-head { color: var(--dz-green-ink); }
-.ord-chip { padding: 0.15rem 0.45rem; background: var(--dz-green); color: var(--dz-bg); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.08em; }
-.ord-progress { font-size: 0.8125rem; font-weight: 600; color: #cfe9e4; }
+.ord-chip { color: var(--dz-green-ink); font-size: 0.75rem; font-weight: 700; }
+.ord-progress { font-size: 0.8rem; color: var(--dz-muted); white-space: nowrap; }
 .ord-chev { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.16s ease; }
 .ord-head[aria-expanded='true'] .ord-chev { transform: rotate(180deg); }
-.ord-tasks { list-style: none; margin: 0; padding: 0 0 0.25rem; }
+.ord-tasks { list-style: none; margin: 0 0.2rem 0.25rem 0.75rem; padding: 0 0 0.25rem 0.625rem; border-left: 1px solid var(--dz-line); }
 .ord-tasks li { display: flex; align-items: center; gap: 0.5rem; }
 .ord-named { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0 0 0.5rem; padding-left: 2.25rem; }
 .ord-named > .dmz-mono { margin-right: 0.25rem; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dz-muted); }
 .ord-named-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.625rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; color: var(--dz-ink-2) !important; font-size: 0.875rem; text-decoration: none; }
 .ord-named-link:hover { border-color: var(--dz-ink); color: #fff !important; }
-.ord-task { flex: 1 1 auto; min-height: 3rem; display: flex; align-items: flex-start; gap: 0.875rem; padding: 0.5rem 0; border: 0; background: none; color: #f0eee2; font: inherit; text-align: left; cursor: pointer; }
+.ord-task { flex: 1 1 auto; min-height: 3rem; display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.5rem 0; border: 0; background: none; color: #f0eee2; font: inherit; text-align: left; cursor: pointer; }
 .ord-task:hover .ord-text { color: #fff; }
 .ord-box { flex: 0 0 1.375rem; height: 1.625rem; display: grid; place-items: center; }
 .ord-empty { width: 0.9375rem; height: 0.9375rem; border: 1.5px solid #cfd2c4; background: rgba(233, 230, 214, 0.14); }
 .ord-tick { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--dz-green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: ord-tick 0.28s steps(4, end) both; }
-.ord-text { flex: 1 1 auto; font-size: 1.3125rem; line-height: 1.25; }
+.ord-text { flex: 1 1 auto; font-size: 1rem; line-height: 1.5; }
 .is-done .ord-text, .is-done .ord-num { color: var(--dz-green-ink); }
 .is-done .ord-text { text-decoration: line-through; text-decoration-color: rgba(200, 230, 176, 0.75); }
 .ord-num { flex: none; padding-top: 0.25rem; font-size: 0.9375rem; color: #f0eee2; }
@@ -186,9 +268,11 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
 .ord-minus:disabled { opacity: 0.35; cursor: default; }
 .ord-foot { display: flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0 0.25rem; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: #d5e6e1; }
 .ord-foot svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: var(--dz-green); stroke-width: 3; }
-.ord-side { display: flex; flex-direction: column; gap: 1rem; }
-.ord-side .dmz-section { margin-top: 0; }
-.ord-side p { font-size: 1rem; }
+.ord-side { grid-column: 1 / -1; display: grid; gap: 0.5rem; }
+.ord-help summary { min-height: 2.75rem; padding: 0.65rem 0.85rem; color: var(--dz-ink); font-weight: 650; cursor: pointer; }
+.ord-help-body { padding: 0 0.85rem 0.85rem; color: var(--dz-ink-2); font-size: 0.95rem; line-height: 1.6; }
+.ord-help-body p { max-width: 65ch; padding-bottom: 0.4rem; }
+.ord-layout :is(button, a, summary):focus-visible { outline: 2px solid var(--dz-accent); outline-offset: 2px; }
 .ord-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0; }
 .ord-more > .dmz-mono { margin-right: 0.25rem; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dz-muted); }
 .ord-reset { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -202,13 +286,16 @@ onBeforeUnmount(() => { clearTimeout(toastTimer); clearTimeout(collapseTimer) })
 @keyframes ord-tick { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.2); } 100% { transform: scale(1); } }
 @keyframes ord-toast { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
 @media (max-width: 899px) {
-  .ord-layout { grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1rem; }
-  .ord-card { padding: 0.125rem 1rem 0.5rem; }
-  .ord-head { font-size: 0.9375rem; gap: 0.625rem; }
+  .ord-layout { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .ord-directory { position: static; }
+  .ord-card { grid-column: 1; grid-row: auto; }
+  .ord-jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ord-jump-link { align-items: center; font-size: 0.82rem; }
+  .ord-page { padding-inline: 0.75rem; }
   /* Clear the reading-settings button, which sits at the top on phones. */
-  .ord { scroll-margin-top: 4.25rem; }
-  .ord.is-target { margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
-  .ord-text { font-size: 1.25rem; }
+  .ord, .ord-chapter { scroll-margin-top: 4.25rem; }
+  .ord-tasks { margin-left: 0; }
+  .ord-named { padding-left: 1rem; }
   .ord-toast-region { left: 1rem; right: 1rem; bottom: calc(var(--dz-dock) + 1.75rem + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {

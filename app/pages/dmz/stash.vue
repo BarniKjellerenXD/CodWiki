@@ -20,12 +20,14 @@ const mark = ref<'all' | Mark | 'none'>('all')
 const place = ref('all')
 const target = ref('')
 const confirmReset = ref(false)
-const filtersOpen = ref(false)
+const expandedRooms = ref<Record<string, boolean>>({})
 
 const marks = computed(() => state.value.marks)
 const tally = computed(() => keyTally(marks.value))
 const shown = computed(() => filterKeys(dmzKeys, { query: query.value, mark: mark.value, place: place.value, confidence: levels.value, marks: marks.value }))
-const filtered = computed(() => query.value.trim() !== '' || mark.value !== 'all' || place.value !== 'all' || levels.value.length < intelConfidence.length)
+const activeFilters = computed(() => Number(place.value !== 'all') + Number(levels.value.length < intelConfidence.length))
+const filtered = computed(() => query.value.trim() !== '' || mark.value !== 'all' || activeFilters.value > 0)
+const showAllRooms = (key: Key) => Boolean(query.value.trim()) || place.value !== 'all' || target.value === `#key-${key.id}` || expandedRooms.value[key.id] === true
 const markFilters = computed(() => [
   { id: 'all', label: 'All', count: dmzKeys.length },
   { id: 'held', label: 'Held', count: tally.value.held },
@@ -51,7 +53,6 @@ const groups = computed(() => {
     return { ...group, reviewed, standard: sortKeysByHaul(group.keys).filter(key => !reviewed.includes(key)) }
   })
 })
-const firstStandardGroup = computed(() => groups.value.find(group => group.standard.length)?.id)
 const videosOf = Object.fromEntries(dmzKeys.map(key => [key.id, keyVideos(key)]))
 const heldIn = (keys: Key[]) => keys.filter(key => marks.value[key.id] === 'held').length
 
@@ -88,10 +89,7 @@ function openSearchMatch() {
   if (button?.getAttribute('aria-expanded') === 'false') button.click()
   button?.focus()
 }
-onMounted(() => {
-  filtersOpen.value = window.matchMedia('(min-width: 900px)').matches
-  revealHash(route.hash)
-})
+onMounted(() => revealHash(route.hash))
 watch(() => route.hash, revealHash)
 </script>
 
@@ -101,40 +99,52 @@ watch(() => route.hash, revealHash)
       <p class="ks-lede">Find the door for a key, or search a room to see what opens it. Mark a key Held in your Stash or Used after opening the room.</p>
     </DmzPageHead>
 
-    <div class="ks-tools">
+    <div class="ks-controls" aria-label="Key search and filters">
       <label class="ks-search">
         <span class="sr-only">Search keys</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-        <input v-model="query" type="search" placeholder="Search a key, room or square" autocomplete="off" spellcheck="false" @keydown.enter.prevent="openSearchMatch">
+        <input v-model="query" type="search" placeholder="Key, room, or grid square" autocomplete="off" spellcheck="false" @keydown.enter.prevent="openSearchMatch">
       </label>
-    </div>
-    <details class="ks-filter-fold" :open="filtersOpen" @toggle="filtersOpen = ($event.currentTarget as HTMLDetailsElement).open">
-      <summary>Filters<span v-if="place !== 'all'"> · {{ placeName(place) }}</span><span v-if="mark !== 'all'"> · {{ mark === 'none' ? 'Unmarked' : markLabel(mark) }}</span></summary>
-      <div class="ks-filters">
-        <div class="ks-levels" role="group" aria-label="Show confidence levels">
-          <button v-for="level in intelConfidence" :key="level.id" type="button" class="ks-level dmz-mono" :class="`is-${level.id}`" :aria-pressed="levels.includes(level.id)" :title="level.desc" @click="toggleLevel(level.id)">{{ level.label }}</button>
+
+      <details class="ks-filter-fold">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" /></svg>
+          Filters<span v-if="activeFilters" class="ks-filter-count" :aria-label="`${activeFilters} filters active`">{{ activeFilters }}</span>
+        </summary>
+        <div class="ks-filters">
+          <label class="ks-field">
+            <span>Map location</span>
+            <span class="ks-place">
+              <select v-model="place">
+                <option value="all">All places</option>
+                <option v-for="item in dmzKeyPlaces" :key="item.id" :value="item.id">{{ item.name }} ({{ placeCount(item.id) }})</option>
+                <option value="none">{{ NO_PLACE }} ({{ placeCount('none') }})</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </span>
+          </label>
+          <fieldset class="ks-field">
+            <legend>Source confidence</legend>
+            <div class="ks-levels">
+              <button v-for="level in intelConfidence" :key="level.id" type="button" class="ks-level" :class="`is-${level.id}`" :aria-pressed="levels.includes(level.id)" :title="level.desc" @click="toggleLevel(level.id)">{{ level.label }}</button>
+            </div>
+          </fieldset>
         </div>
-        <div class="ks-seg" role="group" aria-label="Show keys by mark">
-          <button v-for="item in markFilters" :key="item.id" type="button" class="dmz-mono" :aria-pressed="mark === item.id" @click="mark = item.id">{{ item.label }}<span>{{ item.count }}</span></button>
-        </div>
-        <label class="ks-place">
-          <span class="sr-only">Show keys at a place</span>
-          <select v-model="place">
-            <option value="all">All places</option>
-            <option v-for="item in dmzKeyPlaces" :key="item.id" :value="item.id">{{ item.name }} ({{ placeCount(item.id) }})</option>
-            <option value="none">{{ NO_PLACE }} ({{ placeCount('none') }})</option>
-          </select>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </label>
+      </details>
+      <div class="ks-seg" role="group" aria-label="Show keys by mark">
+        <button v-for="item in markFilters" :key="item.id" type="button" :aria-pressed="mark === item.id" @click="mark = item.id">{{ item.label }}<span>{{ item.count }}</span></button>
       </div>
-    </details>
+    </div>
 
     <div class="ks-layout">
       <div class="ks-results">
-        <p class="ks-count dmz-mono" role="status">
-          {{ shown.length === dmzKeys.length ? `Showing all ${shown.length} keys` : `${shown.length} of ${dmzKeys.length} keys` }}
+        <div class="ks-result-bar">
+          <p class="ks-count" role="status">
+            {{ shown.length === dmzKeys.length ? `Showing all ${shown.length} keys` : `${shown.length} of ${dmzKeys.length} keys` }}<template v-if="place !== 'all'"> · {{ placeName(place) }}</template>
+          </p>
           <button v-if="filtered" type="button" class="ks-clear" @click="clearFilters">Clear filters</button>
-        </p>
+        </div>
+        <p v-if="saveError" class="dmz-note" role="alert">This browser blocked saving, so marks will reset when you leave the page.</p>
 
         <section v-for="group in groups" :key="group.id" class="ks-group" :aria-labelledby="`ks-h-${group.id}`">
           <header class="ks-group-head">
@@ -142,20 +152,21 @@ watch(() => route.hash, revealHash)
             <p class="dmz-mono">{{ group.keys.length }} key{{ group.keys.length > 1 ? 's' : '' }}<template v-if="heldIn(group.keys)"> · {{ heldIn(group.keys) }} held</template></p>
           </header>
           <DmzPrisonRooms v-if="group.reviewed.length" :items="group.reviewed" :target="target" :searching="Boolean(query.trim()) || mark !== 'all'" />
-          <p v-if="group.id === firstStandardGroup" class="ks-legend">Ordered by what openings have shown. Top hauls come first, followed by steady, starter and unrated keys.</p>
           <div v-if="group.standard.length" class="ks-grid">
             <article
               v-for="key in group.standard" :id="`key-${key.id}`" :key="key.id" class="ks-key"
               :class="{ 'is-held': marks[key.id] === 'held', 'is-used': marks[key.id] === 'used', 'is-target': target === `#key-${key.id}` }"
             >
-              <header class="ks-key-head dmz-mono">
-                <span>{{ key.type }}<template v-if="key.rarity"> · {{ key.rarity }}</template></span>
-                <span class="ks-badge" :class="`is-${key.confidence}`">{{ confidenceLabel(key.confidence) }}</span>
+              <header class="ks-key-head">
+                <h3>{{ key.name }}</h3>
+                <div class="ks-key-meta">
+                  <span>{{ key.type }}<template v-if="key.rarity"> · {{ key.rarity }}</template></span>
+                  <span class="ks-badge" :class="`is-${key.confidence}`">{{ confidenceLabel(key.confidence) }}</span>
+                  <span v-if="keyHaul(key)" class="ks-haul" :class="[`is-${keyHaul(key)?.haul}`, { 'is-unopened': !keyHaul(key)?.openings }]">{{ haulLabel(key) }}</span>
+                </div>
               </header>
-              <h3>{{ key.name }}</h3>
-              <p v-if="keyHaul(key)" class="ks-haul dmz-mono" :class="[`is-${keyHaul(key)?.haul}`, { 'is-unopened': !keyHaul(key)?.openings }]">{{ haulLabel(key) }}</p>
-              <ul v-if="key.rooms.length" class="ks-rooms">
-                <li v-for="room in key.rooms" :key="room.report">
+              <ul v-if="key.rooms.length" :id="`ks-rooms-${key.id}`" class="ks-rooms">
+                <li v-for="(room, index) in key.rooms" v-show="index === 0 || showAllRooms(key)" :key="room.report">
                   <NuxtLink :to="placeLink(room.report)" class="ks-room">
                     <span class="ks-room-top">
                       <span class="ks-room-place w-semi"><template v-if="room.name">{{ room.name }} · </template>{{ roomPlace(room) }}</span>
@@ -181,6 +192,11 @@ watch(() => route.hash, revealHash)
                 </NuxtLink>
                 <p v-else class="ks-none dmz-mono">No room reported yet</p>
               </template>
+              <button v-if="key.rooms.length > 1 && !query.trim() && place === 'all' && target !== `#key-${key.id}`" type="button" class="ks-more-rooms"
+                :aria-expanded="showAllRooms(key)" :aria-controls="`ks-rooms-${key.id}`"
+                @click="expandedRooms[key.id] = !expandedRooms[key.id]">
+                {{ showAllRooms(key) ? 'Hide additional rooms' : `Show ${key.rooms.length - 1} more ${key.rooms.length === 2 ? 'room' : 'rooms'}` }}
+              </button>
               <DmzVideoGuides v-if="videosOf[key.id]?.length" :refs="videosOf[key.id] || []" title="Watch it done" variant="fold" />
               <footer class="ks-key-foot">
                 <div class="ks-marks" role="group" :aria-label="`${key.name}: mark as`">
@@ -204,8 +220,10 @@ watch(() => route.hash, revealHash)
       </div>
 
       <div class="ks-side">
-        <section class="dmz-panel dmz-section">
-          <span class="dmz-label dmz-mono">How keys work</span>
+        <details class="ks-help">
+          <summary>How keys and locations work</summary>
+          <div class="ks-help-body">
+          <p>Ordered by what openings have shown. Top hauls come first, followed by steady, starter and unrated keys.</p>
           <p>Keys open locked loot rooms around Hajin. An in-game key description may name a grid square. You can keep keys in your Stash between deployments.</p>
           <p>Some keys are spent after one use, such as the Gun Store Weapons Locker key. Lieutenants can drop a key to their own loot room.</p>
           <p>Labels follow Intel: Official comes from Activision, Confirmed has two independent sources or in-game proof, and Reported has one source so far.</p>
@@ -213,16 +231,18 @@ watch(() => route.hash, revealHash)
           <ul class="ks-guides">
             <li v-for="entry in dmzKeyGuides" :key="entry.id"><DmzIntelLink :id="entry.id" anchor>{{ entry.name }}</DmzIntelLink></li>
           </ul>
-        </section>
-        <section class="dmz-panel dmz-section">
-          <span class="dmz-label dmz-mono">Saved on this device</span>
+          </div>
+        </details>
+        <details class="ks-help">
+          <summary>Saved on this device</summary>
+          <div class="ks-help-body">
           <p>Marks stay in this browser between matches. They are not linked to your game account.</p>
-          <p v-if="saveError" class="dmz-note" role="alert">This browser blocked saving, so marks will reset when you leave the page.</p>
           <div class="ks-reset">
             <button type="button" class="dmz-pill dmz-pill--ghost" @click="resetAll">{{ confirmReset ? 'Confirm: clear all marks' : 'Clear all marks' }}</button>
             <button v-if="confirmReset" type="button" class="dmz-pill dmz-pill--ghost" @click="confirmReset = false">Keep them</button>
           </div>
-        </section>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -231,65 +251,65 @@ watch(() => route.hash, revealHash)
 <style scoped>
 .ks-lede { max-width: 46rem; margin: 1rem 0 0; color: #dcd9cb; font-size: 1.0625rem; }
 
-.ks-filter-fold { margin-top: 0.35rem; }
-.ks-filter-fold summary { width: fit-content; min-height: 2.75rem; padding: 0.55rem 0.25rem; color: var(--dz-ink-2); cursor: pointer; }
-.ks-filter-fold summary:focus-visible { outline: 2px solid var(--dz-accent); }
-.ks-tools, .ks-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-.ks-tools { margin-top: 1.75rem; }
-.ks-filters { margin-top: 0.75rem; }
-.ks-search { flex: 1 1 18rem; display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1.125rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.6); }
-.ks-search:focus-within { border-color: var(--dz-ink); }
-.ks-search svg { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--dz-muted); stroke-width: 2; stroke-linecap: round; }
-.ks-search input { flex: 1; min-width: 0; height: 2.75rem; border: 0; background: transparent; color: var(--dz-ink); font: inherit; font-size: 1.0625rem; outline: none; }
-.ks-search input::placeholder { color: #9a9b8f; }
-.ks-levels { display: flex; gap: 0.375rem; }
-.ks-level { min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: transparent; color: var(--dz-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-.ks-level[aria-pressed='true'] { color: var(--dz-bg); }
-.ks-level.is-official[aria-pressed='true'] { background: var(--dz-accent); border-color: var(--dz-accent); }
-.ks-level.is-confirmed[aria-pressed='true'] { background: var(--dz-green); border-color: var(--dz-green); }
-.ks-level.is-reported[aria-pressed='true'] { background: var(--dz-teal); border-color: var(--dz-teal); }
-.ks-level[aria-pressed='false'] { text-decoration: line-through; }
-.ks-seg { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.55); }
-.ks-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.875rem; border: 0; border-radius: 999px; background: transparent; color: var(--dz-ink-2); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-.ks-seg button span { font-weight: 500; color: var(--dz-muted); }
-.ks-seg button:hover { color: #fff; }
-.ks-seg button[aria-pressed='true'], .ks-seg button[aria-pressed='true'] span { background: var(--dz-ink); color: var(--dz-bg); }
-.ks-place { position: relative; display: inline-flex; align-items: center; min-height: 3rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.6); }
-.ks-place:focus-within { border-color: var(--dz-ink); }
-.ks-place select { -webkit-appearance: none; appearance: none; min-height: 2.875rem; padding: 0 2.75rem 0 1.125rem; border: 0; border-radius: 999px; background: transparent; color: var(--dz-ink); font: inherit; font-size: 1rem; cursor: pointer; }
+.ks-controls { position: relative; display: grid; margin-top: 1.125rem; padding: 0.625rem; background: #151a18; border: 1px solid var(--dz-line); border-radius: 12px; }
+.ks-search { grid-row: 1; margin-right: 5.35rem; display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #101412; }
+.ks-search:focus-within, .ks-place:focus-within { border-color: var(--dz-accent); }
+.ks-search svg, .ks-filter-fold summary svg, .ks-place svg { flex: none; width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--dz-muted); stroke-width: 2; stroke-linecap: round; }
+.ks-search input { flex: 1; min-width: 0; height: 2.75rem; border: 0; background: transparent; color: var(--dz-ink); font: inherit; outline: none; }
+.ks-search input::placeholder { color: var(--dz-muted); }
+.ks-seg { grid-row: 2; display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.45rem; }
+.ks-seg button, .ks-level { min-height: 2.75rem; padding: 0 0.65rem; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--dz-ink-2); font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.ks-seg button span { margin-left: 0.35rem; font-size: 0.75rem; color: var(--dz-muted); font-variant-numeric: tabular-nums; }
+.ks-seg button:hover, .ks-level:hover { background: rgba(233, 230, 214, 0.07); }
+.ks-seg button[aria-pressed='true'] { border-color: var(--dz-line-strong); background: rgba(233, 230, 214, 0.08); color: var(--dz-ink); }
+.ks-filter-fold { grid-row: 3; }
+.ks-filter-fold:not([open]) { height: 0; }
+.ks-filter-fold summary { position: absolute; top: 0.625rem; right: 0.625rem; display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.65rem; list-style: none; color: var(--dz-ink); cursor: pointer; }
+.ks-filter-fold summary::-webkit-details-marker { display: none; }
+.ks-filter-fold[open] summary { background: rgba(233, 230, 214, 0.08); border-radius: 7px; }
+.ks-filter-count { min-width: 1.25rem; padding-inline: 0.25rem; text-align: center; border-radius: 4px; background: var(--dz-accent); color: var(--dz-bg); font-size: 0.75rem; }
+.ks-filters { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.65rem 1.1rem; max-width: 100%; padding: 0.65rem 0.25rem 0.25rem; border-top: 1px solid var(--dz-line); }
+.ks-field { min-width: 0; display: grid; align-content: start; gap: 0.2rem; padding: 0; border: 0; color: var(--dz-muted); font-size: 0.8rem; font-weight: 650; }
+.ks-field legend { margin-bottom: 0.2rem; }
+.ks-levels { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ks-level { border-color: var(--dz-line-strong); }
+.ks-level[aria-pressed='true'] { color: var(--dz-ink); background: rgba(130, 201, 187, 0.13); border-color: var(--dz-teal); }
+.ks-place { position: relative; display: flex; align-items: center; min-height: 2.75rem; border: 1px solid var(--dz-line-strong); border-radius: 7px; background: #101412; }
+.ks-place select { appearance: none; width: 100%; min-width: 0; min-height: 2.625rem; padding: 0 2rem 0 0.55rem; border: 0; border-radius: inherit; background: transparent; color: var(--dz-ink); font: inherit; font-size: 0.9rem; cursor: pointer; }
 .ks-place select:focus-visible { outline: none; }
 .ks-place option { background: #161a19; color: var(--dz-ink); }
-.ks-place svg { position: absolute; right: 1rem; width: 1rem; height: 1rem; fill: none; stroke: var(--dz-muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-
-.ks-layout { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; align-items: start; gap: 2rem; margin-top: 1.5rem; }
-.ks-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 0.5rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-teal); }
-.ks-legend { max-width: 46rem; margin: 0 0 1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--dz-muted); }
-.ks-clear { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--dz-ink); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.ks-place svg { position: absolute; right: 0.65rem; pointer-events: none; }
+.ks-layout { margin-top: 0.75rem; }
+.ks-results { min-width: 0; }
+.ks-result-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; min-height: 2.75rem; margin-bottom: 0.375rem; }
+.ks-count { margin: 0; font-size: 0.875rem; color: var(--dz-muted); }
+.ks-clear { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--dz-ink); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .ks-group { margin-top: 1.5rem; }
 .ks-group:first-of-type { margin-top: 0; }
 .ks-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--dz-line); }
-.ks-group-head h2 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: var(--dz-ink); }
+.ks-group-head h2 { margin: 0; font-size: 1.375rem; font-weight: 750; line-height: 1.2; color: var(--dz-ink); }
 .ks-group-head p { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-muted); }
 .ks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); align-items: start; gap: 0.75rem; }
 
 /* No backdrop blur here, as on the Intel cards: dozens of blurred cards scroll heavily. */
-.ks-key { display: flex; flex-direction: column; gap: 0.625rem; padding: 1rem 1.125rem; background: rgba(20, 24, 23, 0.82); border: 1px solid var(--dz-line); border-radius: 16px; scroll-margin-top: 1.5rem; }
+.ks-key { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.8rem 0.85rem; background: rgba(20, 24, 23, 0.82); border: 1px solid var(--dz-line); border-radius: 10px; scroll-margin-top: 1.5rem; }
 .ks-key.is-held { border-color: rgba(169, 217, 138, 0.6); box-shadow: inset 3px 0 var(--dz-green); }
 .ks-key.is-used { background: rgba(20, 24, 23, 0.5); }
 .ks-key.is-used h3 { color: var(--dz-muted); text-decoration: line-through; text-decoration-color: rgba(184, 185, 172, 0.7); }
 .ks-key.is-target { border-color: var(--dz-accent); box-shadow: 0 0 0 1px var(--dz-accent), 0 0 24px rgba(221, 179, 99, 0.18); }
-.ks-key-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-teal); }
-.ks-badge { flex: none; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid currentColor; font-weight: 700; }
+.ks-key-head { display: grid; gap: 0.38rem; }
+.ks-key-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.65rem; color: var(--dz-muted); font-size: 0.78rem; }
+.ks-badge { flex: none; font-weight: 650; }
 .ks-badge.is-official { color: var(--dz-accent); }
 .ks-badge.is-confirmed { color: var(--dz-green); }
-.ks-badge.is-reported { color: var(--dz-teal); border-style: dashed; }
-.ks-key h3 { margin: 0; font-size: 1.3125rem; font-weight: 700; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: #f7f5ea; }
-.ks-haul { align-self: flex-start; max-width: 100%; margin: 0; padding: 0.2rem 0.55rem; border: 1px solid var(--dz-line-strong); border-radius: 4px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-ink-2); }
-.ks-haul.is-top { border-color: var(--dz-accent); color: var(--dz-accent); }
-.ks-haul.is-starter { color: var(--dz-muted); }
-.ks-haul.is-unopened { border-style: dashed; }
+.ks-badge.is-reported { color: var(--dz-teal); }
+.ks-key h3 { margin: 0; font-size: 1.13rem; font-weight: 750; line-height: 1.25; color: var(--dz-ink); }
+.ks-haul { color: var(--dz-ink-2); }
+.ks-haul.is-top { color: var(--dz-accent); }
+.ks-haul.is-starter, .ks-haul.is-unopened { color: var(--dz-muted); }
+.ks-more-rooms { align-self: start; min-height: 2.75rem; padding: 0 0.3rem; border: 0; background: none; color: var(--dz-ink); font-size: 0.87rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .ks-rooms { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
-.ks-room { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem 0.625rem; background: rgba(10, 12, 11, 0.35); border-left: 2px solid var(--dz-line-strong); color: inherit !important; text-decoration: none; }
+.ks-room { display: flex; flex-direction: column; gap: 0.22rem; padding: 0.45rem 0.55rem; background: rgba(10, 12, 11, 0.35); border-left: 2px solid var(--dz-line-strong); color: inherit !important; text-decoration: none; }
 .ks-room:hover { background: rgba(233, 230, 214, 0.08); border-left-color: var(--dz-ink); }
 .ks-room-top { display: flex; align-items: center; gap: 0.5rem; }
 .ks-room-place { flex: 1 1 auto; min-width: 0; font-size: 1rem; font-weight: 600; color: #f0eee2; }
@@ -304,7 +324,7 @@ watch(() => route.hash, revealHash)
 .ks-none { margin: 0; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-muted); }
 .ks-key-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.625rem; border-top: 1px solid var(--dz-line); }
 .ks-marks { display: flex; gap: 0.375rem; }
-.ks-mark { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: transparent; color: var(--dz-ink-2); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.ks-mark { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.65rem; border: 1px solid var(--dz-line-strong); border-radius: 7px; background: transparent; color: var(--dz-ink-2); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .ks-mark:hover { border-color: var(--dz-ink); color: #fff; }
 .ks-mark svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .ks-box { width: 0.75rem; height: 0.75rem; border: 1.5px solid currentColor; }
@@ -315,9 +335,12 @@ watch(() => route.hash, revealHash)
 .ks-empty p { margin: 0; color: #dcd9cb; }
 .ks-foot { margin: 1rem 0 0; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted); }
 
-.ks-side { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-.ks-side .dmz-section { margin-top: 0; }
-.ks-side p { font-size: 1rem; }
+.ks-side { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.ks-help { background: #151a18; border: 1px solid var(--dz-line); border-radius: 12px; }
+.ks-help summary { min-height: 2.75rem; padding: 0.65rem 0.85rem; color: var(--dz-ink); font-weight: 650; cursor: pointer; }
+.ks-help-body { padding: 0 0.85rem 0.85rem; color: var(--dz-ink-2); font-size: 0.95rem; line-height: 1.6; }
+.ks-help-body p { max-width: 65ch; padding-bottom: 0.4rem; }
+.ks-controls :is(button, summary):focus-visible, .ks-layout :is(button, a, summary):focus-visible { outline: 2px solid var(--dz-accent); outline-offset: 2px; }
 .ks-more-label { margin-top: 1.25rem; }
 .ks-guides { list-style: none; margin: 0; padding: 0; }
 .ks-guides li { font-size: 1rem !important; }
@@ -326,13 +349,13 @@ watch(() => route.hash, revealHash)
 .ks-reset .dmz-pill { font-size: 0.95rem; min-height: 2.75rem; }
 
 @media (max-width: 899px) {
-  .ks-layout { grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1rem; }
-  .ks-side { position: static; }
-  .ks-levels, .ks-seg, .ks-place { width: 100%; }
-  .ks-level { flex: 1; }
-  .ks-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ks-seg button { flex-direction: column; gap: 0; padding: 0 0.25rem; font-size: 0.6875rem; letter-spacing: 0.04em; line-height: 1.2; }
-  .ks-place select { width: 100%; }
+  .ks-layout { margin-top: 0.4rem; }
   .ks-grid { grid-template-columns: 1fr; }
+  .ks-key { scroll-margin-top: 4.25rem; }
+  .ks-squares { flex-wrap: wrap; max-width: 40%; }
+}
+@media (max-width: 400px) {
+  .ks-seg button, .ks-filter-fold summary { padding-inline: 0.38rem; }
+  .ks-seg button span { margin-left: 0.2rem; }
 }
 </style>
