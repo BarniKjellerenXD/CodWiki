@@ -1,6 +1,7 @@
 // A map target can serve several saved keys. Keep the selected key in its URL.
 // Coordinates use the shared floor frame described in docs/dmz-x01-registration.md.
 import { normalizeLookup, rankLookup } from './dmz-lookup-search.mjs'
+import { x01SurveySites, x01SurveySources } from './dmz-x01-sites.mjs'
 
 export const x01PointSources = {
   orders: ['COD Central · Orders, Tac Map and room captures', 'https://codcentral.net/blog/mw4-dmz-orders/'],
@@ -14,6 +15,7 @@ export const x01PointSources = {
   room406: ['COD Central · level 4 room and minimap', 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-406-keycard/'],
   core: ['COD Central · Core Room locker views', 'https://codcentral.net/blog/mw4-dmz-x01-vault-drc-locker-key/'],
   plans: ['Mission Key · both facility floors', 'https://missionkey.io/mw4/dmz/x01/map/'],
+  ...x01SurveySources,
 }
 
 export const x01Facilities = [
@@ -40,9 +42,9 @@ export const x01Facilities = [
   },
   {
     id: 'vault-106', area: 'deep-vault', at: [323, 236], kind: 'door', level: 'Level 1', tab: '106',
-    name: 'Room 106', grid: 'D2', precision: 'Approximate approach',
+    name: 'Room 106', grid: 'D3', precision: 'Approximate approach',
     where: 'Ride down from the gate. Follow the corridor past the stairwell marked 1.',
-    aliases: ['lab 1', 'level 1', 'Deep Vault 106'], keySites: ['x01-deep-vault-106-site-1'], sources: ['gate106', 'plans'],
+    aliases: ['lab 1', 'level 1', 'Deep Vault 106', 'D2'], keySites: ['x01-deep-vault-106-site-1'], sources: ['gate106', 'plans'],
   },
   {
     id: 'vault-202', area: 'deep-vault', at: [284, 227], kind: 'door', level: 'Level 2', tab: '202',
@@ -58,9 +60,9 @@ export const x01Facilities = [
   },
   {
     id: 'vault-406', area: 'deep-vault', at: [320, 238], kind: 'door', level: 'Level 4', tab: '406',
-    name: 'Room 406', grid: 'D2', precision: 'Approximate approach',
+    name: 'Room 406', grid: 'D3', precision: 'Approximate approach',
     where: 'Follow the railing on level 4. Room 106 is above this spot.',
-    aliases: ['lab 4', 'level 4', 'Deep Vault 406'], keySites: ['x01-deep-vault-406-site-1'], sources: ['room406', 'plans'],
+    aliases: ['lab 4', 'level 4', 'Deep Vault 406', 'D2'], keySites: ['x01-deep-vault-406-site-1'], sources: ['room406', 'plans'],
   },
   {
     id: 'vault-core', area: 'deep-vault', at: [228, 141], kind: 'door', level: 'Core Room', tab: 'Core',
@@ -103,24 +105,25 @@ export const x01Facilities = [
     aliases: ['3D printer', 'crafting material', 'print items'], orders: ['x01-crafting-material'], sources: ['orders', 'plans'],
   },
   {
-    id: 'assembly-stash', area: 'production-assembly', at: [619, 545], kind: 'objective',
+    id: 'assembly-stash', area: 'production-assembly', at: [619, 545], kind: 'loot',
     name: 'Hidden stash', grid: 'F5', precision: 'Storeroom vicinity',
     where: 'On the north side of Assembly, find the storeroom by the stairs sign. Check behind the yellow tool cabinet.',
     aliases: ['Explorer', 'military bag'], orders: ['x01-explorer'], sources: ['orders'],
   },
   {
     id: 'admin-footage', area: 'admin-offices', at: [363, 522], kind: 'objective',
-    name: 'Surveillance room', grid: 'C4 / C5', precision: 'Room vicinity',
+    name: 'Surveillance room', grid: 'D4', precision: 'Room vicinity',
     where: 'East of the central atrium, look for green monitors and two wall screens. Search the desk for Ri’s footage.',
-    aliases: ['Video Footage', 'Ri video copy'], orders: ['x01-video-footage'], sources: ['orders'],
+    aliases: ['Video Footage', 'Ri video copy', 'C4', 'C5'], orders: ['x01-video-footage'], sources: ['orders'],
   },
   {
     id: 'flooded-barracks', area: 'supply-depot', at: [741, 247], kind: 'objective',
-    name: 'Flooded barracks', grid: 'F2', precision: 'Approach only',
-    where: 'Below east Supply Depot. Look inside for the Super User card. Its pickup position is unconfirmed.',
-    aliases: ['Water Wading', 'Super User Data Access Keycard'], keySites: ['x01-super-user-data-access-keycard-site-1'],
-    orders: ['x01-water-wading'], sources: ['orders'],
+    name: 'Flooded barracks', grid: 'G3', precision: 'Approach only',
+    where: 'Cut power first. In the barracks below east Supply Depot, check next to the footlocker by the bunks for the Super User card.',
+    aliases: ['Water Wading', 'Super User Data Access Keycard', 'F2'], keySites: ['x01-super-user-data-access-keycard-site-1'],
+    orders: ['x01-water-wading'], sources: ['orders', 'x01-wheelson', 'barracks-run'],
   },
+  ...x01SurveySites,
 ]
 // The HUD repeats one footprint across stacked levels. Only the selected
 // level's observation belongs on the detail view. The gate stays on the main plan.

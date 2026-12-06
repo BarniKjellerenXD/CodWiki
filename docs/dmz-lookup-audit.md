@@ -1,5 +1,7 @@
 # DMZ key and item lookup
 
+> Earlier review. See the [current X01 and Stash review](dmz-x01-preview.md) for revised grids, floor drawings, location counts and item illustrations.
+
 Reviewed 6 December 2026 against the rejected preview at `34411f3`.
 
 | Section | Checked and changed | Remaining evidence limits |

@@ -87,7 +87,7 @@ const lootFacts = {
   '3-plate-armor-vest': { use: 'A carrier that holds three armor plates.' },
   'armor-box': { get: 'Basic Armor Kit or Restock Kit. Printer recipe at DMZ level 14.', use: 'Resupplies your squad with armor plates.', detailType: 'Field Upgrade', sources: ['codcentral-mw4-dmz-3d-printer-recipes'] },
   'armor-plates': { get: 'You start with plates. Refill at Ammo & Armor Caches.', use: 'Restore your armor.', spots: [{ layer: 'ammo', where: 'Ammo & Armor Caches' }] },
-  'argonaut-armor': { get: 'Reported from the Core Room in X01’s Deep Vault.', use: 'Heavy armor for the operator who equips it.', spots: [{ where: 'Deep Vault Core Room', map: { label: 'Core Room approach', href: '/dmz/x01?area=deep-vault&site=vault-core#areas' } }], sources: ['x01-central-drc'] },
+  'argonaut-armor': { get: 'Reported from the Core Room in X01’s Deep Vault.', use: 'Heavy armor for the operator who equips it.', spots: [{ where: 'Deep Vault Core Room', map: { label: 'Reported Core Room pickup', href: '/dmz/x01?area=deep-vault&site=vault-argonaut#areas' } }], sources: ['x01-central-drc'] },
   'basic-pack': { get: 'Equipped by default when you have no backpack.', use: 'Carries up to eight inventory slots.' },
   'care-package-fire-support': { get: 'Rare reward at DMZ Lv. 58. Recipe at Lv. 28.', use: 'Call in a supply drop.' },
   'defibrillator': {

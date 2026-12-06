@@ -1497,7 +1497,7 @@ const PRECISION_HELP = [
 </template>
 
 <style scoped>
-.tm { --tm-route: #ff7ac6; --tm-low: #a9b39a; --tm-medium: #d8c47c; --tm-high: #e8a04f; --tm-critical: #ef7a5a; --tm-extreme: #ff5468; --tm-report: var(--dz-accent); --tm-loot: #d79cff; container-type: inline-size; color: var(--dz-ink); }
+.tm { font-family: system-ui, sans-serif; font-variation-settings: normal; --tm-route: #ff7ac6; --tm-low: #a9b39a; --tm-medium: #d8c47c; --tm-high: #e8a04f; --tm-critical: #ef7a5a; --tm-extreme: #ff5468; --tm-report: var(--dz-accent); --tm-loot: #d79cff; container-type: inline-size; color: var(--dz-ink); }
 .tm p, .tm li { margin: 0; max-width: none; font-size: inherit; color: inherit; }
 .tm svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tm :deep([data-threat='low']) { --tm-t: var(--tm-low); }
@@ -1514,9 +1514,9 @@ const PRECISION_HELP = [
 .tm-search input { flex: 1; min-width: 0; height: 2.75rem; border: 0; background: transparent; color: var(--dz-ink); font: inherit; font-size: 1.0625rem; outline: none; }
 .tm-search input::placeholder { color: #9a9b8f; }
 .tm-quick { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-.tm-q { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.875rem 0 0.7rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.6); color: var(--dz-ink); font: inherit; font-size: 0.925rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.tm-q { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; padding: 0 0.52rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.6); color: var(--dz-ink); font: inherit; font-size: 0.925rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .tm-q svg { width: 1.05rem; height: 1.05rem; color: var(--tm-c, var(--dz-ink)); }
-.tm-q .dmz-mono { font-size: 0.72rem; font-weight: 500; color: var(--dz-muted); }
+.tm-q .dmz-mono { font-size: 0.8rem; font-weight: 500; color: var(--dz-muted); }
 .tm-q:hover { background: rgba(233, 230, 214, 0.1); }
 .tm-q[aria-pressed='true'] { border-color: var(--tm-c); background: color-mix(in srgb, var(--tm-c) 22%, rgba(14, 16, 15, 0.8)); }
 .tm-q[aria-pressed='true'] .dmz-mono { color: var(--dz-ink); }

@@ -17,7 +17,7 @@ export const x01Sources = [
 export const x01Areas = [
   { id: 'deep-vault', name: 'Deep Vault', floor: 'vault', grid: 'C2', hint: 'Vault gate', detail: 'The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. Select a room to see its approximate approach on the shared vault outline.' },
   { id: 'supply-depot', name: 'Supply Depot', floor: 'vault', grid: 'F2', hint: 'Encoder', detail: 'Look for a keycard encoder here. Bring an Encodable Blank Keycard and check the station menu for Executive Access. The Executive Room is in Admin Offices on the other floor.' },
-  { id: 'pump-station', name: 'Pump Station', floor: 'vault', grid: 'G3', hint: 'Floor change', detail: 'Use the Pump Station as a landmark near the generators. Players report an ascender here. Check the floor indicator before following an exit icon.' },
+  { id: 'pump-station', name: 'Pump Station', floor: 'vault', grid: 'G3–H3', hint: 'Floor change', detail: 'Use the Pump Station as a landmark near the generators. Players report an ascender here. Check the floor indicator before following an exit icon.' },
   { id: 'medical-wing', name: 'Medical Wing', floor: 'vault', grid: 'C4', hint: 'Emergency exit', detail: 'A Staff Emergency Exfil Keycard opens the shaft here. For the healing Order, collect separate items. Since Reloaded, picking the same drop up again no longer advances the counter.' },
   { id: 'tech-lab', name: 'Tech Lab', floor: 'vault', grid: 'E4', hint: 'Lift nearby', detail: 'Check containers inside the named lab for Orders. Look near the lab for a lift and the Logistics Tunnel. Wheelson patrols the tunnel and can move away from this area.' },
   { id: 'bio-lab', name: 'Bio Lab', floor: 'vault', grid: 'F4', hint: 'Page 4', detail: 'The Bio Lab event is part of Racing the Hour. Check its timer early. The Deep Vault objective is a separate interaction below the gate.' },
@@ -67,3 +67,12 @@ export function x01FloorFor(area, requested) {
   if (area?.id === 'power-generators' || !area) return requested === 'vault' || requested === 'lower' ? 'vault' : 'warehouse'
   return area.floor
 }
+
+// Calibrated on the labeled full Tac Maps. Grid edges are approximate at the
+// resolution of a minimap. Keep reported squares searchable alongside these.
+export function x01Square([x, y]) {
+  const column = 1 + Math.floor((x - 2.7) / 146.7)
+  const row = 2 + Math.floor((y - 85) / 146.7)
+  return column >= 0 && column <= 9 && row >= 0 && row <= 9 ? 'ABCDEFGHIJ'[column] + row : ''
+}
+export const x01FloorStairs = floor => [...x01Stairs, floor === 'warehouse' ? [663,149] : [690,129]]

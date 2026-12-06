@@ -1,5 +1,7 @@
 # DMZ maps and lookup review
 
+> Earlier review. See the [current X01 and Stash review](dmz-x01-preview.md) for revised grids, floor drawings, location counts and item illustrations.
+
 Reviewed 6 December 2026 on `feature/dmz-section-overhaul`. The comparison starts at `34411f3`. The [earlier route checklist](dmz-audit-2026-12-06.md) covers Orders, progression, operators, bosses, Side Ops, Intel and the other DMZ routes. This pass changes the two maps, their shared records, search, Stash, Armory and Printer. It leaves the guide and Zombies content alone.
 
 ## What changed and what remains open

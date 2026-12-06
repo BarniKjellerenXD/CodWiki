@@ -1,26 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="175 98 230 230" width="920" height="920">
-  <title>Deep Vault · common north-up outline across stacked levels</title>
-  <desc>Generalized shared footprint with a central gallery, paired side bays and the northwest end chamber. Individual partitions and openings vary.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="175 98 230 230" width="920" height="920" stroke-linejoin="round">
+  <title>Deep Vault · common gallery footprint</title>
+  <desc>The northwest chamber, six side bays and southeast approach share the lower map coordinates. This plan combines stacked observations. Partitions and openings vary by level.</desc>
+  <!-- Coordinate sources, symbols and drawing limits: docs/dmz-x01-floor-upgrade.md -->
   <defs>
-    <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse">
-      <path d="M0 7L7 0" stroke="#739489" stroke-width=".9"/>
-    </pattern>
+    <style>
+      .deck { fill: #293d48; stroke: #d5e6e7; stroke-width: 3.2 }
+      .road { fill: #203039; stroke: none }
+      .wall { fill: none; stroke: #c1d5d8; stroke-width: 1.8 }
+      .partition { fill: none; stroke: #9db6bb; stroke-width: 1.15 }
+      .block { fill: #516d7b; stroke: #bad0d6; stroke-width: 1.6 }
+      .rail { fill: none; stroke: #85a4ac; stroke-width: 1; stroke-dasharray: 4 2 }
+      .detail { fill: none; stroke: #84a1aa; stroke-width: .8 }
+    </style>
   </defs>
-  <!-- The local gallery axis runs southeast through the common vault landmark. -->
-  <g transform="translate(297 220) rotate(45)" stroke-linejoin="round">
-    <path fill="#2e4945" stroke="#adccc0" stroke-width="1.7"
-      d="M-110 -14H-79V-44H-64V-29H54V-44H69V-19H93V28H69V53H54V39H-64V53H-79V22H-110Z"/>
-    <g fill="#496b62" stroke="#94b9aa" stroke-width="1">
-      <rect x="-109" y="-13" width="32" height="34"/>
-      <rect x="-46" y="-28" width="24" height="23"/>
-      <rect x="-20" y="-28" width="24" height="23"/>
-      <rect x="6" y="-28" width="24" height="23"/>
-      <rect x="-46" y="15" width="24" height="23"/>
-      <rect x="-20" y="15" width="24" height="23"/>
-      <rect x="6" y="15" width="24" height="23"/>
+  <path class="deck" d="M371.2 274.4L414 318L427 335L407 355L383 347L387 343L344 300L345.8 299.9L329.5 283.6L307.6 305.6
+    L297.7 295.7L309.0 284.3L295.6 270.9L294.2 272.3L238.3 216.5L239.7 215.1L225.6 200.9L214.3 212.2
+    L203.7 201.6L225.6 179.7L203.7 157.8L229.1 132.3L251.0 154.2L272.3 133.0L282.9 143.6L271.5 154.9
+    L285.7 169.1L287.1 167.7L343.0 223.5L341.5 224.9L355.0 238.4L366.3 227.1L376.2 237.0L357.8 255.4
+    L374.1 271.6L371.2 274.4Z"/>
+  <g id="deep-vault-gallery" transform="translate(297 220) rotate(45)">
+    <path class="block" d="M-109 -13H-75V21H-109Z"/>
+    <path class="road" d="M-54 -2H48V11H-54Z"/>
+    <path class="block" d="M-44 -30H35V-11H-44Z M-44 21H35V39H-44Z"/>
+    <path class="wall" style="stroke-width:2.9" d="M-44 -29V-11 M-18 -29V-11 M8 -29V-11 M35 -29V-11 M-44 21V39 M-18 21V39 M8 21V39 M35 21V39"/>
+    <path class="partition" d="M-75 -13V22H-54V-18H-44 M-54 27H-44 M-54 -13H-75 M48 -18H60V22H48Z M48 -3H60 M48 12H60 M60 21L79 7
+      M91 -14V-3 M91 10V22"/>
+    <path class="rail" d="M-54 -2H47 M-54 11H47 M-43 -11H34 M-43 21H34"/>
+    <path class="detail" d="M-42 -27H-21 M-15 -27H5 M11 -27H32 M-42 36H-21 M-15 36H5 M11 36H32 M49 -16H59 M49 19H59"/>
+  </g>
+  <g id="southeast-approach">
+    <path class="partition" d="M377 324L389 311L405 326L387 344"/>
+  </g>
+  <g id="tac-grid">
+    <path d="M296.1 106V321 M182 231.7H398" stroke="#9dbabc" stroke-opacity=".3" stroke-width=".55"/>
+    <g fill="#a9c0bc" font-family="monospace" font-size="7" font-weight="bold" text-anchor="middle">
+      <text x="223" y="114">C</text>
+      <text x="369" y="114">D</text>
+      <text x="187" y="161">2</text>
+      <text x="187" y="308">3</text>
     </g>
-    <path fill="url(#stripes)" stroke="#78978e" stroke-width="1" d="M-48 0H49V10H-48Z M54 -10H91V27H54Z"/>
-    <path fill="none" stroke="#a2c0b5" stroke-width="1.1" d="M-65 -22V29 M-63 -16H-48V26H-63 M42 -26V-7H32 M42 37V21H32 M55 -9V28 M66 -9V28 M55 2H66 M55 15H66"/>
-    <circle r="4" cy="5" fill="#182c29" stroke="#90b4aa" stroke-width="1.2"/>
   </g>
 </svg>

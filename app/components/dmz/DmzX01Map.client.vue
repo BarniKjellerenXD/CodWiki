@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { x01Areas, x01Centers, x01Stairs } from '#shared/dmz-x01.mjs'
+import { x01Areas, x01Centers, x01FloorStairs, x01Square } from '#shared/dmz-x01.mjs'
+
+import { encodeX01Layers, x01LayerById, x01MarkerLayers } from '#shared/dmz-x01-layers.mjs'
 
 const props = defineProps<{
-  floor: string, interior: boolean, area?: string, site?: string,
+  floor: string, interior: boolean, layers: string[] | null, area?: string, site?: string,
   markers: { id: string, area: string, name: string, kind: string, precision: string, at: number[] }[],
 }>()
 const emit = defineEmits<{
   select: [area: string, site?: string], change: [floor: string]
 }>()
 const host = ref<HTMLElement>()
+const grid = ref('')
+const enabled = (id: string) => props.layers === null || props.layers.includes(id)
+const coordinate = (e: L.LeafletMouseEvent) => { grid.value = x01Square([e.latlng.lng, -e.latlng.lat]) }
 let keepPosition = false
 let map: L.Map | undefined
 let base: L.ImageOverlay | undefined
@@ -46,7 +51,7 @@ function placeLabels() {
   if (!root) return
   const frame = root.getBoundingClientRect()
   const occupied = [...root.querySelectorAll<HTMLElement>('.x-symbol, .leaflet-control-zoom'),
-    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north, .shared')].map(el => el.getBoundingClientRect())
+    ...root.parentElement!.querySelectorAll<HTMLElement>('.fit, .north, .shared, .grid-readout')].map(el => el.getBoundingClientRect())
   const labels = Array.from(root.querySelectorAll<HTMLElement>('.x-label'), el => ({
     el, symbol: el.parentElement!.getBoundingClientRect(), size: el.getBoundingClientRect(),
     priority: el.closest('.active') ? 2 : el.closest('.area') ? 1 : 0,
@@ -83,14 +88,16 @@ function placeLabels() {
 }
 function draw() {
   if (!map) return
+  map.closePopup()
   marks.clearLayers()
-  const detailed = map.getZoom() >= -.55
+  const detailed = props.layers !== null || map.getZoom() >= -.55
   const projection = map
-  const small = map.getSize().x < 530 && !detailed
-  function pin(pos: number[], title: string, label: string, kind: string, active: boolean, click: () => void) {
+  const small = map.getSize().x < 530 && map.getZoom() < -.55
+  function pin(pos: number[], title: string, label: string, kind: string, active: boolean, click: () => void, symbol?: string, color?: string) {
     const html = document.createElement('span')
     html.className = 'x-symbol'
-    html.textContent = kind === 'stairs' ? '⇅' : kind === 'exit' ? '↗' : kind === 'station' ? '■' : kind === 'objective' ? '◎' : kind === 'door' ? '◆' : '●'
+    html.textContent = symbol || (kind === 'stairs' ? '⇅' : '●')
+    if (color && !active) html.style.color = color
     if (label) {
       const text = document.createElement('span')
       text.className = 'x-label'
@@ -109,25 +116,82 @@ function draw() {
     })
     marker.on('click', click)
   }
-  if (detailed && !props.interior) for (const p of x01Stairs) {
-    const other = props.floor === 'vault' ? 'warehouse' : 'vault'
-    pin(p, 'Stairs · switch to ' + (other === 'vault' ? 'lower' : 'upper') + ' floor', '', 'stairs', false, () => { keepPosition = true; emit('change', other) })
+  const other = props.floor === 'vault' ? 'warehouse' : 'vault'
+  const stairName = 'Stairs · switch to ' + (other === 'vault' ? 'lower' : 'upper') + ' floor'
+  const stairs = detailed && !props.interior && enabled('stairs')
+    ? x01FloorStairs(props.floor).map((at, i) => ({
+      id: 'stair-' + i, at, kind: 'stairs', name: stairName, area: '', precision: '',
+    })) : []
+  const destinations = [...props.markers.filter(m => detailed || props.site === m.id), ...stairs]
+  const near = (a: number[], b: number[]) => {
+    const delta = projection.project(point(a)).subtract(projection.project(point(b)))
+    return Math.abs(delta.x) < 32 && Math.abs(delta.y) < 32
+  }
+  function choose(m: typeof destinations[number]) {
+    if (m.kind === 'stairs') { keepPosition = true; emit('change', other) }
+    else if (m.kind === 'area' || props.site === m.id) focus()
+    else emit('select', m.area, m.id)
   }
   for (const a of props.interior ? [] : x01Areas) {
+    if (!enabled('area') && (a.id !== props.area || currentMarker())) continue
     if (a.floor !== props.floor && a.id !== 'power-generators') continue
     const active = props.area === a.id && !currentMarker()
-    // A facility can cover its area dot (especially Medical Wing).
-    // Keep the actionable marker and its full hit target in that case.
-    const center = point(centers[a.id]!)
-    if (props.markers.some(m => (detailed || props.site === m.id)
-      && projection.project(center).distanceTo(projection.project(point(m.at))) < 30)) continue
+    // Keep a selected area at its measured center, even in dense groups.
+    if (active) {
+      destinations.unshift({ id: a.id, area: a.id, name: a.name, kind: 'area', at: centers[a.id]!, precision: 'Area' })
+      continue
+    }
+    if (destinations.some(m => near(centers[a.id]!, m.at))) continue
     const short: Record<string, string> = { 'admin-offices': 'Admin', 'main-warehouse': 'Warehouse', 'control-room': 'Control', 'supply-depot': 'Depot', 'power-generators': 'Generators', 'production-assembly': 'Assembly', 'logistics-tunnel': 'Tunnel', 'pump-station': 'Pump', 'tech-lab': 'Tech', 'bio-lab': 'Bio' }
     const above = ['admin-offices', 'supply-depot', 'control-room', 'tech-lab', 'cargo-bay', 'pump-station'].includes(a.id)
     pin(centers[a.id]!, a.name, small ? short[a.id] || a.name : a.name, above ? 'area above' : 'area', active, () => emit('select', a.id))
   }
-  for (const m of props.markers) {
-    const active = props.site === m.id
-    if (detailed || active) pin(m.at, m.name + ' · ' + m.precision.toLowerCase(), m.name, m.kind, active, active ? focus : () => emit('select', m.area, m.id))
+  // Keep the selected pin on its measured position. Group overlapping hit
+  // targets at every zoom, including stairs, and offer every action by name.
+  const groups: (typeof destinations)[] = []
+  destinations.sort((a, b) => Number(b.id === props.site) - Number(a.id === props.site))
+  for (const m of destinations) {
+    const group = groups.find(g => near(g[0]!.at, m.at))
+    if (group) group.push(m)
+    else groups.push([m])
+  }
+  for (const group of groups) {
+    const m = group[0]!
+    const active = m.kind === 'area' || props.site === m.id
+    const open = () => {
+      const list = document.createElement('div')
+      // Keep touch scrolling and clicks in the chooser independent of map drags.
+      L.DomEvent.disableScrollPropagation(list)
+      L.DomEvent.disableClickPropagation(list)
+      list.className = 'x-neighbours'
+      for (const item of group) {
+        const button = document.createElement('button')
+        button.textContent = item.name + ' · ' + x01Square(item.at)
+        button.onclick = () => { projection.closePopup(); choose(item) }
+        list.append(button)
+      }
+      L.popup({ maxWidth: 245, maxHeight: 170, autoPanPaddingTopLeft: L.point(16, 60) })
+        .setLatLng(point(m.at)).setContent(list).openOn(projection)
+      list.querySelector('button')?.focus({ preventScroll: true })
+    }
+    if (group.length > 1 && !active) {
+      pin(m.at, group.length + ' nearby locations · ' + group.map(i => i.name).join(', '), '', 'group', false, open, String(group.length))
+      continue
+    }
+    if (m.kind === 'stairs') {
+      pin(m.at, stairName, '', 'stairs', false, () => choose(m))
+      continue
+    }
+    if (m.kind === 'area') {
+      const extra = group.length > 1 ? ' +' + (group.length - 1) : ''
+      pin(m.at, m.name + extra, m.name + extra, 'area', true, extra ? open : focus)
+      continue
+    }
+    const ids = x01MarkerLayers(m)
+    const layer = x01LayerById.get(ids.find(enabled) || ids[0])
+    const extra = group.length > 1 ? ' +' + (group.length - 1) : ''
+    pin(m.at, m.name + ' · ' + m.precision.toLowerCase() + extra, (small && !active && m.kind === 'ammo' ? m.name.replace(/ resupply$/, '') : m.name) + extra, m.kind, active,
+      extra ? open : () => choose(m), m.id === 'archive-closet' ? '?' : layer?.symbol, layer?.color)
   }
   placeLabels()
 }
@@ -149,10 +213,23 @@ watch(host, element => {
   marks = L.layerGroup().addTo(map)
   fit()
   floorArt()
-  if (props.site) focus()
+  if (props.site || props.area) focus()
+  map.on('mousemove click', coordinate)
+  map.on('mouseout movestart', () => { grid.value = '' })
   map.on('zoomend', draw)
   map.on('moveend', placeLabels)
-  observer = new ResizeObserver(() => { map?.invalidateSize(); draw() })
+  let size = map.getSize()
+  observer = new ResizeObserver(() => {
+    if (!map) return
+    map.invalidateSize({ animate: false })
+    const next = map.getSize()
+    if (!size.equals(next)) {
+      size = next
+      if (props.site || props.area) focus()
+      else fit()
+    }
+    draw()
+  })
   observer.observe(element)
 }, { flush: 'post' })
 watch(() => [props.floor, props.interior] as const, ([floor, interior], [oldFloor, oldInterior]) => {
@@ -162,7 +239,12 @@ watch(() => [props.floor, props.interior] as const, ([floor, interior], [oldFloo
   keepPosition = false
   floorArt()
 })
-watch(() => [props.area, props.site], () => { focus(); draw() })
+watch(() => [props.area, props.site, encodeX01Layers(props.layers)], ([, , layers], [, , previous]) => {
+  map?.closePopup()
+  if (layers !== previous && !props.site && !props.area) fit()
+  else focus()
+  draw()
+})
 onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined })
 </script>
 
@@ -171,6 +253,7 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
     <div ref="host" class="canvas" role="region" :aria-label="interior ? 'Deep Vault shared outline' : 'X01 interactive floor plan'" />
     <span v-if="interior" class="shared">Shared outline</span>
     <button class="fit" type="button" @click="fit">{{ interior ? 'Fit vault' : 'Fit floor' }}</button>
+    <span v-if="grid" class="grid-readout" aria-hidden="true">{{ grid }}</span>
     <span class="north" aria-hidden="true">↑ N</span>
   </div>
 </template>
@@ -180,6 +263,14 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 .canvas { height: clamp(390px, 64svh, 740px); background-color: #0c1617; background-image: radial-gradient(#364444 1px, transparent 1px); background-size: 21px 21px; }
 .shared { position: absolute; z-index: 500; top: 16px; left: 54px; padding: .3rem .38rem; color: #c6e4d9; background: #102120ed; font: 600 .77rem/1.2 system-ui; pointer-events: none; }
 .fit, .north { position: absolute; z-index: 500; top: 12px; right: 12px; color: white; background: #162324; padding: .55rem .75rem; border: 1px solid #81938a; }
+.grid-readout { position: absolute; left: 10px; bottom: 10px; z-index: 500; padding: .25rem .45rem; background: #111d1b; color: #fff; font: 650 .95rem monospace; pointer-events: none; }
+.canvas :deep(.group .x-symbol) { width: 28px; height: 28px; background: #ffce78; color: #121b18; border: 2px solid #17201d; box-shadow: 0 0 0 1px #ffce78; font: 700 14px system-ui; }
+.canvas :deep(.x-neighbours) { display: grid; gap: 2px; min-width: 140px; }
+.canvas :deep(.x-neighbours button) { background: #15201e; color: #fff; padding: .45rem .6rem; text-align: left; min-height: 44px; font: 600 14px system-ui; cursor: pointer; }
+.canvas :deep(.x-neighbours button:focus-visible) { outline: 2px solid #edb444; outline-offset: -2px; }
+.canvas :deep(.leaflet-popup-content-wrapper), .canvas :deep(.leaflet-popup-tip) { background: #20332c; }
+.canvas :deep(.leaflet-popup-content) { margin: 22px 10px 10px; }
+.canvas :deep(.leaflet-popup-close-button) { color: white; }
 .north { top: auto; bottom: 10px; border: none; pointer-events: none; font-size: .85rem; }
 .canvas :deep(.x-pin) { display: grid; place-items: center; color: #e2f3ec; }
 .canvas :deep(.x-symbol) { display: grid; place-items: center; position: relative; width: 17px; height: 17px; border-radius: 50%; background: #10212a; border: 1px solid currentColor; font: bold 12px/1 system-ui; }
@@ -187,12 +278,13 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = undefined }
 
 .canvas :deep(.door .x-symbol) { color: #ffc35e; width: 22px; height: 22px; border-radius: 4px; }
 .canvas :deep(.exit .x-symbol) { color: #72e5ff; width: 22px; height: 22px; font-size: 17px; border-radius: 4px; }
-.canvas :deep(.station .x-symbol), .canvas :deep(.objective .x-symbol) { width: 22px; height: 22px; color: #9ce7cc; font-size: 15px; }
+.canvas :deep(:is(.loot,.encounter,.ammo,.bounty) .x-symbol), .canvas :deep(.station .x-symbol), .canvas :deep(.objective .x-symbol) { width: 22px; height: 22px; color: #9ce7cc; font-size: 15px; }
 .canvas :deep(.station .x-symbol) { border-radius: 4px; }
 .canvas :deep(.objective .x-symbol) { border-style: dashed; }
 .canvas :deep(.stairs .x-symbol) { color: #8fe2ff; font-size: 15px; }
 .canvas :deep(.active .x-symbol), .canvas :deep(.active .x-label) { background: #ffd17d; color: #141a19; box-shadow: 0 0 0 2px #151a19; }
 .canvas :deep(.leaflet-control-zoom a) { width: 38px; height: 38px; line-height: 38px; color: #13201e; background: #f4f6f5; }
+@media (max-height: 500px) { .canvas { height: 58svh; min-height: 200px; } }
 @media (max-width: 530px) {
   .canvas { height: clamp(345px, 51svh, 500px); }
   .canvas :deep(.x-label) { font-size: 12px; }

@@ -3,7 +3,7 @@ import { dmzKeys, keyHaul, keyOfReport, keyPickup, keyPickupEvidence, keyUse, ke
 import { hajinReport } from '#shared/dmz-map.mjs'
 import { intelEntry, placeLink } from '#shared/dmz-stations.mjs'
 import { x01Facilities, x01PointForSite, x01PointLink, x01PointSources } from '#shared/dmz-x01-points.mjs'
-import { x01Approaches } from '#shared/dmz-x01.mjs'
+import { x01Approaches, x01Square } from '#shared/dmz-x01.mjs'
 
 type Key = (typeof dmzKeys)[number]
 type Room = Key['rooms'][number]
@@ -34,20 +34,27 @@ function roomLabel(room: Room) {
   if (interior?.level) return [interior.name, interior.level, interior.grid, 'approximate approach'].join(' · ')
   const door = room.name || hajinReport(room.report)?.name.replace(/\s*\([^)]*\)$/, '')
     || (props.item.id === 'x01-staff-emergency-exfil-keycard' ? 'Emergency egress shaft' : props.item.name)
-  const parts = [door, room.placeName, room.squares.join(' / ')].filter(Boolean)
+  const at = x01Approaches[room.report as keyof typeof x01Approaches]
+  const square = at ? x01Square(at) + ' · approximate approach' : interior?.grid || room.squares.join(' / ')
+  const parts = [door, room.placeName, square].filter(Boolean)
   return parts.length ? parts.join(' · ') : 'See location notes'
 }
 const point = computed(() => x01PointForSite(room.value?.report))
 const encoder = computed(() => x01Facilities.find(p => p.makes?.includes(room.value?.report)))
 const printer = computed(() => ['x01-encodable-blank-keycard', 'x01-staff-emergency-exfil-keycard'].includes(props.item.id)
   ? x01PointForSite('field-printer') : undefined)
+const sightings: Record<string, string> = {
+  'x01-deep-vault-106': 'tae-hyun-sighting', 'x01-deep-vault-301': 'captain-sighting',
+  'x01-chol-mins-stash-room': 'tae-hyun-sighting',
+}
+const sighting = computed(() => x01PointForSite(sightings[props.item.id]))
 const executive = computed(() => props.item.id === 'x01-deep-vault-406'
   ? dmzKeys.find(key => key.id === 'x01-executive-room')?.rooms[0] : undefined)
 const map = computed(() => {
   if (room.value) return {
     href: roomLink(room.value), label: roomLabel(room.value),
     action: room.value.region === 'x01'
-      ? (point.value ? 'Find ' + point.value.name : Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
+      ? (point.value?.id === 'archive-closet' ? 'Search the server rooms' : point.value ? 'Find ' + point.value.name : Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
       : report.value?.tier === 'pinned' ? 'Show site on map' : 'Show area on map',
   }
   if (props.item.place) return { href: placeLink(props.item.place), label: props.item.placeName, action: 'Show area' }
@@ -61,11 +68,12 @@ const use = computed(() => (point.value?.kind === 'station' ? point.value.where 
 <template>
   <DmzLookupResult
     :id="`key-${item.id}`" :class="{ 'is-held': mark === 'held', 'is-used': mark === 'used', 'is-target': target === `#key-${item.id}` }"
-    :name="item.name" :kind="[item.rarity, item.type].filter(Boolean).join(' · ')" :get="keyPickup(item) || 'Pickup unknown'"
+    :item-id="item.id" :name="item.name" :kind="[item.rarity, item.type].filter(Boolean).join(' · ')" :get="keyPickup(item) || 'Pickup unknown'"
     :use="use" :use-label="alternate ? 'Use' : 'Opens'" :map="map"
   >
     <template #actions>
       <NuxtLink v-if="point?.level" to="/dmz/x01?area=deep-vault&site=vault-gate#areas">Find Deep Vault gate</NuxtLink>
+      <NuxtLink v-if="sighting" :to="x01PointLink(sighting)">Reported drop · {{ sighting.name }}</NuxtLink>
       <NuxtLink v-if="encoder" :to="x01PointLink(encoder)">Make at {{ encoder.name }}</NuxtLink>
       <NuxtLink v-if="printer" :to="x01PointLink(printer)">Find printer</NuxtLink>
       <NuxtLink v-if="executive" :to="roomLink(executive)">Check Executive Room</NuxtLink>

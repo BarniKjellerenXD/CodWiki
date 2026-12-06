@@ -55,8 +55,7 @@ test('X01 stations, search areas and shared approaches preserve every key destin
   }
   for (const n of [106,301,406]) assert.equal(x01PointForSite('x01-deep-vault-' + n + '-site-1').id, 'vault-' + n)
   assert.match(x01PointForSite('x01-super-user-data-access-keycard-site-1').precision, /Approach only/)
-  assert.deepEqual(rooms.filter(r => !x01Approaches[r.report] && !x01PointForSite(r.report)).map(r => r.report).sort(),
-    ['x01-archive-closet-site-1'])
+  assert.deepEqual(rooms.filter(r => !x01Approaches[r.report] && !x01PointForSite(r.report)), [])
 })
 
 test('facility names select the correct saved site and the approach square stays separate', async () => {

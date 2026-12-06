@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { x01PointForSite, x01PointLink } from '#shared/dmz-x01-points.mjs'
 import { dmzStations } from '#shared/dmz.mjs'
 import { dmzIntel, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
 import { bossGroups, intelDetail, intelEntry, entryPlaces, placeLink } from '#shared/dmz-stations.mjs'
@@ -17,12 +18,12 @@ const board = intelEntry('boss-board')
 const zones = ['All zones', 'Hajin', 'X01'] as const
 const zone = ref<typeof zones[number]>('All zones')
 const encounterZone = (entry: Entry) => intelDetail(entry, 'Zone') || 'Hajin'
-const x01AreasByBoss: Record<string, string> = {
-  'commander-the-captain': 'main-warehouse',
-  'wheelson-commander': 'tech-lab',
-  'lieutenant-tae-hyun': 'data-center',
-  'lieutenant-chol-min': 'motor-pool',
-  'lieutenant-blix': 'deep-vault',
+const x01Sightings: Record<string, string> = {
+  'commander-the-captain': 'captain-sighting',
+  'wheelson-commander': 'wheelson-patrol',
+  'lieutenant-tae-hyun': 'tae-hyun-sighting',
+  'lieutenant-chol-min': 'chol-min-sighting',
+  'lieutenant-blix': 'blix-sighting',
 }
 const roster = computed(() => groups
   .filter(group => group.id !== 'forces')
@@ -102,7 +103,7 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
           </details>
           <div class="bb-actions">
             <DmzIntelLink :id="entry.id" class="bb-open dmz-mono">Details and sources<span class="sr-only"> for {{ entry.name }}</span></DmzIntelLink>
-            <NuxtLink v-if="x01AreasByBoss[entry.id]" :to="{ path: '/dmz/x01', query: { area: x01AreasByBoss[entry.id] }, hash: '#areas' }" class="bb-open dmz-mono">X01 area map</NuxtLink>
+            <NuxtLink v-if="x01Sightings[entry.id]" :to="x01PointLink(x01PointForSite(x01Sightings[entry.id])!)" class="bb-open dmz-mono">Reported X01 sighting</NuxtLink>
           </div>
         </article>
       </div>

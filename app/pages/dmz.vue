@@ -136,7 +136,7 @@ function revealCurrent() {
 // menu does in the game. Typing in a field never triggers it.
 function onKey(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented || isHub.value || isMapWorkspace.value || menuOpen.value) return
-  if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  if (document.querySelector('dialog[open]') || (event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return
   if (narrow?.matches) return openMenu()
   if (railOpen.value) closeRail()
   else openRail()
@@ -320,8 +320,7 @@ onBeforeUnmount(() => {
 .dmz-rail-link { position: relative; flex: none; width: 4.75rem; height: 3.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--dz-ink) !important; font: inherit; text-decoration: none; cursor: pointer; }
 .dmz-rail-link svg { flex: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dmz-rail-text { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-/* The width is pinned so DMZ ORDERS fits the item whatever the font loads. */
-.dmz-rail-name { font-size: 0.75rem; font-weight: 600; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; font-variation-settings: 'wdth' 75; white-space: nowrap; color: var(--dz-ink); }
+.dmz-rail-name { font: 600 .75rem/1.1 system-ui, sans-serif; text-align: center; color: var(--dz-ink); }
 .dmz-rail-sub, .dmz-rail-shelves { display: none; }
 .dmz-rail-shelves { list-style: none; padding: 0; }
 /* The teal glow sits behind the top of the rail, so the words go white on hover to keep their contrast. */
@@ -382,7 +381,7 @@ onBeforeUnmount(() => {
   .dmz-rail, .dmz-rail-scrim { display: none; }
   .dmz:not(.dmz--hub, .dmz--workspace) .dmz-main { padding-left: 0; padding-bottom: calc(var(--dz-dock) + 1.5rem + env(safe-area-inset-bottom)); }
   .dmz-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 0.5rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); background: rgba(28, 32, 30, 0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--dz-line); border-radius: 1.75rem 1.75rem 0 0; }
-  .dmz-dock-link { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: 14px; background: transparent; color: #d6d3c4 !important; text-decoration: none; font-family: inherit; font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; font-variation-settings: 'wdth' 75; cursor: pointer; }
+  .dmz-dock-link { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: 14px; background: transparent; color: #d6d3c4 !important; text-decoration: none; font: 600 .8rem/1.2 system-ui, sans-serif; cursor: pointer; }
   .dmz-dock-link svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .dmz-dock-link[aria-current] { background: rgba(233, 230, 214, 0.18); color: #fff !important; }
   .dmz-dock-icon { position: relative; display: flex; }
@@ -390,7 +389,7 @@ onBeforeUnmount(() => {
   /* The raised CW disc with a word under it, so the other stations are findable. */
   .dmz-dock-menu { justify-self: center; align-self: start; margin-top: -1.875rem; display: flex; flex-direction: column; align-items: center; gap: 0.125rem; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; cursor: pointer; }
   .dmz-dock-disc { width: 4.25rem; height: 4.25rem; font-size: 1.25rem; background: rgba(10, 12, 11, 0.9); }
-  .dmz-dock-word { font-size: 0.6875rem; font-weight: 600; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: #d6d3c4; }
+  .dmz-dock-word { font: 600 .75rem/1.2 system-ui, sans-serif; color: #d6d3c4; }
   .dmz-blob { filter: blur(70px); }
   .dmz-blob--teal { width: 90vw; height: 50vh; }
   .dmz-blob--olive { width: 90vw; height: 30vh; }

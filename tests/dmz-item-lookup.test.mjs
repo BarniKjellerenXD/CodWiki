@@ -88,7 +88,7 @@ test('material aliases and parent districts still lead to the more specific name
     const [{ item }] = searchLookupItems(query)
     assert.equal(itemMapSpots(item, query)[0].href, '/dmz/hajin?pin=' + id + '#map')
   }
-  assert.match(itemMapSpots(searchLookupItems('Argonaut Armor')[0].item)[0].href, /site=vault-core/)
+  assert.match(itemMapSpots(searchLookupItems('Argonaut Armor')[0].item)[0].href, /site=vault-argonaut/)
   assert.deepEqual(filterKeys(dmzKeys, { query: 'vault entrance' }).map(k => k.id).sort(),
     [106, 301, 406].map(n => 'x01-deep-vault-' + n))
 })

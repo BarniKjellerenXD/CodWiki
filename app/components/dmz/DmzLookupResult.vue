@@ -2,6 +2,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
 defineProps<{
+  itemId: string
   name: string
   kind: string
   get: string
@@ -14,8 +15,8 @@ defineProps<{
 <template>
   <article class="lookup-result" tabindex="-1">
     <header>
-      <p class="lr-kind">{{ kind }}</p>
-      <h3>{{ name }}</h3>
+      <DmzItemArt :item-id="itemId" :name="name" />
+      <div><p class="lr-kind">{{ kind }}</p><h3>{{ name }}</h3></div>
     </header>
     <dl class="lr-facts">
       <div><dt>Get it</dt><dd>{{ get }}</dd></div>
@@ -37,6 +38,7 @@ defineProps<{
 .lookup-result:focus-visible, .lookup-result.is-target { outline: 2px solid var(--dz-accent); outline-offset: 2px; }
 .lookup-result.is-held { border-color: var(--dz-green); }
 .lookup-result.is-used { border-color: var(--dz-muted); }
+.lookup-result header { display: flex; align-items: center; gap: .7rem; }
 .lr-kind { margin: 0 0 0.18rem; font-size: 0.75rem; line-height: 1.2; color: var(--dz-teal); }
 .lookup-result h3 { margin: 0; color: var(--dz-ink); font-size: 1.21rem; font-weight: 750; line-height: 1.2; }
 .lr-facts { display: grid; gap: 0.3rem; margin: 0; color: var(--dz-ink); font-size: 0.9rem; line-height: 1.4; }

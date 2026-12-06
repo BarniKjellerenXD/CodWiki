@@ -100,6 +100,7 @@ function revealMap() {
 </template>
 
 <style scoped>
+.dmz-page { font-family: system-ui, sans-serif; }
 .hz-prison-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dz-accent); font-weight: 650; text-underline-offset: 0.2em; }
 @media (max-width: 600px) { .hz-room-title { padding-inline-end: 5rem; } }
 .hz-lede { font-size: 1.1875rem !important; color: var(--dz-ink) !important; }

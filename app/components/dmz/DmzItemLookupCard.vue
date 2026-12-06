@@ -18,7 +18,7 @@ const get = computed(() => {
 <template>
   <DmzLookupResult
     :id="`${inPrinter ? 'material-result' : 'item'}-${item.id}`"
-    :name="item.name" :kind="[item.rarity !== item.kind && item.rarity, item.detailType || item.kind].filter(Boolean).join(' · ')"
+    :item-id="item.id" :name="item.name" :kind="[item.rarity !== item.kind && item.rarity, item.detailType || item.kind].filter(Boolean).join(' · ')"
     :get="get" :use="item.use" :map="map"
   >
     <template v-if="item.recipe" #actions>

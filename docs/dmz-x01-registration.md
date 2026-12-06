@@ -1,5 +1,7 @@
 # X01 floor registration
 
+> Earlier review. See the [current X01 and Stash review](dmz-x01-preview.md) for revised grids, floor drawings, location counts and item illustrations.
+
 Reviewed 6 December 2026. The upper floor contains Main Warehouse. The lower floor contains Data Center and the Deep Vault approach. Numbered lab levels inside the vault are separate. The default view shows the upper floor. Existing links with an area still open its floor. Power Generators accepts either floor.
 
 ## Evidence and reuse

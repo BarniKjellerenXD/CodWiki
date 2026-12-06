@@ -258,7 +258,7 @@ async function check(browser, mobile) {
       ['Engineering Access', 'Small Test Chamber', 'vault'],
       ['audit keycard', 'Audit Room', 'warehouse'],
       ['superintendent keycard', 'Superintendent', 'warehouse'],
-      ['Chol Min', 'Chol-Min', 'warehouse'],
+      ['Chol Min stash', 'Chol-Min', 'warehouse'],
     ]) {
       await p.getByRole('searchbox', { name: 'Search both X01 floors' }).fill(query)
       const link = p.locator('.matches a').first()
@@ -276,8 +276,10 @@ async function check(browser, mobile) {
     await hit(p.getByRole('button', { name: 'Fit floor' }))
     for (let i = 0; i < 4 && !(await canvas.locator('.stairs').count()); i++)
       await hit(canvas.getByRole('button', { name: 'Zoom in' }))
-    const stair = canvas.locator('.stairs').nth(2)
-    await hit(stair)
+    // Use the same isolated stair on both registered plans. Nearby facilities
+    // and stairs now share a chooser when their touch targets would overlap.
+    await visit('/dmz/x01?floor=warehouse&layers=stairs#areas')
+    await hit(canvas.locator('.stairs').nth(2))
     await floor('vault')
     await hit(canvas.locator('.stairs').nth(2))
     await floor('warehouse')
@@ -304,10 +306,14 @@ async function check(browser, mobile) {
     await hit(canvas.locator('.area[title="Medical Wing"]'))
     await p.waitForURL((u) => u.searchParams.get('area') === 'medical-wing')
     const shaft = canvas.locator('.door[title^="Medical Wing shaft"]')
-    for (let i = 0; i < 4 && !(await shaft.count()); i++) {
+    for (let i = 0; i < 4 && !(await shaft.count()) && !(await canvas.locator('.area.active[title*="+"]').count()); i++) {
       await hit(canvas.getByRole('button', { name: 'Zoom in' }))
     }
-    await hit(shaft.locator('.x-symbol'))
+    if (await shaft.count()) await hit(shaft.locator('.x-symbol'))
+    else {
+      await hit(canvas.locator('.area.active .x-symbol'))
+      await hit(canvas.locator('.x-neighbours button', { hasText: 'Medical Wing shaft' }))
+    }
     await activePoint('vault', 'Medical Wing shaft')
     for (const [query, title, layer, id] of [
       ['Supply Depot encoder', 'Supply Depot encoder', 'vault', 'supply-encoder'],
@@ -327,7 +333,7 @@ async function check(browser, mobile) {
         assert.equal(await canvas.locator('.x-pin').count(), 1, 'Only one level should be visible')
         assert.match(await waypoint.innerText(), /Level [134]|Core Room/)
       }
-      if (id === 'flooded-barracks') assert.match(await waypoint.innerText(), /pickup position is unconfirmed/)
+      if (id === 'flooded-barracks') assert.match(await waypoint.innerText(), /G3 · Approach only[\s\S]*footlocker/)
       await shot(id)
       if (id === 'cargo-shaft' || id === 'data-encoder') {
         await hit(p.locator('.readout a[href*="#key-"]').first())
@@ -351,7 +357,7 @@ async function check(browser, mobile) {
     assert.equal(await p.locator('.matches a').filter({ hasText: '106' }).count(), 1)
     await lookup.fill('exit lift')
     await p.locator('.matches a').filter({ hasText: /lift/i }).nth(1).waitFor()
-    assert.equal(await p.locator('.matches a').filter({ hasText: /lift/i }).count(), 2)
+    assert.equal(await p.locator('.matches a').filter({ hasText: /lift/i }).count(), 3)
     for (const q of ['gate', 'vault entrance']) {
       await lookup.fill(q)
       await p.locator('.matches a').first().filter({ hasText: 'Deep Vault gate' }).waitFor()
@@ -364,8 +370,8 @@ async function check(browser, mobile) {
     await visit('/dmz/stash#key-x01-archive-closet')
     await hit(p.locator('#key-x01-archive-closet .lr-map'))
     await floor('vault')
-    await waypoint.filter({ hasText: 'Data Center area only' }).waitFor()
-    assert.equal(await canvas.locator('.door.active').count(), 0)
+    await waypoint.filter({ hasText: 'Server-room search area' }).waitFor()
+    assert.equal(await canvas.locator('.door.active .x-symbol').evaluate(el => el.firstChild.textContent), '?')
     for (const [order, title, layer, id] of [
       ['first-win', 'Tech Lab lift', 'vault', 'tech-lift'],
       ['first-win', 'Assembly lift', 'vault', 'assembly-lift'],
@@ -387,7 +393,7 @@ async function check(browser, mobile) {
     await hit(p.getByRole('link', { name: /Find Executive Room/ }))
     await activePoint('warehouse', 'Executive Room')
     assert.deepEqual(errors, [])
-    console.log(profile, 'encoders, shafts, gate, five stacked approaches, two lifts, Order and Printer handoffs passed')
+    console.log(profile, 'encoders, shafts, gate, five stacked approaches, three lifts, Order and Printer handoffs passed')
   } finally {
     await ctx.close()
   }

@@ -158,7 +158,7 @@ watch(() => route.hash, revealHash)
       <details>
         <summary>Sources and location notes</summary>
         <p>Open a result’s details for its sources. Loot can vary by run. Some map links show the nearest documented building or area.</p>
-        <p>Results use text labels while licensed item images are unavailable.</p>
+        <p>Select an illustration to enlarge it and see the game reference. Items without a matching illustration use their names.</p>
         <p>When browsing, keys are ordered by what openings have shown.</p>
         <ul>
           <li v-for="entry in dmzKeyGuides" :key="entry.id"><DmzIntelLink :id="entry.id" anchor>{{ entry.name }}</DmzIntelLink></li>
