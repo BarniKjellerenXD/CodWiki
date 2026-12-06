@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dmzIntel, intelCategory, intelConfidenceLabel } from '#shared/dmz-intel.mjs'
+import { dmzIntel, intelCategory } from '#shared/dmz-intel.mjs'
 import { rankIntel, placesInSquare, placeLink } from '#shared/dmz-lab.mjs'
 
 // Ranked search over Intel as a combobox: type, use the arrow keys, press Enter.
@@ -84,7 +84,6 @@ defineExpose({ focus: () => input.value?.focus() })
         >
           <span class="lf-name w-semi"><template v-for="(part, i) in parts(entry.name)" :key="i"><mark v-if="part.hit">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></span>
           <span class="lf-kind dmz-mono">{{ [entry.type, intelCategory(entry.category)?.label].filter(Boolean).join(' · ') }}</span>
-          <span class="lab-badge" :class="`is-${entry.confidence}`">{{ intelConfidenceLabel(entry.confidence) }}</span>
         </li>
       </ul>
       <div v-if="squares.length" class="lf-squares">
@@ -104,12 +103,11 @@ defineExpose({ focus: () => input.value?.focus() })
 .lf--hero .lf-pop { margin-top: 0.75rem; }
 .lf-count { margin: 0.25rem 0.5rem 0.25rem; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-teal); }
 .lf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.125rem; }
-.lf-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name badge' 'kind badge'; align-items: center; gap: 0.1rem 0.75rem; min-height: 3rem; padding: 0.5rem 0.75rem; border-radius: 10px; cursor: pointer; }
+.lf-opt { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'kind'; align-items: center; gap: 0.1rem 0.75rem; min-height: 3rem; padding: 0.5rem 0.75rem; border-radius: 10px; cursor: pointer; }
 .lf-opt.is-cursor { background: rgba(233, 230, 214, 0.12); box-shadow: inset 3px 0 var(--dz-ink); }
 .lf-name { grid-area: name; font-size: 1.0625rem; font-weight: 600; color: #f3f1e5; }
 .lf-name mark { background: transparent; color: var(--dz-accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
 .lf-kind { grid-area: kind; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted); }
-.lf-opt .lab-badge { grid-area: badge; }
 .lf-squares { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: 0.5rem; padding: 0.625rem 0.5rem 0.25rem; border-top: 1px solid var(--dz-line); }
 .lf-squares .dmz-mono { width: 100%; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-teal); }
 </style>

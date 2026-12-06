@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import { dmzIntel, intelSources, intelSourceSite, intelCategory, intelConfidence, intelConfidenceLabel } from '#shared/dmz-intel.mjs'
+import { dmzIntel, intelSources, intelSourceSite, intelCategory } from '#shared/dmz-intel.mjs'
 import { relatedIntel, entryPlaces, placeLink } from '#shared/dmz-lab.mjs'
 
 // Everything about one entry: facts, note, places, sources and, optionally,
@@ -22,7 +22,6 @@ const relatedGroups = computed(() => !links.value ? [] : [
   { id: 'place', title: 'At the same places', entries: links.value.samePlace },
   { id: 'siblings', title: `More ${(props.entry.type || intelCategory(props.entry.category)?.label || '').toLowerCase()}`, entries: links.value.siblings },
 ].filter(group => group.entries.length))
-const level = computed(() => intelConfidence.find(item => item.id === props.entry.confidence))
 const sites = computed(() => {
   const map = new Map<string, { id: string, label: string, url?: string }[]>()
   for (const id of props.entry.sources) {
@@ -39,10 +38,6 @@ const sites = computed(() => {
     <header class="ld-head">
       <p class="ld-kind lab-kind dmz-mono">{{ [entry.type, intelCategory(entry.category)?.label].filter(Boolean).join(' · ') }}</p>
       <h2 :id="titleId" class="ld-title">{{ entry.name }}</h2>
-      <p class="ld-conf">
-        <span class="lab-badge" :class="`is-${entry.confidence}`">{{ intelConfidenceLabel(entry.confidence) }}<template v-if="entry.proof === 'in-game'"> · in-game</template></span>
-        <span class="ld-conf-text">{{ level?.desc }}</span>
-      </p>
     </header>
     <p class="ld-summary">{{ entry.summary }}</p>
     <dl v-if="entry.details?.length" class="lab-facts">

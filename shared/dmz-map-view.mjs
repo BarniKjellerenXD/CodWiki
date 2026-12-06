@@ -24,6 +24,7 @@ export function siteLabel(report) {
   const side = report.side && report.dist === 'same-building' ? `, ${report.side} side` : ''
   // Sites under the map, such as X01's bosses, hang on the way down.
   if (report.below) return `Inside ${report.below}: take the lift ${report.side} of ${from.name}`
+  if (report.type === 'x01') return 'Far north of Jayon Warehouses, rough spot'
   if (report.moves) return from ? `Seen around ${PLACES.includes(from.layer) ? from.name : serviceName(from)}; moves between matches` : `Seen in square ${report.squares[0]}; moves between matches`
   switch (report.precision) {
     case 'exact': return `${BUILDINGS.includes(from.layer) ? 'Inside' : 'At'} ${serviceName(from)}${side}`
@@ -34,14 +35,14 @@ export function siteLabel(report) {
   }
 }
 
-// "Key card square F5", "Sources disagree: F7 / F6", or the square the marker is drawn in.
+// "Reported square F5", "Sources disagree: F7 / F6", or the square the marker is drawn in.
 export function squareLine(report) {
   const squares = report.squares || []
   if (report.access && squares.length === 1) return report.gridOnly ? `Reported search square ${squares[0]}` : `Fortress in square ${squares[0]}`
   if (report.squaresDisagree && squares.length > 1) return `Sources disagree: ${squares.join(' / ')}`
-  // A key card names one square; more than one means sources give different ones.
+  if (report.below === 'X01') return 'Hajin transfer near B0 · encounter underground'
   if (squares.length > 1) return `Sources give square ${squares.join(' or ')}`
-  if (squares.length) return `${report.type === 'key-room' ? 'Key card square' : 'Sources give square'} ${squares[0]}`
+  if (squares.length) return `${report.type === 'key-room' ? 'Reported square' : 'Sources give square'} ${squares[0]}`
   return `Drawn in ${report.square}`
 }
 
@@ -143,7 +144,9 @@ export function fanOffsets(n, { touch = false, gap = 180 } = {}) {
 export const norm = text => String(text || '').toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '')
 export const SQUARE_QUERY = /^([a-j])\s*-?\s*([1-9])$/i
 export function squareOfQuery(query) {
-  const match = String(query || '').trim().match(SQUARE_QUERY)
+  const text = String(query || '').trim()
+  if (/^b\s*-?\s*0$/i.test(text)) return 'B0'
+  const match = text.match(SQUARE_QUERY)
   return match ? `${match[1].toUpperCase()}${match[2]}` : ''
 }
 const aliasesOf = id => ALIASES[placeName(id)] || []
@@ -207,7 +210,7 @@ export function itemTop(item) {
   const parent = pin?.parent && pinById.get(pin.parent)
   return parent && parent.id !== pin.id ? parent.id : pin?.id
 }
-export function itemSquare(item) { return item.squares?.[0] || (item.anchor ? pinById.get(item.anchor)?.square : item.square) || item.square }
+export function itemSquare(item) { return item.below === 'X01' ? item.square : item.squares?.[0] || (item.anchor ? pinById.get(item.anchor)?.square : item.square) || item.square }
 const squareRank = square => { const [c, r] = [hajinMap.grid.columns.indexOf(square[0]), Number(square.slice(1))]; return r * 100 + c }
 export function listGroups(items, by = 'place') {
   const groups = new Map()

@@ -3,8 +3,9 @@
 // copyOf and same fields described in shared/dmz-intel-data.mjs.
 
 export const guideSources = {
+  'central-x01-specter-fabric': { label: 'COD Central: Specter Fabric drop and X01 Orders screenshots', url: 'https://codcentral.net/mw4-dmz/items/specter-fabric-sample/', type: 'guide', date: '2026-11-21' },
+  'central-x01-sr16-sample': { label: 'COD Central: SR-16 sample on a Deep Vault table and X01 Orders evidence', url: 'https://codcentral.net/mw4-dmz/items/sr-16-bio-agent-sample/', type: 'guide', date: '2026-11-25' },
   'codcentral-mw4-dmz-fob-guide': { label: 'MW4 DMZ FOB Guide: Every Station, Unlock and Upgrade', url: 'https://codcentral.net/blog/mw4-dmz-fob-guide/', type: 'guide', date: '2026-10-22' },
-  'codcentral-mw4-dmz-ingredient-locations': { label: 'Where to Find Every MW4 DMZ 3D Printer Ingredient', url: 'https://codcentral.net/blog/mw4-dmz-ingredient-locations/', type: 'guide', date: '2026-10-22' },
   'destructoid-3d-printer-recipes': { label: 'All 3D Printer Items and Recipes in Modern Warfare 4 DMZ', url: 'https://www.destructoid.com/all-3d-printer-items-and-recipes-in-modern-warfare-4-dmz/', type: 'guide', date: '2026-10-21' },
   'dmzcodex-dmz-armor-backpacks-guide': { label: 'MW4 DMZ Armor and Backpacks Guide', url: 'https://dmzcodex.com/guides/dmz-armor-backpacks-guide/', type: 'guide', date: '2026-10-21' },
   'dmzcodex-dmz-biomaterials-binding-catalyst-guide': { label: 'MW4 DMZ Biomaterials and Binding Catalyst Locations', url: 'https://dmzcodex.com/guides/dmz-biomaterials-binding-catalyst-guide/', type: 'guide', date: '2026-10-21' },
@@ -16,7 +17,6 @@ export const guideSources = {
   'allthings-how-to-beat-the-chemist': { label: 'How to Beat the Chemist in MW4 DMZ: Haneul Nuclear Reactor Location and Drops', url: 'https://allthings.how/how-to-beat-the-chemist-in-mw4-dmz-haneul-nuclear-reactor-location-and-drops/', type: 'guide', date: '2026-10-21' },
   'allthings-how-to-beat-roze': { label: 'MW4 DMZ: How to Beat Roze at DBN Headquarters', url: 'https://allthings.how/mw4-dmz-how-to-beat-roze-at-dbn-headquarters-location-and-drops/', type: 'guide', date: '2026-10-21' },
   'allthings-electronic-sensors-fibers': { label: 'MW4 DMZ: Where to Find Electronic Sensors and High-Tenacity Fibers', url: 'https://allthings.how/mw4-dmz-where-to-find-electronic-sensors-and-high-tenacity-fibers/', type: 'guide', date: '2026-10-21' },
-  'allthings-dmz-full-extraction-run': { label: 'MW4 DMZ Gameplay in Hajin, Prologue to Exfil', url: 'https://allthings.how/call-of-duty-modern-warfare-4-dmz-gameplay-full-extraction-run/', type: 'guide', date: '2026-10-21' },
   'allthings-underground-missions': { label: 'MW4 DMZ Underground Missions Walkthrough', url: 'https://allthings.how/modern-warfare-4-dmz-underground-missions-walkthrough-eye-in-the-sky-watch-for-bumps-and-triangulation/', type: 'guide', date: '2026-10-21' },
   'gamingtrend-mw4-review': { label: 'GamingTrend: Call of Duty: Modern Warfare 4 review in progress', url: 'https://gamingtrend.com/reviews/call-of-duty-modern-warfare-4-review/', type: 'press', date: '2026-10-20' },
   'gamerant-dynamic-op-phone': { label: 'GameRant: MW4 DMZ, How to Get the Dynamic Op Phone', url: 'https://gamerant.com/mw4-dmz-dynamic-op-phone-location-cheongun-village/', type: 'guide', date: '2026-10-21' },

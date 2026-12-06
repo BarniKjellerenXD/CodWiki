@@ -26,8 +26,11 @@ function pick(id: string, scroll = false) {
 <template>
   <div class="dmz-page">
     <DmzPageHead title="Progression guide" :icon="icon" :checked="GUIDE_CHECKED" :status="`${guideTiers.length} stages · ${stepCount} steps · ticks saved on this device`">
-      <p class="g-lede">Your time in DMZ runs in three stages, from your first deploy to the endgame. Pick the one you are in for its plan: what to do in order, then what to print, farm and hunt. New to DMZ? Read the Briefing first.</p>
+      <p class="g-lede">Choose a stage for a suggested Hajin checklist. DMZ level unlocks stay with your account. Dog Tag levels and Prestige belong to each Active Duty Operator.</p>
     </DmzPageHead>
+    <p class="g-lede">For Story Missions, choose Neutral Hajin. Both Hajin lobbies support Orders and Side Ops. Contested adds Danger Pay and 20% more player and weapon XP. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> has its own <NuxtLink :to="{ path: '/dmz/orders', hash: '#page-x01-1-5' }">five Orders pages</NuxtLink> and always uses Contested rules.</p>
+    <DmzGuideSources :ids="['mw4-season-1-patch-notes']" label="Deployment sources" />
+    <DmzLevels />
     <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="g-stuck" />
 
     <section class="g-ask" aria-labelledby="g-ask">
@@ -62,6 +65,7 @@ function pick(id: string, scroll = false) {
 
 <style scoped>
 .g-lede { max-width: 46rem; margin: 1rem 0 0; color: #dcd9cb; font-size: 1.0625rem; }
+.g-lede a { color: var(--dz-accent); text-decoration: underline; }
 .g-stuck { margin-top: 1.25rem; }
 .g-ask { margin-top: 2rem; padding: 1.5rem; border: 1px solid var(--dz-line-strong); border-radius: 20px; background: radial-gradient(120% 140% at 0% 0%, rgba(221, 179, 99, 0.12), rgba(20, 24, 23, 0.8) 55%); }
 .g-question { margin: 0 0 1.125rem; font-size: clamp(1.625rem, 5vw, 2.75rem); font-weight: 800; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: #f7f5ea; }

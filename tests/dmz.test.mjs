@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { dmzStations, dmzDock, dmzPages, dmzOrders, dmzOrderChapters, dmzBriefingSections, hajinPois, normalizeDmzOrders, readDmzOrders, orderComplete, orderProgress } from '../shared/dmz.mjs'
+import { dmzOperatorRoster } from '../shared/dmz-operators.mjs'
 import { resolvePageSeo } from '../shared/seo.mjs'
 
 const catalogue = JSON.parse(fs.readFileSync(new URL('../shared/catalogue.json', import.meta.url)))
@@ -63,6 +64,9 @@ test('an Order completes only when every counter reaches its target', () => {
 
 test('every Orders page has three Orders and its reward', () => {
   const chapters = dmzOrderChapters()
+  assert.equal(chapters.filter(chapter => chapter.map === 'hajin').length, 24)
+  assert.equal(chapters.filter(chapter => chapter.map === 'x01').length, 5)
+  assert.equal(new Set(dmzOrders.map(order => order.id)).size, 87)
   for (const chapter of chapters) {
     assert.equal(chapter.orders.length, 3, chapter.title)
     assert.match(chapter.reward || '', /^\$20,000/, chapter.title)
@@ -70,6 +74,31 @@ test('every Orders page has three Orders and its reward', () => {
   const runs = dmzOrders.filter((order, index) => order.chapter !== dmzOrders[index - 1]?.chapter)
   assert.equal(runs.length, chapters.length, 'a page\'s Orders are not listed together')
   assert.ok(dmzStations.find(station => station.id === 'orders').facts.some(fact => fact.includes(`${dmzOrders.length} Orders`)))
+})
+
+test('expanded Orders preserve legacy progress and distinguish repeated names', () => {
+  const hajin = dmzOrders.filter(order => order.map === 'hajin')
+  const x01 = dmzOrders.filter(order => order.map === 'x01')
+  const saved = readDmzOrders(JSON.stringify({ version: 1, counts: { 'run-over-enemies': 5, 'track-medkit-recipe': 1 }, collapsed: { healer: true } }))
+  assert.equal(saved.counts['run-over-enemies'], 5)
+  assert.equal(saved.counts['track-medkit-recipe'], 1)
+  assert.equal(saved.collapsed.healer, true)
+  assert.equal(orderProgress(saved.counts, hajin).done, 1)
+  assert.equal(orderProgress(saved.counts, x01).done, 0)
+  assert.deepEqual(dmzOrders.filter(order => order.name === 'Healer').map(order => order.id), ['healer', 'healer-page-10'])
+  assert.deepEqual(dmzOrders.filter(order => order.name === 'The Vault').map(order => order.map), ['hajin', 'x01'])
+  assert.match(x01.find(order => order.id === 'x01-source-code').tasks[0].text, /all 3.*exfil in the same match/)
+})
+
+test('the Operator roster includes base DMZ unlocks and published season entries', () => {
+  assert.equal(new Set(dmzOperatorRoster.map(row => row.name)).size, dmzOperatorRoster.length)
+  assert.deepEqual(dmzOperatorRoster.filter(row => row.access === 'DMZ').map(row => [row.name, row.unlock]), [
+    ['Reece', 'Reach DMZ level 4'], ['Coffey', 'Reach DMZ level 9'], ['Simone', 'Reach DMZ level 15'], ['Hector', 'Reach DMZ level 19'],
+  ])
+  assert.match(dmzOperatorRoster.find(row => row.name === 'Ju Kwon').unlock, /Prestige Master level 1,000/)
+  assert.match(dmzOperatorRoster.find(row => row.name === 'XERO').unlock, /BlackCell/)
+  assert.match(dmzOperatorRoster.find(row => row.name === 'Klaus').unlock, /Premium Track/)
+  assert.match(dmzOperatorRoster.find(row => row.name === 'Gunther').unlock, /^Announced/)
 })
 
 test('search reaches DMZ pages, briefing sections, Hajin POIs and Orders with a DMZ label', () => {

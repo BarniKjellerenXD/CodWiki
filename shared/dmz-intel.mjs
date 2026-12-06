@@ -2,10 +2,12 @@
 // sources and how sure we are. Rumours and datamines stay out; a claim with a
 // single source is labelled Reported until a second, independent one agrees.
 
-import { dmzOrders, dmzOrderRewards } from './dmz.mjs'
+import { dmzOrders, dmzOrderRewards, rewardNotes } from './dmz.mjs'
+import { dmzOrderSources } from './dmz-order-pages.mjs'
 import { intelData, intelDataSources } from './dmz-intel-data.mjs'
+import { x01KeyEntries, x01KeySources } from './dmz-x01-keys.mjs'
 
-export const DMZ_INTEL_CHECKED = '24 Oct 2026'
+export const DMZ_INTEL_CHECKED = '6 Dec 2026'
 
 export const intelConfidence = [
   { id: 'official', label: 'Official', desc: 'Stated by Activision, Infinity Ward or a platform holder.' },
@@ -16,7 +18,7 @@ export const intelConfidence = [
 export const intelCategories = [
   { id: 'mechanics', label: 'Rules of the zone', desc: 'How matches, squads, death and MIA work.' },
   { id: 'exfil', label: 'Infil and exfil', desc: 'Getting in, getting out and what you keep.' },
-  { id: 'map', label: 'Hajin locations', desc: 'Points of interest, smaller locations and hazards across the map.' },
+  { id: 'map', label: 'DMZ locations', desc: 'Points of interest, smaller locations and hazards in Hajin and X01.' },
   { id: 'vehicles', label: 'Vehicles', desc: 'What you can drive, fly and sail, and how fuel and repair work.' },
   { id: 'enemies', label: 'Enemies and bosses', desc: 'AI forces, Lieutenants, Commanders and what they drop.' },
   { id: 'keys', label: 'Keys and locked rooms', desc: 'Which keys exist and what they open.' },
@@ -37,13 +39,15 @@ export const intelCategories = [
 export const intelSources = {
   'in-game-orders': { label: 'In-game DMZ Orders screen, checked 20 Oct 2026', type: 'in-game' },
   ...intelDataSources,
+  ...x01KeySources,
+  ...dmzOrderSources,
 }
 
 // Tracked Orders come from dmz.mjs, so the tracker and the database agree.
 const orderEntries = dmzOrders.map(order => ({
   id: `order-${order.id}`, category: 'missions', type: 'DMZ Order', name: order.name, summary: order.summary,
-  details: [['Page', order.chapter], ...order.tasks.map((task, index) => [`Task ${index + 1}`, task.text]), ['Page reward', dmzOrderRewards[order.chapter]]],
-  note: order.note, confidence: order.confidence, proof: order.proof, sources: order.sources, tracked: true,
+  details: [['Map', order.map === 'x01' ? 'X01' : 'Hajin'], ['Page', order.chapter], ...order.tasks.map((task, index) => [`Task ${index + 1}`, task.text]), ['Page reward', dmzOrderRewards[order.chapter]]],
+  note: [order.note, rewardNotes[order.chapter]].filter(Boolean).join(' ') || undefined, confidence: order.confidence, proof: order.proof, sources: order.sources, tracked: true,
 }))
 
 // details: [label, value] pairs shown as a fact list on the card.
@@ -51,7 +55,20 @@ const orderEntries = dmzOrders.map(order => ({
 // entry's home (intelHome).
 export const dmzIntel = [
   ...orderEntries,
-  ...intelData,
+  // Preserve pre-tracker dossier anchors and their field notes without
+  // maintaining a second copy of the same objectives or page rewards.
+  ...intelData.map(entry => {
+    if (!entry.orderAlias) return entry
+    const order = orderEntries.find(item => item.id === 'order-' + entry.orderAlias)
+    return {
+      ...order, id: entry.id, name: order.name + ' · field notes', tracked: false,
+      orderAlias: entry.orderAlias, updated: '2026-12-06',
+      details: [...order.details, ...(entry.details || [])],
+      note: [...new Set([entry.note, order.note].filter(Boolean))].join(' ') || undefined,
+      sources: [...new Set([...order.sources, ...entry.sources])],
+    }
+  }),
+  ...x01KeyEntries,
 ]
 
 // Entries from a later research round carry added or updated (ISO dates);

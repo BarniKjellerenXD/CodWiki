@@ -130,7 +130,7 @@ test('reported sites name a real place or a square, and real sources', () => {
       assert.ok(PLACES.has(hajinPin(report.anchor)?.layer), `${report.id} anchor ${report.anchor}`)
       assert.ok(hajinPin(report.anchor).reports.includes(report.id), report.id)
     } else assert.ok(report.squares?.length, `${report.id} has no place and no square`)
-    for (const square of report.squares || []) assert.match(square, /^[A-J][1-9]$/, report.id)
+    for (const square of report.squares || []) assert.match(square, report.type === 'x01' ? /^B0$/ : /^[A-J][1-9]$/, report.id)
     if (report.threat) assert.ok(threatLevels.includes(report.threat), report.id)
     if (report.intel) assert.ok(intelIds.has(report.intel), `${report.id} intel ${report.intel}`)
     assert.ok(report.sources.length, report.id)
@@ -232,14 +232,20 @@ test('every reported site gets a drawn spot on the art, as precise as its source
     assert.ok(ids.has(report.precision), `${report.id} precision ${report.precision}`)
     const [u, v] = toArt(report.at)
     assert.ok(u > 0 && u < hajinMap.width && v > 0 && v < hajinMap.height, `${report.id} at ${report.at}`)
+    if (report.type === 'x01' || report.below === 'X01') {
+      assert.equal(report.square, 'B0', report.id)
+      assert.equal(squareOf(report.at), 'B0', report.id)
+      assert.equal(report.precision, 'near', report.id)
+      continue
+    }
     const service = report.service && hajinPin(report.service)
-    assert.equal(report.square, report.precision === 'exact' && service?.review ? service.review.square : squareOf(report.at), report.id)
+    const bank = report.bank && hajinPin(report.bank)
+    assert.equal(report.square, (report.precision === 'exact' && service?.review?.square) || bank?.square || squareOf(report.at), report.id)
     if (report.service) {
       assert.ok(service && !PLACES.has(service.layer), `${report.id} service ${report.service}`)
       // The building sits in or beside the place the report names.
       assert.ok(!report.anchor || service.near === report.anchor || hajinPin(service.near)?.parent === report.anchor || hajinPin(report.anchor).parent === service.near || Math.hypot(service.at[0] - hajinPin(report.anchor).at[0], service.at[1] - hajinPin(report.anchor).at[1]) < 400, `${report.id}: ${report.service} is far from ${report.anchor}`)
     }
-    const bank = report.bank && hajinPin(report.bank)
     const base = service || (bank?.layer === 'bank' ? bank : hajinPin(report.anchor || ''))
     const off = base ? Math.hypot(report.at[0] - base.at[0], report.at[1] - base.at[1]) : 0
     if (report.side) assert.ok(REPORT_SIDES.includes(report.side) && (!report.dist || report.dist in SIDE_STEPS), report.id)

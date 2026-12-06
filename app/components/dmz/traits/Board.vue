@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { traitTrees, traitList, TRAIT_POINTS, buildToQuery, traitIcon } from '#shared/dmz-traits.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 
 // The tree with its card beside it (below on phones). With planner, the
 // in-game counters sit on top and taps plan a build saved on this device.
@@ -66,10 +65,11 @@ async function copyLink() {
 
     <section class="tb-prestige" aria-labelledby="tb-prestige">
       <h3 id="tb-prestige" class="tb-prestige-h dmz-mono">Prestige column · up to 3 permanent traits</h3>
-      <p>Each Operator Prestige adds one random Permanent Prestige trait, outside the 18 points. Players have reported these so far; the full list is not known.</p>
+      <p>Each Operator Prestige adds one random Permanent Prestige trait, outside the 18 points. The list below includes traits named in patch notes, skin announcements and player reports. The full random pool is unknown.</p>
       <ul>
-        <li v-for="trait in prestige" :key="trait.id"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="traitIcon(trait)" /></svg><span><strong>{{ trait.name }}.</strong> {{ trait.effect }} <span class="dz-badge" :class="`is-${trait.confidence}`">{{ intelConfidenceLabel(trait.confidence) }}</span></span></li>
+        <li v-for="trait in prestige" :key="trait.id"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="traitIcon(trait)" /></svg><span><strong>{{ trait.name }}.</strong> {{ trait.effect }} </span></li>
       </ul>
+      <DmzGuideSources :ids="prestige.flatMap(item => item.sources)" />
     </section>
   </div>
 </template>

@@ -9,9 +9,9 @@ import { dmzIntel, intelSources } from './dmz-intel.mjs'
 import { guideSources } from './dmz-guide-sources.mjs'
 import { mapReports, mapReportSources } from './dmz-map-reports.mjs'
 import { mapRoutes, routeSources } from './dmz-routes.mjs'
-import { HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBuildingSources, reportedClinics, reviewedFireStations } from './dmz-map-buildings.mjs'
+import { HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBuildingSources, hajinX01Entrance, reportedClinics, reviewedFireStations } from './dmz-map-buildings.mjs'
 
-export const HAJIN_MAP_CHECKED = '24 Oct 2026'
+export const HAJIN_MAP_CHECKED = '6 Dec 2026'
 
 export const hajinMap = {
   image: '/maps/mw4-hajin/tac-map.webp', width: 1166, height: 1080,
@@ -42,7 +42,7 @@ export const hajinLayers = [
   { id: 'gas', group: 'Services', label: 'Gas stations', one: 'Gas station', desc: 'Repairs and refuels ground vehicles and helicopters, and refills carried Gas Cans.', on: false },
   { id: 'marine-gas', group: 'Services', label: 'Marine gas', one: 'Marine gas station', desc: 'A small jetty with two pumps. Repairs and refuels boats first of all, and refills Gas Cans.', on: false },
   { id: 'ammo', group: 'Services', label: 'Ammo and armor caches', one: 'Ammo and armor cache', desc: 'Refills ammo and hands out armor plates, then cools down for a while. Often inside compounds.', on: false },
-  { id: 'uav', group: 'Services', label: 'UAV towers', one: 'UAV tower', desc: 'A guarded comms tower. Activating it completes a Side Op, pays DMZ Cash and pings nearby operators and enemies.', on: true },
+  { id: 'uav', group: 'Services', label: 'UAV towers', one: 'UAV tower', desc: 'Possible tower site. Since November 2, locations vary between matches except in Deadtown. Activation counts as a Side Op.', on: true },
   { id: 'lt-tower', group: 'Services', label: 'Lieutenant towers', one: 'Lieutenant tower', desc: 'Climb it and use the laptop at the top to locate a nearby Lieutenant. This also completes a Side Op.', on: true },
   { id: 'key-room', group: 'Reported', label: 'Key rooms', one: 'Key room', desc: 'A locked room that guides tie to a key. The in-game key card names its grid square.', on: true },
   { id: 'boss', group: 'Reported', label: 'Bosses', one: 'Boss', desc: 'Where guides have met a Lieutenant or Commander. Commanders roam, and some Lieutenants move between matches.', on: true },
@@ -56,7 +56,7 @@ export const hajinLayers = [
   { id: 'mission', group: 'Reported', label: 'Mission objectives', one: 'Mission objective', desc: 'Where a Story Mission sends you: its infil, a laptop, door, generator or console it needs.', on: false },
   { id: 'op', group: 'Reported', label: 'Side and Dynamic Ops', one: 'Op site', desc: 'Where a Side Op or Dynamic Op starts or needs you, such as a workbench or a radio tower.', on: false },
   { id: 'supply-drop', group: 'Reported', label: 'Supply drop spots', one: 'Supply drop spot', desc: 'A spot where a Lost Supply Drop has landed. Each match uses only some of them.', on: false },
-  { id: 'x01', group: 'Reported', label: 'X01 entrance', one: 'X01 entrance', desc: 'The lift down to X01, the Season 1 site under Hajin. The whole squad has to be in the cage before it goes down.', on: true },
+  { id: 'x01', group: 'Reported', label: 'X01 entrance', one: 'X01 entrance', desc: 'The freight lift at Hajin’s northwestern edge. Stay inside the cage to transfer to X01.', on: true },
   { id: 'route', group: 'Routes', label: 'Routes', one: 'Route', desc: 'The path a video takes across Hajin, stop by stop. Routes are traced by hand, so the line follows roads only roughly.', on: true },
 ]
 // The Layers panel groups layers into sections, in this order; every layer sits in one.
@@ -172,6 +172,7 @@ export const pinHasLayer = (pin, id) => pin.layer === id || (id === 'bank' && pi
 export function squareOf([x, y]) {
   const { left, top, cell, columns, rows } = hajinMap.grid
   const column = Math.floor((x - left) / cell), row = Math.floor((y - top) / cell) + 1
+  if (columns[column] === 'B' && row === 0) return 'B0'
   return column >= 0 && column < columns.length && row >= 1 && row <= rows ? `${columns[column]}${row}` : null
 }
 // The middle of a square, in official units.
@@ -238,6 +239,8 @@ const REPORT_INTEL = {
   'the-wardens-sealed-room-under-nurigo-mall': 'nurigo-mall-sealed-room',
   'hanex-branch-bank-vault-cheongun-village': 'bank-branch-vault-access', 'hanex-branch-bank-vault-wolves-stadium': 'bank-branch-vault-access',
   'hanex-branch-bank-vault-songdo-wharf': 'bank-branch-vault-access', 'hanex-branch-bank-vault-nurigo-west': 'bank-branch-vault-access',
+  'the-captain-x01': 'commander-the-captain', 'wheelson-x01-logistics-tunnel': 'wheelson-commander',
+  'knuckle-tae-hyun-x01-data-center': 'lieutenant-tae-hyun', 'the-wrench-chol-min-x01-motor-pool': 'lieutenant-chol-min',
 }
 // Where each reported site is drawn, and how sure that spot is. None of these
 // has an official position, so the spot is derived from what sources say:
@@ -247,8 +250,8 @@ const REPORT_INTEL = {
 // pinned (solid), approx (dashed, with a circle of where it could be) and area
 // (dashed, standing for a whole place or square).
 export const PRECISIONS = [
-  { id: 'exact', tier: 'pinned', label: 'Marked building', desc: 'Inside a building the official map marks, such as a police station or gas station.' },
-  { id: 'building', tier: 'pinned', label: 'Fortress or compound', desc: 'At a fortress or compound the official map marks. The room can be anywhere inside it.' },
+  { id: 'exact', tier: 'pinned', label: 'Marked building', desc: 'The marker identifies the building. Check the room directions for the entrance.' },
+  { id: 'building', tier: 'pinned', label: 'Building or compound', desc: 'The marker covers the building or compound. The exact entrance may be elsewhere within it.' },
   { id: 'near', tier: 'approx', label: 'Rough spot', desc: 'Sources give a side and rough distance from a marked place, so the spot is approximate.' },
   { id: 'place', tier: 'area', label: 'Somewhere in a place', desc: 'Sources name the place but not the spot, so the marker stands for the whole place.' },
   { id: 'square', tier: 'area', label: 'Somewhere in a square', desc: 'Sources give only a grid square, so the marker sits in its middle.' },
@@ -271,6 +274,9 @@ function intoSquare(at, square, inset = 40) {
   return [Math.round(clamp(at[0], left + c * cell)), Math.round(clamp(at[1], top + r * cell))]
 }
 function siteOf(report) {
+  if (report.type === 'x01' || report.below === 'X01') {
+    return { at: fromArt(hajinX01Entrance.art), precision: 'near', from: report.anchor }
+  }
   const bank = pinById.get(hajinBankForReport[report.id])
   if (bank?.layer === 'bank') return { at: bank.at, precision: 'building', from: bank.id }
   const service = report.service ? pinById.get(report.service) : undefined
@@ -316,7 +322,8 @@ export const hajinReports = mapReports.map(report => {
   const tier = report.moves ? 'approx' : precisionOf(site.precision).tier
   const bank = hajinBankForReport[report.id]
   const serviceReview = site.precision === 'exact' ? reviewedFireStations[report.service] : null
-  return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...site, tier, square: serviceReview?.square || squareOf(site.at), top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
+  const square = report.type === 'x01' || report.below === 'X01' ? hajinX01Entrance.square : serviceReview?.square || (bank && pinById.get(bank)?.square) || squareOf(site.at)
+  return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...site, tier, square, top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
 })
 const reportById = new Map(hajinReports.map(report => [report.id, report]))
 export const hajinReport = id => reportById.get(id)

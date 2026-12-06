@@ -7,7 +7,6 @@ import { distinctBankMarkers, hajinBuildingSources } from '#shared/dmz-map-build
 import { siteLabel, reportArea, tierCounts, pxPerUnit, groupSites, fanOffsets, searchMap, listGroups, readPrefs, prefsToSave, TACMAP_PREFS } from '#shared/dmz-map-view.mjs'
 import { keyOfReport } from '#shared/dmz-keys.mjs'
 import { zoneField, traceRegions } from '#shared/dmz-zones.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 
 // The Hajin Tac-Map. Official markers sit where Activision's map puts them.
@@ -119,9 +118,9 @@ const inSheet = computed(() => workspace && narrow.value && panelOpen.value && p
 const roomFocus = computed(() => view.value === 'map' && selectedReport.value?.access ? selectedReport.value : undefined)
 
 // Quick finds temporarily focus a layer, without changing saved preferences.
-const heldCount = computed(() => Object.values(marks.value).filter(mark => mark === 'held').length)
+const hasHajinKeys = computed(() => reports.some(report => markOf(report) === 'held'))
 const focusedPins = (find: typeof QUICK_FINDS[number]) => find.pins ? pins.filter(pin => !pin.same && find.layers.some(id => pinHasLayer(pin, id))) : []
-const quickFinds = computed(() => QUICK_FINDS.filter(find => !find.held || heldCount.value).map(find => {
+const quickFinds = computed(() => QUICK_FINDS.filter(find => !find.held || hasHajinKeys.value).map(find => {
   const found = reports.filter(report => find.layers.includes(report.type) && (!find.held || markOf(report) === 'held') && !(hideUsed.value && markOf(report) === 'used'))
   return { ...find, count: focusedPins(find).length + distinctBankMarkers(found).length }
 }))
@@ -184,7 +183,7 @@ const squareBlocks = computed(() => {
 const threatGroups = computed(() => [...threatLevels].reverse().filter(level => levelsOn.value.includes(level))
   .map(level => ({ level, parts: threatParts.filter(part => part.level === level) })).filter(group => group.parts.length))
 const isReport = (item: Report | Pin): item is Report => 'tier' in item
-const rowSub = (report: Report) => [siteLabel(report), report.squares?.length ? report.squares.join(' / ') : '', intelConfidenceLabel(report.confidence)].filter(Boolean).join(' · ')
+const rowSub = (report: Report) => [siteLabel(report), report.squares?.length ? report.squares.join(' / ') : ''].filter(Boolean).join(' · ')
 const pinSub = (pin: Pin) => PLACES.includes(pin.layer) ? `${hajinLayer(pin.layer)!.one} · ${pin.square}${pin.threat ? ` · ${pin.threat}` : ''}` : `Near ${placeName(pin.near)} · ${pin.square}`
 const pinTitle = (pin: Pin) => PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : hajinLayer(pin.layer)!.one
 const inPlace = (pin: Pin) => reports.filter(report => report.top === pin.id).length
@@ -309,7 +308,7 @@ function renderAreas() {
     const area = reportArea(report)
     if (area?.circle) L.circle(point(area.circle.at), { radius: area.circle.radius * hajinMap.toArt.scale, pane: 'tmArea', className: 'tm-area', weight: 2, dashArray: '6 6', interactive: false }).addTo(areaLayer)
     const given = report.squares?.length ? report.squares : report.precision === 'square' ? [report.square] : []
-    const tag = report.access ? `${report.gridOnly ? 'Search square' : 'Fortress square'} ${given[0]}` : report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Key card ${given[0]}` : `Sources: ${given[0]}`
+    const tag = report.access ? `${report.gridOnly ? 'Search square' : 'Fortress square'} ${given[0]}` : report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Reported ${given[0]}` : `Sources: ${given[0]}`
     given.forEach((item, index) => squares.set(item, index ? '' : tag))
   }
   for (const [item, tag] of squares) {
@@ -486,7 +485,7 @@ function regroup() {
 const fanKey = () => { const key = groupOf.get(fanMember.value); return key && (groupIndex.get(key)?.members.length || 0) > 1 ? key : '' }
 function tagLabel(report: Report) {
   const mark = markOf(report)
-  return [report.name, reportLabel(report.type), siteLabel(report), intelConfidenceLabel(report.confidence), mark === 'held' ? 'key held' : mark === 'used' ? 'key used' : ''].filter(Boolean).join(', ')
+  return [report.name, reportLabel(report.type), siteLabel(report), mark === 'held' ? 'key held' : mark === 'used' ? 'key used' : ''].filter(Boolean).join(', ')
 }
 function tagIcon(report: Report, state: { selected: boolean, dim: boolean }) {
   const mark = markOf(report)
@@ -1146,7 +1145,7 @@ onBeforeUnmount(() => {
 
 const reportSourceCount = new Set(reports.flatMap(report => report.sources)).size
 const PRECISION_HELP = [
-  { tier: 'pinned', text: 'In a building the official map marks' },
+  { tier: 'pinned', text: 'Building or compound location' },
   { tier: 'approx', text: 'Rough spot: pick it to see where it could be' },
   { tier: 'area', text: 'Somewhere in a place or square' },
 ]
@@ -1411,7 +1410,7 @@ const PRECISION_HELP = [
         <ul>
           <li v-for="source in [...hajinMap.sources, ...Object.values(hajinBuildingSources)]" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a> · {{ source.note }}</li>
         </ul>
-        <p>Publisher markers were last checked {{ HAJIN_MAP_CHECKED }}. Locations verified from gameplay are labeled individually. A building marker is not a door or a floor. Close to a grid line, the map's approximate grid can differ from the in-game square. {{ reportSourceCount }} guide, video and player sources are credited on individual sites: {{ tiers.pinned }} sit in named buildings, {{ tiers.approx }} are rough spots, and {{ tiers.area }} stand for a place or square.</p>
+        <p>Publisher markers were last checked {{ HAJIN_MAP_CHECKED }}. Open a site for its sources. Building markers identify the structure only. Close to a grid line, the map's approximate grid can differ from the in-game square. {{ reportSourceCount }} guide, video and player sources are credited on individual sites: {{ tiers.pinned }} sit in named buildings, {{ tiers.approx }} are rough spots, and {{ tiers.area }} stand for a place or square.</p>
         <p>Viewer by CodWiki, built with <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>.</p>
       </details>
     </Teleport>

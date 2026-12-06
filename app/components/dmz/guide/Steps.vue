@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { guideTier } from '#shared/dmz-guide.mjs'
 import { intelEntry } from '#shared/dmz-stations.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 
 // A stage's steps in order. Each opens like a dropdown; the tick beside it
 // stays on this device. The first unticked step is marked Next and starts
@@ -40,7 +39,6 @@ const nameOf = (id: string) => intelEntry(id)?.name || id
               <ul><li v-for="line in step.fallback" :key="line">{{ line }}</li></ul>
             </div>
             <div class="gs-links">
-              <span class="dz-badge" :class="`is-${step.confidence}`">{{ step.advice ? 'Advice · ' : '' }}{{ intelConfidenceLabel(step.confidence) }}</span>
               <DmzIntelLink v-for="id in step.intel || []" :id="id" :key="id" class="gs-intel">{{ nameOf(id) }}</DmzIntelLink>
             </div>
           </div>

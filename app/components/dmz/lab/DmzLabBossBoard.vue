@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dmzIntel, intelConfidenceLabel } from '#shared/dmz-intel.mjs'
+import { dmzIntel } from '#shared/dmz-intel.mjs'
 import { labBossGroups, labDetail, entryPlaces, placeLink, labEntry } from '#shared/dmz-lab.mjs'
 
 // Boss Board station: a roster of named targets with places and drops.
@@ -27,7 +27,6 @@ const route = (entry: Entry) => labDetail(entry, 'Route') || labDetail(entry, 'F
         <article v-for="entry in group.entries" :key="entry.id" class="lab-card bb-card">
           <header class="bb-card-head">
             <span class="lab-kind dmz-mono">{{ labDetail(entry, 'Type') || entry.type }}</span>
-            <span class="lab-badge" :class="`is-${entry.confidence}`">{{ intelConfidenceLabel(entry.confidence) }}</span>
           </header>
           <h4 class="lab-h3">{{ entry.name }}</h4>
           <p class="bb-summary">{{ entry.summary }}</p>

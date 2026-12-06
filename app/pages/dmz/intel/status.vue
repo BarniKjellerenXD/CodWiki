@@ -7,8 +7,9 @@ const station = intelStation('status')!
 const issues = dmzIntel.filter(entry => entry.category === 'issues')
 const states = issueStates.map(state => ({ ...state, entries: issues.filter(entry => issueState(entry) === state.id) })).filter(state => state.entries.length)
 const timeline = intelTimeline()
-const dated = timeline.filter(item => item.iso)
+const dated = timeline.filter(item => item.iso && item.entry.type !== 'Event')
 const undated = timeline.filter(item => !item.iso)
+const events = timeline.filter(item => item.iso && item.entry.type === 'Event')
 const pick = ref(states[0]?.id)
 const shownIssues = computed(() => states.find(state => state.id === pick.value)?.entries || [])
 const status = (entry: (typeof dmzIntel)[number]) => intelDetail(entry, 'Status')
@@ -31,10 +32,22 @@ watch(() => route.hash, showStateOf)
     </DmzPageHead>
     <DmzIntelNav />
 
+    <section id="events" class="dz-group" aria-labelledby="events-title">
+      <header class="dz-group-head">
+        <h2 id="events-title" class="dz-h2">Season 1 Reloaded events</h2>
+      </header>
+      <ul class="dz-rows">
+        <li v-for="item in events" :key="item.entry.id">
+          <DmzIntelRow :entry="item.entry" :meta="`${intelDateLabel(item.iso!)} – ${intelDateLabel(intelDetail(item.entry, 'Ends')!)}`" summary />
+        </li>
+      </ul>
+      <DmzGuideSources :ids="['mw4-season-1-reloaded']" />
+    </section>
+
     <section id="issues" class="dz-group" aria-labelledby="issues-title">
       <header class="dz-group-head">
         <h2 id="issues-title" class="dz-h2">Known issues<span class="dmz-mono">{{ issues.length }}</span></h2>
-        <p>Bugs and odd behaviour players report, sorted by what the developers have said about each.</p>
+        <p>Developer fixes and player reports. Older reports may predate the current patch.</p>
       </header>
       <div class="dz-chips st-states" role="group" aria-label="Show issues by fix state">
         <button v-for="state in states" :key="state.id" type="button" class="dz-chip" :aria-pressed="pick === state.id" @click="pick = state.id">{{ state.label }}<span class="dmz-mono">{{ state.entries.length }}</span></button>
@@ -42,11 +55,12 @@ watch(() => route.hash, showStateOf)
       <ul class="dz-rows">
         <li v-for="entry in shownIssues" :key="entry.id"><DmzIntelRow :entry="entry" :meta="status(entry) || 'No fix reported yet'" summary /></li>
       </ul>
+      <DmzGuideSources :ids="['mw4-season-1-patch-notes']" label="Patch notes" />
     </section>
 
     <section id="dates" class="dz-group" aria-labelledby="dates-title">
       <header class="dz-group-head">
-        <h2 id="dates-title" class="dz-h2">Dates<span class="dmz-mono">{{ timeline.length }}</span></h2>
+        <h2 id="dates-title" class="dz-h2">Patch and launch timeline</h2>
         <p>Launch, seasons and patches, earliest first.</p>
       </header>
       <ol class="st-line">
@@ -56,7 +70,7 @@ watch(() => route.hash, showStateOf)
         </li>
       </ol>
       <template v-if="undated.length">
-        <h3 class="dz-sub dmz-mono st-sub">No date yet · {{ undated.length }}</h3>
+        <h3 class="dz-sub dmz-mono st-sub">Other dates and background · {{ undated.length }}</h3>
         <ul class="dz-rows">
           <li v-for="item in undated" :key="item.entry.id"><DmzIntelRow :entry="item.entry" /></li>
         </ul>

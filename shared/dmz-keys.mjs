@@ -2,10 +2,10 @@
 // the key rooms reported on the Hajin Tac-Map. Players mark keys held or used;
 // marks stay on the device, apart from Zombies progress and the Orders tracker.
 
-import { dmzIntel, DMZ_INTEL_CHECKED } from './dmz-intel.mjs'
+import { dmzIntel } from './dmz-intel.mjs'
 import { hajinPins, hajinPin, hajinReports } from './dmz-map.mjs'
 
-export const DMZ_KEYS_CHECKED = DMZ_INTEL_CHECKED
+export const DMZ_KEYS_CHECKED = '6 Dec 2026'
 
 // Intel `keys` entries about keys and doors in general, or doors that no key
 // is known to open. The tracker links them instead of listing them as keys.
@@ -47,13 +47,13 @@ const rarityOf = entry => {
 
 // Key IDs are saved on players' devices: never rename one.
 const fromIntel = keyEntries.filter(entry => !KEY_GUIDE_IDS.includes(entry.id)).map(entry => {
-  const rooms = keyRooms.filter(report => report.intel === entry.id).map(roomOf)
+  const rooms = entry.x01Rooms || keyRooms.filter(report => report.intel === entry.id).map(roomOf)
   // A key with no reported room may still name a major location in Intel.
   const place = rooms.length ? undefined : hajinPins.find(pin => pin.layer === 'poi' && pin.intel?.includes(entry.id))
   return {
     id: entry.id, name: entry.name, type: entry.type, intel: entry.id, confidence: entry.confidence, rarity: rarityOf(entry), summary: entry.summary,
     // A room is named only where its name differs from the key's.
-    rooms: rooms.map(room => sameName(room.name, entry.name) ? { ...room, name: undefined } : room),
+    rooms: rooms.map(room => room.name && sameName(room.name, entry.name) ? { ...room, name: undefined } : room),
     ...(place ? { place: place.id, placeName: place.name } : {}),
   }
 })
@@ -78,7 +78,7 @@ export const dmzKeyGuides = KEY_GUIDE_IDS.map(id => keyEntries.find(entry => ent
 // Places a key's rooms sit in, major locations first; the place filter offers these.
 export const dmzKeyPlaces = [...new Set(dmzKeys.flatMap(key => key.rooms.length ? key.rooms.map(room => room.area) : [key.place]).filter(Boolean))]
   .sort((a, b) => areaRank(a) - areaRank(b) || a.localeCompare(b))
-  .map(id => ({ id, name: hajinPin(id).name }))
+  .map(id => ({ id, name: id === 'x01' ? 'X01 Black Site' : hajinPin(id).name }))
 
 export const keyPlaceIds = key => key.rooms.length ? key.rooms.map(room => room.area).filter(Boolean) : key.place ? [key.place] : []
 export const keySquares = key => [...new Set(key.rooms.flatMap(room => room.squares))]
@@ -116,7 +116,7 @@ export const KEY_HAULS = {
   'coin-mining-den': { haul: 'starter', openings: 0, sources: ['youtube-lqcunvlvc24'] },
   'mechanics-shack': { haul: 'starter', openings: 1, sources: ['youtube-qyeywhox8ya'] },
   'old-barber-shop': { haul: 'starter', openings: 0, sources: ['youtube-ue93msx6tak', 'youtube-afupfbizixe'] },
-  'fire-station-storage': { haul: 'starter', openings: 0, sources: ['dmzcodex-fire-station-storage'] },
+  'fire-station-storage': { haul: 'starter', openings: 2, sources: ['codcentral-mw4-dmz-fire-station-storage-key', 'zone-x-fire-station'] },
 }
 
 export const keyHaul = key => KEY_HAULS[key.id]
@@ -141,12 +141,13 @@ export function keyVideos(key) {
 }
 
 export function keySearchText(key) {
-  return normalizeKeySearch([key.name, key.type, key.rarity, key.placeName, ...key.rooms.flatMap(room =>
+  return normalizeKeySearch([key.name, key.type, key.rarity, key.placeName, key.summary, ...key.rooms.flatMap(room =>
     [room.name, room.where, room.placeName, room.areaName, ...room.squares, ...roomSearchNames(room)])].filter(Boolean).join(' '))
 }
 
 // The tracker, global search and Tac-Map all recognize the same door and item names.
 export function roomSearchNames(room) {
+  if (room.report === 'nenshin-it-room') return ['Nenshin IT Room']
   return room.guide ? [room.guide.name, room.guide.key, ...room.guide.access.aliases].filter(Boolean) : []
 }
 const normalizeKeySearch = text => text.toLowerCase().replace(/['’]/g, '').replace(/[-‐‑]/g, ' ')

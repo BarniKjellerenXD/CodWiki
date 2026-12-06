@@ -6,6 +6,7 @@ import { dmzIntel } from '../shared/dmz-intel.mjs'
 import { hajinPin, hajinReports } from '../shared/dmz-map.mjs'
 import { anySource, NO_PERCENT } from '../shared/dmz-sightings.mjs'
 import { dmzStations, dmzPages, DMZ_ORDERS_KEY } from '../shared/dmz.mjs'
+import { x01Areas } from '../shared/dmz-x01.mjs'
 
 const search = JSON.parse(fs.readFileSync(new URL('../app/data/searchIndex.json', import.meta.url)))
 const intel = new Map(dmzIntel.map(entry => [entry.id, entry]))
@@ -45,7 +46,7 @@ test('every Intel key is tracked or linked as a guide, and every key links to a 
 })
 
 test('every reported key room appears once, on a real report and place', () => {
-  const rooms = dmzKeys.flatMap(key => key.rooms)
+  const rooms = dmzKeys.flatMap(key => key.rooms).filter(room => room.region !== 'x01')
   assert.deepEqual(rooms.map(room => room.report).sort(), keyRooms.map(report => report.id).sort())
   for (const room of rooms) {
     const report = keyRooms.find(item => item.id === room.report)
@@ -59,7 +60,26 @@ test('every reported key room appears once, on a real report and place', () => {
     const key = dmzKeys.find(item => item.rooms.some(room => room.report === report.id))
     if (report.intel && intel.get(report.intel).category === 'keys') assert.equal(key.intel, report.intel, report.id)
   }
-  for (const place of dmzKeyPlaces) assert.ok(hajinPin(place.id), place.id)
+  for (const place of dmzKeyPlaces) assert.ok(place.id === 'x01' || hajinPin(place.id), place.id)
+})
+
+test('fire storage, Hanex branches and X01 keys expose the supported destinations', () => {
+  const find = id => dmzKeys.find(key => key.id === id)
+  const fire = find('fire-station-storage')
+  assert.equal(fire.rarity, 'Uncommon')
+  assert.deepEqual(keySquares(fire).sort(), ['D8', 'E4', 'H6'])
+  const branches = find('bank-branch-vault-access')
+  assert.equal(branches.rooms.length, 5)
+  assert.deepEqual(keySquares(branches).sort(), ['F4', 'G6', 'G7', 'G8', 'I7'])
+  assert.equal(find('downtown-branch-lobby-main').rooms.length, 1)
+  assert.ok(!branches.rooms.some(room => /tower|lobby main/i.test(room.name || '')))
+
+  const x01 = filterKeys(dmzKeys, { place: 'x01' })
+  assert.ok(x01.some(key => key.id === 'x01-deep-vault-406' && key.rooms[0].x01Area === 'deep-vault'))
+  assert.ok(x01.some(key => key.id === 'x01-executive-room' && key.rooms[0].x01Area === 'admin-offices'))
+  assert.ok(x01.every(key => key.rooms.every(room => room.region === 'x01' && room.placeName && x01Areas.some(area => area.id === room.x01Area))))
+  assert.ok(!x01.some(key => key.name.includes('202')))
+  assert.deepEqual(normalizeDmzKeys({ marks: { [branches.id]: 'held', 'x01-deep-vault-406': 'used' } }).marks, { [branches.id]: 'held', 'x01-deep-vault-406': 'used' })
 })
 
 test('the Stash station opens the key tracker with counts that match the data', () => {
@@ -69,7 +89,7 @@ test('the Stash station opens the key tracker with counts that match the data', 
   assert.equal(station.route, '/dmz/stash')
   assert.ok(dmzPages.some(page => page.path === station.route))
   assert.ok(fs.existsSync(new URL('../app/pages/dmz/stash.vue', import.meta.url)))
-  assert.ok(station.facts.some(fact => fact.includes(`${dmzKeys.length} keys`) && fact.includes(`${keyRooms.length} reported rooms`)))
+  assert.ok(station.facts.some(fact => fact.includes(`${dmzKeys.length} keys`) && fact.includes(`${dmzKeys.flatMap(key => key.rooms).length} destinations`)))
   assert.ok(search.some(entry => entry.route === '/dmz/stash' && entry.kind === 'DMZ'))
 })
 
@@ -168,7 +188,7 @@ test('the Watch it done fold lists each room video once, and every video resolve
   assert.ok(dmzKeys.some(key => keyVideos(key).length), 'some key has room videos')
   for (const key of dmzKeys) {
     const videos = keyVideos(key)
-    const fromReports = key.rooms.flatMap(room => hajinReports.find(report => report.id === room.report).videos || [])
+    const fromReports = key.rooms.flatMap(room => hajinReports.find(report => report.id === room.report)?.videos || [])
     assert.deepEqual(new Set(videos.map(refId)), new Set(fromReports.map(refId)), key.id)
     assert.equal(new Set(videos.map(refId)).size, videos.length, key.id)
     for (const video of videos) {

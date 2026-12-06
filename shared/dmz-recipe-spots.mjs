@@ -251,25 +251,25 @@ export const recipesNoPlace = [
   },
 ]
 
-// What to open. Nobody has found a pattern for which recipe drops where.
+// Container examples from published playthroughs.
 export const containers = {
-  lead: 'Recipes can come out of almost any container, and nobody has found a pattern for which recipe drops where.',
+  lead: 'Players have extracted recipes from safes, locked rooms and ordinary containers. Check the specific recipe’s find notes before planning a search.',
   items: [
     { name: 'Safes', text: 'In compounds and high-threat zones. One player found more Weapon Manuals in safes than anywhere else, plus about six consumable recipes.' },
     { name: 'Key rooms', text: 'Locked rooms behind a key. Players rate the yellow and red ones highest.' },
     { name: 'Small containers', text: 'Filing cabinets, first aid kits, toolboxes, duffel bags and medicine cabinets have all held recipes, so open every one.' },
   ],
-  note: 'They are scarce: one player with two operators at the top level had found 10 recipes in all.',
+  note: 'A recorded find establishes a place to look. Published samples do not establish current drop chances.',
   sources: ['reddit-1xchsle', 'reddit-1xec2gx', 'reddit-1xbsgxs', 'reddit-1xe33ab', 'reddit-1xc2i05', 'reddit-1xb7he9', 'youtube-adhcn7se7pw', 'youtube-i2-adlsxbry'],
 }
 
 export const exfilRule = {
-  text: 'A recipe you extract is always used up and always pays $5,000, even if your printer already has it. The first one adds the recipe to your printer for good.',
-  sources: [FOB],
+  text: 'The FOB guide lists $5,000 for an extracted recipe and permanent access on your first find. On November 13, Infinity Ward fixed recipes and manuals converting incorrectly when transferring from Hajin into X01.',
+  sources: [FOB, 'mw4-season-1-patch-notes'],
 }
 
 export const secureSlotTip = {
-  text: 'Move a recipe into a Secure Slot the moment you pick it up and head for exfil: other players can take it, and anything outside a Secure Slot is lost if you fail to extract. The Medium Backpack is the first with Secure Slots.',
+  text: 'Put a recipe in a Secure Slot to protect it if you fail to extract. The Medium Backpack is the first available backpack with a Secure Slot.',
   sources: ['windowscentral-gaming-most-essential-gear', 'gamerfuzion-weapon-manual-farm-operation', FOB],
 }
 

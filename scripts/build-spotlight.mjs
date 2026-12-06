@@ -7,6 +7,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { x01Areas } from '../shared/dmz-x01.mjs'
 import { dmzPages, dmzBriefingSections, dmzOrders, dmzStations } from '../shared/dmz.mjs'
 import { dmzIntel, intelCategory } from '../shared/dmz-intel.mjs'
 import { dmzKeys, roomSearchNames } from '../shared/dmz-keys.mjs'
@@ -145,6 +146,8 @@ for (const [name, route, station, keywords, preview] of [
   ['Safes without a key', '/dmz/guide?stage=early#loot-safes', 'guide', 'keyless safe safes no key code gold bars skulls cash loot compound cheonwang peak array', lootPreview('early', 'loot-safes')],
   ['Weapon Manual spots', '/dmz/guide?stage=mid#loot-manuals', 'guide', 'weapon manuals where find farm loot chang-san air base barracks train duffel bags', lootPreview('mid', 'loot-manuals')],
 ]) add(name, 'dmz-section', route, { context: `DMZ · ${dmzStations.find(item => item.id === station).label}`, keywords: words(keywords, name), badge: 'Section', preview })
+add('DMZ level rewards', 'dmz-section', '/dmz/guide#levels', { context: 'DMZ · Progression', keywords: 'rank unlocks stash upgrades levels 1 70', preview: 'Look up a DMZ level or reward. Check which unlocks give a recipe and which give a single item.' })
+for (const area of x01Areas) add(area.name, 'dmz-place', `/dmz/x01?area=${area.id}#areas`, { context: `DMZ · X01 · ${area.grid}`, keywords: `x01 black site floor map ${area.hint} ${area.grid}`, preview: area.detail })
 add('Hajin threat zones', 'dmz-place', '/dmz/hajin?view=threat#map', { context: 'DMZ · Tac-Map', keywords: `threat level zones low medium high critical danger map` })
 for (const pin of hajinPins.filter(pin => !pin.same)) {
   const layer = hajinLayer(pin.layer)
@@ -152,7 +155,7 @@ for (const pin of hajinPins.filter(pin => !pin.same)) {
   add(pin.name, major ? 'dmz-place' : 'dmz-spot', `/dmz/hajin?pin=${pin.id}#map`, { context: `DMZ · Hajin · ${pin.square}${pin.threat ? ` · ${pin.threat} threat` : ''}`, keywords: `${layer.one} map`, badge: major ? '' : layer.one })
 }
 for (const run of hajinRoutes) add(run.name, 'dmz-place', `/dmz/hajin?pin=${run.id}#map`, { context: `DMZ · Hajin · ${run.stops.length} stops`, keywords: `route path run video ${words([...new Set(run.stops.map(routeStopLabel))].join(' '), run.name)}`, badge: 'Route', preview: run.summary })
-for (const order of dmzOrders) add(order.name, 'dmz-order', `/dmz/orders#order-${order.id}`, { context: `DMZ · Orders · ${order.chapter}`, keywords: `order ${words(order.tasks.map(task => task.text).join(' '), order.name)}`, preview: order.tasks.map(task => task.text).join(' · ') })
+for (const order of dmzOrders) add(order.name, 'dmz-order', `/dmz/orders#order-${order.id}`, { context: `DMZ · ${order.map === 'x01' ? 'X01' : 'Hajin'} Orders · ${order.chapter}`, keywords: `order ${order.map} ${order.chapter} ${words(order.tasks.map(task => task.text).join(' '), order.name)}`, preview: order.tasks.map(task => task.text).join(' · ') })
 const keyIntel = new Set(dmzKeys.map(key => key.intel).filter(Boolean))
 for (const key of dmzKeys) add(key.name, 'dmz-key', `/dmz/stash#key-${key.id}`, { context: `DMZ · Key tracker${key.rarity ? ` · ${key.rarity}` : ''}`, keywords: `key locked room ${key.rooms.flatMap(room => [room.name, ...(room.squares || []), ...roomSearchNames(room)]).join(' ')}`, badge: key.type === 'Locked room' ? 'Locked room' : 'Key', preview: key.rooms[0]?.guide?.where || key.summary })
 for (const entry of dmzIntel.filter(entry => !entry.tracked && !keyIntel.has(entry.id))) {

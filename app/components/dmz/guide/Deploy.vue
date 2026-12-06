@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { guideDeployments, guideMeters } from '#shared/dmz-guide.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 
 // The in-game Select Deployment screen: three tiles, then a briefing for the
 // one picked. Dynamic Operations lists every op under it, unless ops is false
@@ -46,7 +45,6 @@ function move(event: KeyboardEvent, index: number) {
         </ol>
         <p class="gd-note">{{ deployment.note }}</p>
         <p class="gd-foot">
-          <span class="dz-badge" :class="`is-${deployment.confidence}`">{{ intelConfidenceLabel(deployment.confidence) }}</span>
           <DmzIntelLink :id="deployment.intel" class="gd-intel">More in Intel</DmzIntelLink>
         </p>
       </div>

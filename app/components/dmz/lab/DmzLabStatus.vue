@@ -38,7 +38,7 @@ const status = (entry: Entry) => labDetail(entry, 'Status')
           <button type="button" class="st-what" @click="emit('open', item.entry)"><span class="w-semi">{{ item.entry.name }}</span><span>{{ item.entry.summary }}</span></button>
         </li>
       </ol>
-      <h4 class="st-sub dmz-mono">No date yet · {{ undated.length }}</h4>
+      <h4 class="st-sub dmz-mono">Other dates and background · {{ undated.length }}</h4>
       <ul class="st-undated">
         <li v-for="item in undated" :key="item.entry.id"><DmzLabRow :entry="item.entry" @open="emit('open', $event)" /></li>
       </ul>

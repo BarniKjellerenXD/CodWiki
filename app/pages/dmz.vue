@@ -273,7 +273,8 @@ onBeforeUnmount(() => {
   min-height: 100dvh;
   background: var(--dz-bg);
   color: var(--dz-ink);
-  font-family: 'Saira', 'Bahnschrift', 'Arial Narrow', system-ui, sans-serif;
+  font-family: 'Saira', 'Bahnschrift', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -398,7 +399,13 @@ onBeforeUnmount(() => {
 
 /* Station pages */
 .dmz-page { max-width: 68rem; margin: 0 auto; padding: 2rem 2rem 4rem; }
-@media (max-width: 899px) { .dmz-page { padding: 1rem 1rem 2rem; } }
+@media (max-width: 899px) {
+  .dmz-page { padding: 1rem 1rem 2rem; font-family: system-ui, sans-serif; overflow-wrap: anywhere; }
+  .dmz-page :is(h1, h2) { font-family: 'Saira', system-ui, sans-serif; }
+  .dmz-page h3, .dmz-page h3 button { font-family: system-ui, sans-serif; }
+  .dmz-page input[type='search'] { font-size: max(1rem, 16px); }
+  .dmz-page :is(button, input, select, a, summary) { scroll-margin-block: 5rem 8rem; }
+}
 .dmz-section { margin-top: 2.5rem; scroll-margin-top: 1.5rem; }
 .dmz-section h2 { margin: 0 0 0.875rem; font-size: 1.625rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: var(--dz-ink); }
 .dmz-section p, .dmz-section li { color: #dcd9cb; font-size: 1.0625rem; }

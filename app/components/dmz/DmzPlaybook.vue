@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { bossPlaybook } from '#shared/dmz-playbooks.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 import { intelEntry } from '#shared/dmz-stations.mjs'
 import { hajinReports } from '#shared/dmz-map.mjs'
 
@@ -48,10 +47,7 @@ const shown = computed(() => parts.filter(part => book.value?.[part.key]?.length
         </component>
       </section>
     </div>
-    <div class="pb-foot">
-      <span class="dz-badge" :class="`is-${book.confidence}`">{{ intelConfidenceLabel(book.confidence) }}</span>
-      <p v-if="book.note" class="pb-note">{{ book.note }}</p>
-    </div>
+    <p v-if="book.note" class="pb-note">{{ book.note }}</p>
     <DmzVideoGuides :refs="book.videos" :empty="book.noVideo" />
     <DmzGuideSources :ids="book.sources" label="How-to sources" />
   </div>
@@ -75,7 +71,6 @@ const shown = computed(() => parts.filter(part => book.value?.[part.key]?.length
 .pb-list { margin: 0; padding-left: 1.15rem; list-style: disc; display: grid; gap: 0.3rem; color: #dcd9cb; font-size: 0.9375rem; line-height: 1.45; }
 ol.pb-list { list-style: decimal; }
 ol.pb-list li::marker { color: var(--dz-accent); font-weight: 700; }
-.pb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .pb-note { margin: 0; color: var(--dz-muted); font-size: 0.875rem; }
 @media (max-width: 599px) {
   .pb-grid { grid-template-columns: minmax(0, 1fr); }

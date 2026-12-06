@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { materialSpots } from '#shared/dmz-playbooks.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 import { hajinPin } from '#shared/dmz-map.mjs'
 import { placeLink } from '#shared/dmz-stations.mjs'
 
@@ -36,9 +35,8 @@ const placeName = (id?: string) => (id && hajinPin(id)?.name) || ''
       <ul class="ms-list"><li v-for="line in spots.also" :key="line">{{ line }}</li></ul>
     </section>
     <p v-if="spots.print" class="ms-print"><span class="dmz-mono">Print it</span> {{ spots.print }}</p>
-    <div class="ms-foot">
-      <span class="dz-badge" :class="`is-${spots.confidence}`">{{ intelConfidenceLabel(spots.confidence) }}</span>
-      <p v-if="spots.note" class="ms-note">{{ spots.note }}</p>
+    <div v-if="spots.note" class="ms-foot">
+      <p class="ms-note">{{ spots.note }}</p>
     </div>
     <DmzGuideSources :ids="spots.sources" label="Spot sources" />
   </div>
@@ -59,6 +57,5 @@ const placeName = (id?: string) => (id && hajinPin(id)?.name) || ''
 ol.ms-list { list-style: decimal; }
 ol.ms-list li::marker { color: var(--dz-teal); font-weight: 700; }
 .ms-print { margin: 0; color: #dcd9cb; font-size: 0.9375rem; }
-.ms-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .ms-note { margin: 0; color: var(--dz-muted); font-size: 0.875rem; }
 </style>

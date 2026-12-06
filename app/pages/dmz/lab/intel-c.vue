@@ -69,7 +69,6 @@ watch(entry, value => { if (value && import.meta.client) window.scrollTo({ top: 
         <ul class="c-names">
           <li v-for="item in group.entries" :key="item.id">
             <NuxtLink :to="{ query: { e: item.id } }" class="c-name">
-              <span class="c-dot" :class="`is-${item.confidence}`" :title="item.confidence" aria-hidden="true" />
               <span>{{ item.name }}</span>
               <span v-if="item.type && item.type !== intelCategory(item.category)?.label" class="c-type dmz-mono">{{ item.type }}</span>
             </NuxtLink>
@@ -77,7 +76,6 @@ watch(entry, value => { if (value && import.meta.client) window.scrollTo({ top: 
         </ul>
       </section>
       <p v-if="!shownCount" class="lab-empty">No entry matches “{{ query.trim() }}”.</p>
-      <p class="c-legend dmz-mono"><span class="c-dot is-official" aria-hidden="true" /> Official <span class="c-dot is-confirmed" aria-hidden="true" /> Confirmed <span class="c-dot is-reported" aria-hidden="true" /> Reported</p>
     </template>
   </div>
 </template>
@@ -96,7 +94,7 @@ watch(entry, value => { if (value && import.meta.client) window.scrollTo({ top: 
 .c-page .dmz-mono { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-muted); }
 .c-pos { font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted); text-align: center; }
 .c-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1.75rem; }
-.c-search { flex: 1 1 20rem; max-width: 34rem; }
+.c-search { min-width: 0; flex: 1 1 20rem; max-width: 34rem; }
 .c-count { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-teal); }
 .c-jump { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 1rem; }
 .c-group { margin-top: 1.75rem; scroll-margin-top: 1.5rem; }
@@ -108,12 +106,6 @@ watch(entry, value => { if (value && import.meta.client) window.scrollTo({ top: 
 .c-name:hover { background: rgba(233, 230, 214, 0.08); color: #fff !important; }
 .c-name:hover > span:nth-child(2) { text-decoration: underline; text-underline-offset: 0.2em; }
 .c-type { flex: none; margin-left: auto; font-size: 0.625rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted); }
-.c-dot { flex: none; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; transform: translateY(-0.05rem); }
-.c-dot.is-official { background: var(--dz-accent); }
-.c-dot.is-confirmed { background: var(--dz-green); }
-.c-dot.is-reported { border: 1.5px dashed var(--dz-teal); }
-.c-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 2rem 0 0; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted); }
-.c-legend .c-dot:not(:first-child) { margin-left: 0.75rem; }
 @media (max-width: 599px) {
   .c-pager { grid-template-columns: 1fr 1fr; }
   .c-pos { grid-column: 1 / -1; grid-row: 1; }

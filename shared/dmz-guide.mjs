@@ -41,7 +41,7 @@ export function intelSteps(id) {
 
 // ---------------------------------------------------------------- Content
 
-export const GUIDE_CHECKED = '24 Oct 2026'
+export const GUIDE_CHECKED = '6 Dec 2026'
 export const guideSource = id => intelSources[id] || guideSources[id] || mapReportSources[id]
 
 // Sources by id: Intel's own list first, then shared/dmz-guide-sources.mjs,
@@ -69,12 +69,12 @@ export const guideDeployments = [
   {
     id: 'story', name: 'Story Missions', intel: 'story-missions',
     icon: 'M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7',
-    line: 'Set missions with a briefing, played the same way every time. The biggest XP jumps.',
+    line: 'Choose Neutral Hajin for Story Missions. Each has a briefing and a set objective.',
     meters: { xp: 3, cash: 1, gear: 2, risk: 2 },
     pick: 'The three Tier 1 missions, once you have a 2-plate vest and a Medkit.',
-    how: ['Deploy menu, then Story Missions', 'Pick a mission, or Random once you have finished some', 'Ready Up and deploy; you start near the mission'],
+    how: ['Select Hajin, Neutral, then Story Missions', 'Pick a mission, or Random once you have finished some', 'Ready Up and deploy; you start near the mission'],
     note: 'Cards list $25,000, but guides saw $5,000 paid at extraction. About 12,500 XP each.',
-    confidence: 'confirmed', sources: ['allthings-how-to-start-every-dmz', 'codcentral-mw4-dmz-operation-critical-extraction', 'dmztracker-story-missions-guide', 'callofduty-call-of-duty-modern-warfare'],
+    confidence: 'confirmed', sources: ['mw4-season-1-patch-notes', 'allthings-how-to-start-every-dmz', 'codcentral-mw4-dmz-operation-critical-extraction', 'dmztracker-story-missions-guide', 'callofduty-call-of-duty-modern-warfare'],
   },
   {
     id: 'ops', name: 'Dynamic Operations', intel: 'dynamic-operations',
@@ -82,9 +82,9 @@ export const guideDeployments = [
     line: 'A generated op with several steps. Steady cash and XP, and a Supply Drop for the squad.',
     meters: { xp: 2, cash: 3, gear: 2, risk: 2 },
     pick: 'Most early runs, and your very first deploy: Orders page 1 asks for it.',
-    how: ['Deploy menu, then Dynamic Operations', 'Pick an infil; Ground is free', 'Follow the op on the left of the HUD, then start more from green Dynamic Ops phones'],
+    how: ['Select either Hajin lobby, then Dynamic Operations', 'Pick an infil; Ground is free', 'Follow the op on the left of the HUD, then start more from green Dynamic Ops phones'],
     note: 'Supply Drops get better with each op you finish in one deployment: Common, Uncommon, then Rare.',
-    confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare', 'callofduty-call-of-duty-modern-warfare-2', 'codcentral-mw4-dmz-dynamic-ops', 'dmztracker-dynamic-ops-side-ops-guide'],
+    confidence: 'official', sources: ['mw4-season-1-patch-notes', 'callofduty-call-of-duty-modern-warfare', 'callofduty-call-of-duty-modern-warfare-2', 'codcentral-mw4-dmz-dynamic-ops', 'dmztracker-dynamic-ops-side-ops-guide'],
   },
   {
     id: 'roam', name: 'Free Roam', intel: 'deployment-options',
@@ -92,9 +92,9 @@ export const guideDeployments = [
     line: 'No mission attached. You choose the route, the loot and when to leave.',
     meters: { xp: 1, cash: 1, gear: 3, risk: 2 },
     pick: 'Farming printer materials, and Orders that ask you to activate a Dynamic Ops phone yourself.',
-    how: ['Deploy menu, then Free Roam', 'Pick an infil; Ground is free', 'For an op of your own, find a green phone icon on the Tac-Map, follow the beeping to the phone indoors and hold interact on it'],
-    note: 'Side Ops pay $500 each at extraction. Ops you start from a phone pay like any other op.',
-    confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare', 'allthings-mw4-dmz-how-to-complete-3', 'codcentral-mw4-dmz-ingredient-locations', 'allthings-modern-warfare-4-dmz-how', 'pcgamer-dynamic-op-phone-dmz'],
+    how: ['Select either Hajin lobby, then Free Roam', 'Pick an infil; Ground is free', 'For an op of your own, find a green phone icon on the Tac-Map, follow the beeping to the phone indoors and hold interact on it'],
+    note: 'The October 30 update raised Side Op cash to $2,000. Ops you start from a phone pay like other Dynamic Ops.',
+    confidence: 'official', sources: ['mw4-season-1-patch-notes', 'callofduty-call-of-duty-modern-warfare-13', 'callofduty-call-of-duty-modern-warfare', 'allthings-mw4-dmz-how-to-complete-3', 'codcentral-mw4-dmz-ingredient-locations', 'allthings-modern-warfare-4-dmz-how', 'pcgamer-dynamic-op-phone-dmz'],
   },
 ]
 export const guideMeters = [
@@ -294,11 +294,11 @@ export const guideTiers = [
       { id: 'secure', title: 'Protect what you carry', when: 'Early mid game', text: 'A Small Secure Backpack has three Secure Slots (Iskra can drop one), and Stash Item Upgrade I adds 18 slots for your stockpile.', intel: ['secure-slots', 'stash-capacity'], how: ['Equip a backpack with Secure Slots in your Loadout before you deploy. The Basic Pack has none.', 'In the match, open the backpack: the Secure Slots sit under the main grid. Move a key, manual, recipe or rare part there as soon as you pick it up.', 'If you die, Secure Slot items come back with you. The rest of the backpack and your loadout stay in Hajin.'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-3d-printer-recipes', 'codcentral-mw4-dmz-boss-board', 'allthings-how-to-increase-stash-space', 'allthings-mw4-dmz-death-rules-what', 'callofduty-call-of-duty-modern-warfare', 'dmzcodex-dmz-armor-backpacks-guide'] },
       { id: 'cloth', title: 'Stockpile Ballistic Fabric and Nylon Cloth', when: 'Every run', text: 'A 3-plate print takes 2 Ballistic Fabric, 5 Nylon Cloth and 10 Reactive Metals. Neither cloth can be printed in the mid game, so keep every one.', intel: ['3-plate-armor-vest'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-3d-printer-recipes', 'codcentral-mw4-dmz-ingredient-locations'] },
       { id: 'mask-nvg', title: 'Get a Gas Mask and NVGs', when: 'Before the reactor and casino', text: 'The Gas Mask recipe comes at level 26 and opens the reactor. The NVG recipe comes from the Underground chapter and lights up the casino and NuriGO.', intel: ['gas-mask-recipe', 'night-vision-goggles-recipe'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-3d-printer-recipes', 'codcentral-mw4-dmz-ingredient-locations'] },
-      { id: 'lieutenants', title: 'Hunt Lieutenants in order', when: 'Once the Boss Board opens', text: 'Each one guards materials you need, and each extracted Dog Tag Case pays $25,000. A Lieutenant Hunt tower marks the nearest one for free.', intel: ['lieutenants', 'boss-board', 'lieutenant-hunt-towers'], how: ['Free: climb a Lieutenant Hunt tower, a tall radio mast with a yellow ladder and a skull icon on the Tac-Map. Use the laptop at the top and the nearest active Lieutenant\'s area is marked.', 'Towers stay put from match to match; the Hajin map here marks five. A tower picks the nearest active Lieutenant, so you cannot choose who.', 'Paid: buy a Lieutenant\'s intel on the Boss Board for $25,000. It lasts one deployment.', 'Pick your exfil before you take the Dog Tag Case: it shows you to every squad until you extract.'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-boss-board', 'callofduty-call-of-duty-modern-warfare', 'dmzcodex-dmz-bosses-boss-board-guide', 'callofduty-call-of-duty-modern-warfare-2', 'allthings-mw4-dmz-how-to-complete', 'codmunity-lt-towers', 'allthings-what-the-boss-board-is'] },
+      { id: 'lieutenants', title: 'Hunt Lieutenants in order', when: 'Once the Boss Board opens', text: 'Lieutenants can drop useful materials. Extracted tags pay the squad, with a lower payout in Neutral after the December patch. A Lieutenant Hunt tower marks the nearest one for free.', intel: ['lieutenants', 'boss-board', 'lieutenant-hunt-towers'], how: ['Free: climb a Lieutenant Hunt tower, a tall radio mast with a yellow ladder and a skull icon on the Tac-Map. Use the laptop at the top and the nearest active Lieutenant\'s area is marked.', 'Towers stay put from match to match; the Hajin map here marks five. A tower picks the nearest active Lieutenant, so you cannot choose who.', 'Paid: buy a Lieutenant\'s intel on the Boss Board for $25,000. It lasts one deployment.', 'Pick your exfil before you take the Dog Tag Case: it shows you to every squad until you extract.'], confidence: 'confirmed', sources: ['mw4-season-1-patch-notes', 'codcentral-mw4-dmz-boss-board', 'callofduty-call-of-duty-modern-warfare', 'dmzcodex-dmz-bosses-boss-board-guide', 'callofduty-call-of-duty-modern-warfare-2', 'allthings-mw4-dmz-how-to-complete', 'codmunity-lt-towers', 'allthings-what-the-boss-board-is'] },
       { id: 'tier-2', title: 'Clear the Tier 2 Story Missions', when: 'With a squad in 3-plates', text: 'Iron Citadel and Grid Assault are Critical threat. They unlock the LTV and Helicopter infils and Roze\'s armory key.', intel: ['operation-iron-citadel', 'operation-grid-assault'], how: ['Both open after the three Tier 1 missions. Go with a full squad in 3-plates, with a Medkit and an Ammo Box.', 'Iron Citadel (Chang-san): find and upgrade the access card, crack the six-digit armory code from three notes, then mine three jets. Expect Colossus in the armory corridor and a hard hold at the SAM site.', 'Grid Assault (The Grid): hack the drone laptop, collect two code halves, which move between runs, and broadcast from the roof antenna. The Deathstalker strafes the roof, so stay under cover.'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-operation-iron-citadel', 'allthings-operation-iron-citadel-story-mission', 'dmzcodex-dmz-keys-loot-rooms-guide', 'allthings-call-of-duty-modern-warfare-5', 'codcentral-mw4-dmz-operation-grid-assault'] },
       { id: 'uncommon-print', title: 'Build Bank Upgrade II, then Uncommon Ingredient Printing', when: 'Later in mid game', text: 'Uncommon printing costs $50,000, 20 Biomaterials, 10 High-Tenacity Fibers and 5 Comms Modules. After it, Reactive Metals and Rigid Synthetics print from basic resources.', intel: ['bank-cap', 'fob-upgrades'], how: ['Open the 3D Printer, then Upgrades.', 'Bank Upgrade II costs $50,000. Uncommon Ingredient Printing costs $50,000, 20 Biomaterials, 10 High-Tenacity Fibers and 5 Comms Modules.', 'Hold to upgrade once every cost shows green.'], confidence: 'confirmed', sources: ['codcentral-mw4-dmz-3d-printer-recipes', 'codcentral-mw4-dmz-fob-guide', 'allthings-how-to-increase-stash-space'] },
       { id: 'tempered-recipe', title: 'Take the Tempered vest recipe early', when: 'Any time', text: 'The Doctor\'s Command Office key opens a Lieutenant crate that has held the Tempered Armor Vest recipe. Extract it now and print the vest in the late game.', intel: ['the-doctor', 'the-doctors-command-office', 'tempered-armor-vest-recipe'], how: tempered.how, fallback: tempered.fallback, confidence: 'confirmed', sources: ['allthings-mw4-dmz-how-to-get', 'allthings-mw4-dmz-how-to-beat', 'allthings-modern-warfare-4-dmz-key', 'dmzcodex-dmz-keys-loot-rooms-guide', 'dmzcodex-recipes-tempered-armor-vest', 'dmzcodex-the-doctors-command-office', 'xboxplay-get-tempered-armor-vest', 'reddit-third-successful-extraction-somehow-got'] },
-      { id: 'grid-lts', title: 'Finish with Jang-ui and Roze', when: 'End of mid game', text: 'The two hardest Lieutenants, in the Extreme and Critical parts of The Grid. Killing all ten completes the Boss Board\'s first challenge.', intel: ['jang-ui', 'roze'], confidence: 'confirmed', sources: ['allthings-call-of-duty-modern-warfare-13', 'allthings-call-of-duty-modern-warfare-12', 'codcentral-mw4-dmz-boss-board'] },
+      { id: 'grid-lts', title: 'Finish with Jang-ui and Roze', when: 'End of mid game', text: 'The two hardest Lieutenants, in the Extreme and Critical parts of The Grid. Killing all ten Hajin Lieutenants completes the Boss Board\'s first challenge.', intel: ['jang-ui', 'roze'], confidence: 'confirmed', sources: ['allthings-call-of-duty-modern-warfare-13', 'allthings-call-of-duty-modern-warfare-12', 'codcentral-mw4-dmz-boss-board'] },
     ],
     // Lieutenants in the order a mid-game squad can take them: easiest ground first.
     hunt: [
@@ -308,7 +308,7 @@ export const guideTiers = [
       { intel: 'jin-tae', pins: ['fortress-heavenly-luck-casino'], why: 'The casino nightclub is a Nylon Cloth spot. Bring NVGs.' },
       { intel: 'the-warden', pins: ['14th-political-prison'], why: 'A squad fight in High and Critical ground. The Citadel wings hold Nylon Cloth.' },
       { intel: 'the-chemist', pins: ['haneul-nuclear-reactor'], why: 'Inside radiation: bring a Gas Mask. The reactor holds Printed Circuit Boards.' },
-      { intel: 'bale', pins: ['fortress-re-education-center'], why: 'Take his Medium-threat spawn in Deadtown. Needs all three Orders chapters.' },
+      { intel: 'bale', pins: ['fortress-re-education-center'], why: 'Take his Medium-threat spawn in Deadtown. Requires the three early Hajin chapters.' },
       { intel: 'gorani', pins: ['mujin-pass'], why: 'Rated Low but plays harder. Drops Infantry Invasion Plans and Nitro Compounds.' },
       { intel: 'jang-ui', pins: ['the-grid'], why: 'Extreme threat. Drops the Paektu, an Ultra assault rifle.' },
       { intel: 'roze', pins: ['dbn-headquarters'], why: 'Critical threat, on Deathstalker ground. Her shots can down you in one.' },
@@ -343,7 +343,7 @@ export const guideTiers = [
     ready: [
       'Losing a 3-plate no longer hurts: you always hold one print\'s materials or $50,000 spare.',
       'Bank Upgrade II and Uncommon Ingredient Printing are built.',
-      'All three Orders chapters are done and most of the ten Lieutenants are down.',
+      'The three early Hajin chapters are done and most of the ten Lieutenants are down.',
       'Your squad clears the casino, The Citadel and Chang-san in 3-plates without wiping.',
     ],
     readySources: ['codcentral-mw4-dmz-3d-printer-recipes', 'callofduty-call-of-duty-modern-warfare-5', 'callofduty-call-of-duty-modern-warfare'],
@@ -395,7 +395,7 @@ export const guideTiers = [
       { id: 'print-ultra', title: 'Print your Ultra vest', when: 'When the parts are in', text: 'The Tempered vest takes 2 Military Composites, 4 Ballistic Fabric and 10 Rigid Synthetics. Keep the materials for a second one before you wear the first.', intel: ['tempered-armor-vest-recipe'], advice: true, confidence: 'confirmed', sources: ['codcentral-mw4-dmz-3d-printer-recipes', 'allthings-mw4-dmz-how-to-get'] },
       { id: 'bank-3', title: 'Raise the Bank to $1 million', when: 'Before Prestige', text: 'Bank Upgrade III costs $100,000 and 5 Infantry Invasion Plans, which Gorani and the Scavenger drop. Prestige costs up to $500,000.', intel: ['bank-cap'], how: ['Open the 3D Printer, then Upgrades. Bank Upgrade III appears once Bank Upgrade II is built.', 'Hold to upgrade once you have the cash and all 5 Infantry Invasion Plans.'], confidence: 'reported', sources: ['codcentral-mw4-dmz-fob-guide', 'callofduty-call-of-duty-modern-warfare', 'allthings-how-to-increase-stash-space'] },
       { id: 'prestige', title: 'Prestige your Operators', when: 'At 18 Trait Points', text: 'At Onyx III, trade cash, two guns and gear for a random permanent Prestige Trait, up to three. Empty the backpack first: Prestige takes what is equipped.', intel: ['operator-prestige', 'permanent-prestige-traits'], how: ['Get one Operator to Onyx III, 18 Trait Points earned. The Operator must not be MIA.', 'Equip what the first Prestige asks for: two Rare guns with three attachment slots, a Rare vest, a Rare backpack and four Rare printer ingredients, plus $200,000 in the Bank.', 'Move anything you want to keep off that Operator first.', 'Pick Prestige at the Operators station. Traits reset and a random Permanent Prestige Trait is added.', 'Later Prestiges ask for Epic gear and $300,000, then Legendary gear and $500,000.'], confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare', 'gamerant-cod-mw4-dmz-prestige-unlocks', 'codcentral-mw4-dmz-fob-guide'] },
-      { id: 'endgame', title: 'Finish the Boss Board and reach level 70', when: 'Endgame', text: 'Extract every Lieutenant and Commander tag. Level 70 adds 18 Stash slots, double bounty payouts and a Legendary Advanced SERE Kit.', intel: ['boss-board', 'level-unlocks-1-to-70', 'king-slayer'], how: ['Lieutenant challenges: kill all ten once, then extract each one\'s tag twice and five times.', 'A Commander counts once you kill it and extract.'], confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare-5', 'codcentral-mw4-dmz-boss-board', 'allthings-what-the-boss-board-is'] },
+      { id: 'endgame', title: 'Finish the Boss Board and reach level 70', when: 'Endgame', text: 'Extract every Lieutenant and Commander tag. Level 70 adds 18 Stash slots, double bounty payouts and a Legendary Advanced SERE Kit.', intel: ['boss-board', 'level-unlocks-1-to-70', 'king-slayer'], how: ['Hajin Lieutenant challenges: kill all ten once, then extract each one\'s tag twice and five times.', 'A Commander counts once you kill it and extract.'], confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare-5', 'codcentral-mw4-dmz-boss-board', 'allthings-what-the-boss-board-is'] },
     ],
     // Commander pins come from their playbooks in shared/dmz-playbooks.mjs.
     hunt: [

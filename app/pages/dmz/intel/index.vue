@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { dmzIntel, intelConfidence, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
+import { dmzIntel, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
 import { intelNeeds, intelNeed, intelEntry, intelStations, intelEverything, intelSuggestions, stationEntries, intelCount } from '#shared/dmz-stations.mjs'
 import { STUCK_VIDEOS } from '#shared/dmz-sightings.mjs'
 
@@ -41,7 +41,7 @@ watch(need, value => {
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="Intel" :icon="icon" :checked="DMZ_INTEL_CHECKED" :status="`${dmzIntel.length} entries · each with its sources and a confidence label`" />
+    <DmzPageHead title="Intel" :icon="icon" :checked="DMZ_INTEL_CHECKED" :status="`${dmzIntel.length} entries`" />
 
     <section class="ix-ask" aria-labelledby="ix-ask">
       <h2 id="ix-ask" class="ix-question">What are you doing right now?</h2>
@@ -117,16 +117,7 @@ watch(need, value => {
       </ul>
     </section>
 
-    <section class="ix-labels dmz-panel" aria-labelledby="ix-labels">
-      <h2 id="ix-labels" class="dmz-label dmz-mono">How sure we are</h2>
-      <dl>
-        <div v-for="level in intelConfidence" :key="level.id">
-          <dt><span class="dz-badge" :class="`is-${level.id}`">{{ level.label }}</span></dt>
-          <dd>{{ level.desc }}</dd>
-        </div>
-      </dl>
-      <p>Gathered from official posts, press guides and player reports. Early-access details change quickly, so check the label before you plan a run around it.</p>
-    </section>
+    <p class="ix-sources"><NuxtLink to="/dmz/intel/all#sources">Browse the Intel sources</NuxtLink></p>
   </div>
 </template>
 
@@ -166,11 +157,7 @@ watch(need, value => {
 .ix-card-label { font-size: 1.25rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: #f3f1e5; }
 .ix-card-desc { font-size: 0.925rem; color: #cfccbd; }
 .ix-card-n { margin-top: auto; padding-top: 0.25rem; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-teal); }
-.ix-labels { margin-top: 2.5rem; }
-.ix-labels dl { display: grid; gap: 0.5rem; margin: 0.5rem 0 0; }
-.ix-labels dl > div { display: grid; grid-template-columns: 7.5rem 1fr; align-items: baseline; gap: 0.75rem; }
-.ix-labels dd { margin: 0; color: #dcd9cb; font-size: 0.95rem; }
-.ix-labels p { margin: 0.875rem 0 0; max-width: 46rem; color: var(--dz-muted); font-size: 0.9rem; }
+.ix-sources { margin-top: 1.5rem; }
 @media (max-width: 899px) {
   .ix-tiles { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   .ix-tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -178,6 +165,5 @@ watch(need, value => {
   .ix-tile-ask { display: none; }
   .ix-answer { padding: 1rem; }
   .ix-answer-head > .dz-icon { display: none; }
-  .ix-labels dl > div { grid-template-columns: 1fr; gap: 0.25rem; }
 }
 </style>

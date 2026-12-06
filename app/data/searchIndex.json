@@ -17636,7 +17636,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ companion: Hajin Exclusion Zone points of interest, DMZ Orders and key trackers, and a briefing on how the mode works."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Explore Hajin and X01 in Modern Warfare 4 DMZ. Track Orders and keys, plan prints and check missions, bosses and deployment rules."
   },
   {
     "id": "dmz-hajin",
@@ -17648,13 +17648,22 @@
     "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Interactive Hajin Tac-Map for Modern Warfare 4 DMZ: all 13 major locations with threat ratings, police stations, clinics, UAV and Lieutenant towers, plus reported key rooms, bosses and exfils."
   },
   {
+    "id": "dmz-x01",
+    "name": "X01 Black Site floor map",
+    "map": "",
+    "kind": "DMZ",
+    "context": "Modern Warfare 4 · DMZ",
+    "route": "/dmz/x01",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Search both X01 floors by room, boss or grid. Find the Hajin elevator, encoders, Deep Vault and extraction options in Modern Warfare 4 DMZ."
+  },
+  {
     "id": "dmz-orders",
     "name": "DMZ Orders tracker",
     "map": "",
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Track Modern Warfare 4 DMZ Order tasks between matches. Ticks and counters are saved on this device."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Search Hajin and X01 Orders by page, task or location in Modern Warfare 4 DMZ. Ticks and counters are saved on this device."
   },
   {
     "id": "dmz-stash",
@@ -17663,7 +17672,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/stash",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ key tracker: every key and locked room with its Hajin room, place, grid square and confidence label. Mark keys held or used; marks are saved on this device."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Find rooms and map locations for Hajin keys and X01 keycards in Modern Warfare 4 DMZ. Track held and used keys on this device."
   },
   {
     "id": "dmz-intel",
@@ -17681,7 +17690,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/boss-board",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ Boss Board: where players report meeting Colossus, the Deathstalker, the tank and every Lieutenant on Hajin, with report counts, how to kill them and what they drop."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Find reported boss areas on Hajin and X01 in Modern Warfare 4 DMZ, including Lieutenants, Commanders and their possible drops."
   },
   {
     "id": "dmz-printer",
@@ -17708,7 +17717,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/intel/missions",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ missions in one list: Story Missions, Dynamic Ops, Side Ops and contracts, with sources and a confidence label."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ missions in one list: Story Missions, Dynamic Ops, Side Ops and contracts, with sources and deployment notes."
   },
   {
     "id": "dmz-intel-armory",
@@ -17717,7 +17726,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/intel/armory",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ weapons, contraband, equipment, consumables, backpacks and kits, each with sources and a confidence label."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ weapons, contraband, equipment, consumables, backpacks and kits, with sources and unlock details."
   },
   {
     "id": "dmz-intel-field-manual",
@@ -17744,7 +17753,7 @@
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/intel/all",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Every Modern Warfare 4 DMZ Intel entry on one page: filter by category or confidence label, or search names, details and sources."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Every Modern Warfare 4 DMZ Intel entry on one page: filter by category, or search names, details and sources."
   },
   {
     "id": "dmz-guide",
@@ -17757,12 +17766,12 @@
   },
   {
     "id": "dmz-gunsmith",
-    "name": "DMZ meta weapons",
+    "name": "DMZ launch rankings",
     "map": "",
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/gunsmith",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Modern Warfare 4 DMZ meta weapons: the guns players on Reddit recommend, side by side with guide-site tier lists, plus how to get each gun through Weapon Manuals, the Gunsmith and blueprints."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction An October snapshot of Modern Warfare 4 DMZ community rankings and the launch Gunsmith, with original sources and a link to later balance changes."
   },
   {
     "id": "dmz-briefing",
@@ -17847,7 +17856,7 @@
   },
   {
     "id": "dmz-briefing:unconfirmed",
-    "name": "Not confirmed yet",
+    "name": "Open questions",
     "map": "",
     "kind": "Section",
     "context": "Modern Warfare 4 · DMZ · How DMZ works",
@@ -18377,247 +18386,1075 @@
     "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction threat level zones low medium high critical extreme danger map"
   },
   {
+    "id": "dmz-x01:deep-vault",
+    "name": "Deep Vault",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · C2",
+    "route": "/dmz/x01?area=deep-vault#areas",
+    "keywords": "mw4 dmz x01 black site C2 Vault gate The gate leads down to separate numbered lab levels. Cards 106, 301 and 406 correspond to rooms inside. Room 202 uses a code. Blix is associated with the vault. The grid points to the approach, not the rooms below."
+  },
+  {
+    "id": "dmz-x01:supply-depot",
+    "name": "Supply Depot",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · F2",
+    "route": "/dmz/x01?area=supply-depot#areas",
+    "keywords": "mw4 dmz x01 black site F2 Encoder Look for a keycard encoder here. Bring an Encodable Blank Keycard and check the station menu for Executive Access. The Executive Room is in Admin Offices on the other floor."
+  },
+  {
+    "id": "dmz-x01:pump-station",
+    "name": "Pump Station",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · G3",
+    "route": "/dmz/x01?area=pump-station#areas",
+    "keywords": "mw4 dmz x01 black site G3 Floor change Use the Pump Station as a landmark near the generators. Players report an ascender here. Check the floor indicator before following an exit icon."
+  },
+  {
+    "id": "dmz-x01:medical-wing",
+    "name": "Medical Wing",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · C4",
+    "route": "/dmz/x01?area=medical-wing#areas",
+    "keywords": "mw4 dmz x01 black site C4 Emergency exit A Staff Emergency Exfil Keycard opens the shaft here. For the healing Order, collect separate items. Since Reloaded, picking the same drop up again no longer advances the counter."
+  },
+  {
+    "id": "dmz-x01:tech-lab",
+    "name": "Tech Lab",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · E4",
+    "route": "/dmz/x01?area=tech-lab#areas",
+    "keywords": "mw4 dmz x01 black site E4 Lift nearby Check containers inside the named lab for Orders. Look near the lab for a lift and the Logistics Tunnel. Wheelson patrols the tunnel and can move away from this area."
+  },
+  {
+    "id": "dmz-x01:bio-lab",
+    "name": "Bio Lab",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · F4",
+    "route": "/dmz/x01?area=bio-lab#areas",
+    "keywords": "mw4 dmz x01 black site F4 Page 4 The Bio Lab event is part of Racing the Hour. Check its timer early. The Deep Vault objective is a separate interaction below the gate."
+  },
+  {
+    "id": "dmz-x01:production-assembly",
+    "name": "Production Assembly",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · E5–F5",
+    "route": "/dmz/x01?area=production-assembly#areas",
+    "keywords": "mw4 dmz x01 black site E5–F5 Field printer Look upstairs on the west side for the field printer. The hidden stash for Explorer is on the north side. Reports use adjacent squares for the assembly area."
+  },
+  {
+    "id": "dmz-x01:data-center",
+    "name": "Data Center",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · H5",
+    "route": "/dmz/x01?area=data-center#areas",
+    "keywords": "mw4 dmz x01 black site H5 Encoder Tae-Hyun (Knuckle) is associated with the server rooms and the 106 card. Check the nearby encoder around I5 for Audit Officer Access. Look west towards Production Assembly for a lift."
+  },
+  {
+    "id": "dmz-x01:cargo-bay",
+    "name": "Cargo Bay",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · F2",
+    "route": "/dmz/x01?area=cargo-bay#areas",
+    "keywords": "mw4 dmz x01 black site F2 Emergency exit Look west of the bay for the emergency shaft near E2. It takes a Staff Emergency Exfil Keycard. The Control Room is nearby on this floor."
+  },
+  {
+    "id": "dmz-x01:control-room",
+    "name": "Control Room",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · G3",
+    "route": "/dmz/x01?area=control-room#areas",
+    "keywords": "mw4 dmz x01 black site G3 Surveillance Use the screens to recognise this room. Sight Seeing tracks its containers separately from the Main Warehouse. Stay inside the room for objectives that name it."
+  },
+  {
+    "id": "dmz-x01:admin-offices",
+    "name": "Admin Offices",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · C4–D5",
+    "route": "/dmz/x01?area=admin-offices#areas",
+    "keywords": "mw4 dmz x01 black site C4–D5 Executive Room Search the offices west of the warehouse for surveillance footage. The Executive Room is upstairs within the offices. Check its desk for the 406 card. Maps disagree on the exact door square."
+  },
+  {
+    "id": "dmz-x01:main-warehouse",
+    "name": "Main Warehouse",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · F4–F5",
+    "route": "/dmz/x01?area=main-warehouse#areas",
+    "keywords": "mw4 dmz x01 black site F4–F5 Audit Room nearby The Captain roams. Players have met him around the Main Warehouse and Logistics Tunnel. Search containers here for Sight Seeing. Check the southeast side for the Audit Room. Community maps differ by a square, so use the room sign to confirm."
+  },
+  {
+    "id": "dmz-x01:power-generators",
+    "name": "Power Generators",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · G3–H3",
+    "route": "/dmz/x01?area=power-generators#areas",
+    "keywords": "mw4 dmz x01 black site G3–H3 Both floors The generator complex spans floors on the east side. The emergency gate uses Wheelson’s Remote Module and a power sequence. Check the active objective before relying on this exit."
+  },
+  {
+    "id": "dmz-x01:motor-pool",
+    "name": "Motor Pool",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · E7–F7",
+    "route": "/dmz/x01?area=motor-pool#areas",
+    "keywords": "mw4 dmz x01 black site E7–F7 South lift Look among the vehicles for Chol-Min (The Wrench). His stash is reported in the Motor Pool area. Check south of the vehicles for the lift near F8."
+  },
+  {
     "id": "dmz-order:gear-up",
     "name": "Gear Up",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Equip a Weapon, a Backpack, an Armor Vest, and a Medkit from Your Stash"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 1",
+    "route": "/dmz/orders#order-gear-up",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 1 orders Equip a Weapon, a Backpack, an Armor Vest, and a Medkit from Your Stash"
   },
   {
     "id": "dmz-order:crack-shot",
     "name": "Crackshot",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Knock Down 3 Firing Range Targets"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 1",
+    "route": "/dmz/orders#order-crack-shot",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 1 orders Knock Down 3 Firing Range Targets"
   },
   {
     "id": "dmz-order:first-op",
     "name": "First Op",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Deploy to DMZ in Dynamic Ops"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 1",
+    "route": "/dmz/orders#order-first-op",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 1 orders Deploy to DMZ in Dynamic Ops"
   },
   {
     "id": "dmz-order:eye-in-the-sky",
     "name": "Eye in the Sky",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Commandeer a SAM Site Shoot Down a Chopper Carrying Cargo With a SAM Site Loot a Crate From a Downed Chopper"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 1/2",
+    "route": "/dmz/orders#order-eye-in-the-sky",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 1/2 orders Commandeer a SAM Site Shoot Down a Chopper Carrying Cargo With a SAM Site Loot a Crate From a Downed Chopper"
   },
   {
     "id": "dmz-order:watch-for-bumps",
     "name": "Watch for Bumps",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Steal an Enemy Vehicle Refuel and Repair a Vehicle at a Gas Station Run Over 7 Enemies in a Vehicle"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 1/2",
+    "route": "/dmz/orders#order-watch-for-bumps",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 1/2 orders Steal an Enemy Vehicle Refuel and Repair a Vehicle at a Gas Station Run Over 7 Enemies in a Vehicle"
   },
   {
     "id": "dmz-order:triangulation",
     "name": "Triangulation",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Place a Transmitter on Top of 2 Radio Towers Place a Transmitter on Top of La Grande Vie in Songdo Wharf"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 1/2",
+    "route": "/dmz/orders#order-triangulation",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 1/2 orders Place a Transmitter on Top of 2 Radio Towers Place a Transmitter on Top of La Grande Vie in Songdo Wharf"
   },
   {
     "id": "dmz-order:dead-battery",
     "name": "Dead Battery",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Print a DDOS Field Upgrade Disable 3 Enemy Vehicles or Drones With the DDOS Field Upgrade"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 2/2",
+    "route": "/dmz/orders#order-dead-battery",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 2/2 orders Print a DDOS Field Upgrade Disable 3 Enemy Vehicles or Drones With the DDOS Field Upgrade"
   },
   {
     "id": "dmz-order:death-from-above",
     "name": "Death From Above",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Trick a Drone With a Decoy Grenade Destroy 3 Drones Loot a Drone Motherboard From a Destroyed Drone"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 2/2",
+    "route": "/dmz/orders#order-death-from-above",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 2/2 orders Trick a Drone With a Decoy Grenade Destroy 3 Drones Loot a Drone Motherboard From a Destroyed Drone"
   },
   {
     "id": "dmz-order:operation-shopping-hacks",
     "name": "Operation Shopping Hacks",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Complete the Operation Shopping Hacks Story Mission"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Underground 2/2",
+    "route": "/dmz/orders#order-operation-shopping-hacks",
+    "keywords": "mw4 modern warfare 4 dmz hajin Underground 2/2 orders Complete the Operation Shopping Hacks Story Mission"
   },
   {
     "id": "dmz-order:operation-rewards",
     "name": "Operation Rewards",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Collect a Dynamic Op Phone in Cheongun Village Complete a Dynamic Op Loot a Dynamic Op Crate"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 4",
+    "route": "/dmz/orders#order-operation-rewards",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 4 orders Collect a Dynamic Op Phone in Cheongun Village Complete a Dynamic Op Loot a Dynamic Op Crate"
   },
   {
     "id": "dmz-order:preparation",
     "name": "Preparation",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Print a Medium Backpack Print a 2-Plate Armor Vest"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 4",
+    "route": "/dmz/orders#order-preparation",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 4 orders Print a Medium Backpack Print a 2-Plate Armor Vest"
   },
   {
     "id": "dmz-order:work-quietly",
     "name": "Work Quietly",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Gunsmith a Suppressor Onto a Weapon Print a Throwing Knife Kill 8 Enemies in a Row Without Being Damaged"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 4",
+    "route": "/dmz/orders#order-work-quietly",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 4 orders Gunsmith a Suppressor Onto a Weapon Print a Throwing Knife Kill 8 Enemies in a Row Without Being Damaged"
   },
   {
     "id": "dmz-order:hostile-force",
     "name": "Hostile Force",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Locate and Enter a Police Station Search 3 Containers in a Police Station Eliminate 5 Soldiers While Inside a Police Station"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 1/2",
+    "route": "/dmz/orders#order-hostile-force",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 1/2 orders Locate and Enter a Police Station Search 3 Containers in a Police Station Eliminate 5 Soldiers While Inside a Police Station"
   },
   {
     "id": "dmz-order:robbery",
     "name": "Robbery",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Open a Safe (Often Found in Compounds and Locked Spaces) Extract $5,000 Total Backpack and Loadout Value"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 1/2",
+    "route": "/dmz/orders#order-robbery",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 1/2 orders Open a Safe (Often Found in Compounds and Locked Spaces) Extract $5,000 Total Backpack and Loadout Value"
   },
   {
     "id": "dmz-order:execute-intel",
     "name": "Execute Intel",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Hack a UAV Tower in Deadtown Kill 5 NK Soldiers Pinged by a UAV Tower Loot Counterfeit Cash Dropped by Pinged NK Soldiers"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 1/2",
+    "route": "/dmz/orders#order-execute-intel",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 1/2 orders Hack a UAV Tower in Deadtown Kill 5 NK Soldiers Pinged by a UAV Tower Loot Counterfeit Cash Dropped by Pinged NK Soldiers"
   },
   {
     "id": "dmz-order:suit-breach",
     "name": "Suit Breach",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Kill 15 Enemies in Hazmat Suits (Often Found in Irradiated Areas)"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 2/2",
+    "route": "/dmz/orders#order-suit-breach",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 2/2 orders Kill 15 Enemies in Hazmat Suits (Often Found in Irradiated Areas)"
   },
   {
     "id": "dmz-order:eyes-everywhere",
     "name": "Eyes Everywhere",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Print a Recon Drone Mark 10 Enemies in the Heavenly Luck Casino With a Recon Drone"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 2/2",
+    "route": "/dmz/orders#order-eyes-everywhere",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 2/2 orders Print a Recon Drone Mark 10 Enemies in the Heavenly Luck Casino With a Recon Drone"
   },
   {
     "id": "dmz-order:operation-silent-ledger",
     "name": "Operation Silent Ledger",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Complete the Operation Silent Ledger Story Mission"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Counterfeit 2/2",
+    "route": "/dmz/orders#order-operation-silent-ledger",
+    "keywords": "mw4 modern warfare 4 dmz hajin Counterfeit 2/2 orders Complete the Operation Silent Ledger Story Mission"
   },
   {
     "id": "dmz-order:recognition",
     "name": "Recognition",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Kill 15 Enemies With an Unsuppressed Weapon in a High Threat Level Location"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 7",
+    "route": "/dmz/orders#order-recognition",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 7 orders Kill 15 Enemies With an Unsuppressed Weapon in a High Threat Level Location"
   },
   {
     "id": "dmz-order:radiation-station",
     "name": "Radiation Station",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Locate a Fire Station Loot 3 Gas Masks or Radiation Pill Bottles Search 5 Containers While in Radiation"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 7",
+    "route": "/dmz/orders#order-radiation-station",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 7 orders Locate a Fire Station Loot 3 Gas Masks or Radiation Pill Bottles Search 5 Containers While in Radiation"
   },
   {
     "id": "dmz-order:healer",
     "name": "Healer",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Track the Medkit Recipe in the 3D Printer Print a Medkit"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 7",
+    "route": "/dmz/orders#order-healer",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 7 orders Track the Medkit Recipe in the 3D Printer Print a Medkit"
   },
   {
     "id": "dmz-order:hunter",
     "name": "Hunter",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Locate and Climb a Hunt Lieutenant Tower Use the Terminal at the Top to Locate the Nearest Lieutenant"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 1/2",
+    "route": "/dmz/orders#order-hunter",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 1/2 orders Locate and Climb a Hunt Lieutenant Tower Use the Terminal at the Top to Locate the Nearest Lieutenant"
   },
   {
     "id": "dmz-order:triage-protocol",
     "name": "Triage Protocol",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Head to a Clinic Loot a Bandage Loot 30 Chemicals"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 1/2",
+    "route": "/dmz/orders#order-triage-protocol",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 1/2 orders Head to a Clinic Loot a Bandage Loot 30 Chemicals"
   },
   {
     "id": "dmz-order:no-one-left",
     "name": "No One Left",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Clear a Compound Loot Dropped Medical Extraction Intel Found After Clearing a Compound"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 1/2",
+    "route": "/dmz/orders#order-no-one-left",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 1/2 orders Clear a Compound Loot Dropped Medical Extraction Intel Found After Clearing a Compound"
   },
   {
     "id": "dmz-order:blindness",
     "name": "Blindness",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Print 4 Flash Grenades Kill 8 Flashed Enemies"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 2/2",
+    "route": "/dmz/orders#order-blindness",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 2/2 orders Print 4 Flash Grenades Kill 8 Flashed Enemies"
   },
   {
     "id": "dmz-order:payment-due",
     "name": "Payment Due",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Collect a Dynamic Op Phone Earn $11,500 Cash From Completing Dynamic Ops"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 2/2",
+    "route": "/dmz/orders#order-payment-due",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 2/2 orders Collect a Dynamic Op Phone Earn $11,500 Cash From Completing Dynamic Ops"
   },
   {
     "id": "dmz-order:operation-critical-extraction",
     "name": "Operation Critical Extraction",
     "map": "",
     "kind": "DMZ Order",
-    "context": "Modern Warfare 4 · DMZ · Orders tracker",
-    "route": "/dmz/orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction orders Complete the Operation Critical Extraction Story Mission"
+    "context": "Modern Warfare 4 · DMZ · Hajin · Human Intel 2/2",
+    "route": "/dmz/orders#order-operation-critical-extraction",
+    "keywords": "mw4 modern warfare 4 dmz hajin Human Intel 2/2 orders Complete the Operation Critical Extraction Story Mission"
+  },
+  {
+    "id": "dmz-order:crashed-crate",
+    "name": "Crashed Crate",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 10",
+    "route": "/dmz/orders#order-crashed-crate",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 10 orders Retrieve 3 Lost Supply Drops. Finish a Loot Radio Tower Side Op."
+  },
+  {
+    "id": "dmz-order:surprise-me",
+    "name": "Surprise Me",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 10",
+    "route": "/dmz/orders#order-surprise-me",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 10 orders Finish 5 Dynamic Ops. Finish a Story Mission launched through Random Mission Deploy."
+  },
+  {
+    "id": "dmz-order:healer-page-10",
+    "name": "Healer",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 10",
+    "route": "/dmz/orders#order-healer-page-10",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 10 orders Print or extract 3 Reactive Metals. Extract a total of 30 Metals. Print an Armor Box."
+  },
+  {
+    "id": "dmz-order:information-power",
+    "name": "Information Power",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 11",
+    "route": "/dmz/orders#order-information-power",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 11 orders Buy Lieutenant intel at the FOB Boss Board. Defeat a Lieutenant during a deployment."
+  },
+  {
+    "id": "dmz-order:arms-deal",
+    "name": "Arms Deal",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 11",
+    "route": "/dmz/orders#order-arms-deal",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 11 orders Purchase a gun from the Gunsmith. Use the Gunsmith to fit at least 3 attachments to a weapon."
+  },
+  {
+    "id": "dmz-order:friendly-face",
+    "name": "Friendly Face",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 11",
+    "route": "/dmz/orders#order-friendly-face",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 11 orders Choose Request Truce on the ping wheel."
+  },
+  {
+    "id": "dmz-order:im-over-here",
+    "name": "I'm Over Here",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 1/2",
+    "route": "/dmz/orders#order-im-over-here",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 1/2 orders Use an Inflatable Decoy to distract a drone. Destroy 8 Combat Drones. Destroy 3 Heavy Combat Drones."
+  },
+  {
+    "id": "dmz-order:worth-every-penny",
+    "name": "Worth Every Penny",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 1/2",
+    "route": "/dmz/orders#order-worth-every-penny",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 1/2 orders Buy a weapon at the FOB Vendor. Defeat 50 enemies with a Rare or higher-rarity weapon."
+  },
+  {
+    "id": "dmz-order:no-time-the-grid",
+    "name": "No Time",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 1/2",
+    "route": "/dmz/orders#order-no-time-the-grid",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 1/2 orders Finish a Dynamic Op in less than 8 minutes."
+  },
+  {
+    "id": "dmz-order:opulent",
+    "name": "Opulent",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 2/2",
+    "route": "/dmz/orders#order-opulent",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 2/2 orders Complete 6 Side Ops in one deployment."
+  },
+  {
+    "id": "dmz-order:civil-service",
+    "name": "Civil Service",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 2/2",
+    "route": "/dmz/orders#order-civil-service",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 2/2 orders Enter NuriGO Mall. Locate City Hall near NuriGO Mall. Take the Financial Ledger Fragments from the second floor of City Hall and exfil with them."
+  },
+  {
+    "id": "dmz-order:operation-grid-assault",
+    "name": "Operation Grid Assault",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · The Grid 2/2",
+    "route": "/dmz/orders#order-operation-grid-assault",
+    "keywords": "mw4 modern warfare 4 dmz hajin The Grid 2/2 orders Complete the Operation Grid Assault Story Mission."
+  },
+  {
+    "id": "dmz-order:lethal-tools",
+    "name": "Lethal Tools",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 14",
+    "route": "/dmz/orders#order-lethal-tools",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 14 orders Print 6 Lethals. Eliminate 13 enemy soldiers using Lethals."
+  },
+  {
+    "id": "dmz-order:committed",
+    "name": "Committed",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 14",
+    "route": "/dmz/orders#order-committed",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 14 orders Exfil once the radiation begins spreading."
+  },
+  {
+    "id": "dmz-order:nothing-is-secure",
+    "name": "Nothing Is Secure",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 14",
+    "route": "/dmz/orders#order-nothing-is-secure",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 14 orders Open 4 safes. Exfil with $20,000 in combined backpack and loadout value."
+  },
+  {
+    "id": "dmz-order:fire-insurance",
+    "name": "Fire Insurance",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 15",
+    "route": "/dmz/orders#order-fire-insurance",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 15 orders Print 5 Thermite Lethals. Stick Thermite to 5 enemy-occupied vehicles."
+  },
+  {
+    "id": "dmz-order:quiet",
+    "name": "Quiet",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 15",
+    "route": "/dmz/orders#order-quiet",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 15 orders Search 10 containers in The Grid without getting hurt."
+  },
+  {
+    "id": "dmz-order:mechanic",
+    "name": "Mechanic",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 15",
+    "route": "/dmz/orders#order-mechanic",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 15 orders Repair a Radar Truck. Defeat 19 enemies marked by the Radar Truck."
+  },
+  {
+    "id": "dmz-order:goliath",
+    "name": "Goliath",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 1/2",
+    "route": "/dmz/orders#order-goliath",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 1/2 orders Hit the Colossus with Thermite or a Drill Charge. Hit the Colossus with a Shock Stick."
+  },
+  {
+    "id": "dmz-order:click-boom",
+    "name": "Click, Boom",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 1/2",
+    "route": "/dmz/orders#order-click-boom",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 1/2 orders Print 5 C4 Charges. Eliminate 12 armored enemies using C4. Eliminate 5 enemies in a single C4 detonation."
+  },
+  {
+    "id": "dmz-order:navigate-with-care",
+    "name": "Navigate With Care",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 1/2",
+    "route": "/dmz/orders#order-navigate-with-care",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 1/2 orders Purchase the Polaris Dagor A1 infil option. Clear a North Korean Convoy. Recover the convoy’s Chemical Components and exfil with them."
+  },
+  {
+    "id": "dmz-order:jail-break",
+    "name": "Jail Break",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 2/2",
+    "route": "/dmz/orders#order-jail-break",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 2/2 orders Defeat 15 enemies within the 14th Political Prison. Destroy a Reinforcement Helicopter. Defeat 10 enemies inside the Citadel."
+  },
+  {
+    "id": "dmz-order:keep-out",
+    "name": "Keep Out",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 2/2",
+    "route": "/dmz/orders#order-keep-out",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 2/2 orders Defeat 3 Lieutenants. Loot a Lieutenant Key. Enter a Lieutenant room and loot the Lieutenant’s gun."
+  },
+  {
+    "id": "dmz-order:operation-iron-citadel",
+    "name": "Operation Iron Citadel",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Hornet's Nest 2/2",
+    "route": "/dmz/orders#order-operation-iron-citadel",
+    "keywords": "mw4 modern warfare 4 dmz hajin Hornet's Nest 2/2 orders Complete the Operation Iron Citadel Story Mission."
+  },
+  {
+    "id": "dmz-order:how-bulletproof",
+    "name": "How Bulletproof?",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 18",
+    "route": "/dmz/orders#order-how-bulletproof",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 18 orders Defeat 30 enemy soldiers. Defeat 15 armored soldiers. Defeat 5 Lieutenants."
+  },
+  {
+    "id": "dmz-order:abandoned",
+    "name": "Abandoned",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 18",
+    "route": "/dmz/orders#order-abandoned",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 18 orders Enter the underground area beneath NuriGO Mall. Destroy 10 K9s. Exfil with 3 Pristine K9 Battery Cores."
+  },
+  {
+    "id": "dmz-order:locksmith",
+    "name": "Locksmith",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 18",
+    "route": "/dmz/orders#order-locksmith",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 18 orders Loot 5 keys. Unlock 3 locked rooms."
+  },
+  {
+    "id": "dmz-order:avionics",
+    "name": "Avionics",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 19",
+    "route": "/dmz/orders#order-avionics",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 19 orders Print or extract 5 Electronic Sensors. Exfil with a Structural Alloy. Print a UAV at the FOB."
+  },
+  {
+    "id": "dmz-order:philanthropist",
+    "name": "Philanthropist",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 19",
+    "route": "/dmz/orders#order-philanthropist",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 19 orders Finish the current weekly Random Mission Deploy challenge."
+  },
+  {
+    "id": "dmz-order:multi-talented",
+    "name": "Multi-Talented",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 19",
+    "route": "/dmz/orders#order-multi-talented",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 19 orders Capture 6 SAM Sites. Open 12 Supply Drops. Clear 4 compounds."
+  },
+  {
+    "id": "dmz-order:ears-everywhere",
+    "name": "Ears Everywhere",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 20",
+    "route": "/dmz/orders#order-ears-everywhere",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 20 orders Enter Cheonwang Peak Array. Hack the broadcast system upstairs in the DBN TV Building at Cheonwang Peak Array. Collect the Encrypted Voice Logs from the hacked system."
+  },
+  {
+    "id": "dmz-order:the-vault-hajin",
+    "name": "The Vault",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 20",
+    "route": "/dmz/orders#order-the-vault-hajin",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 20 orders Enter either Hanex branch at Cheongun Village or Wolves Stadium. Restore power to the branch’s vault controls. Enter the vault."
+  },
+  {
+    "id": "dmz-order:massive-damage",
+    "name": "Massive Damage",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 20",
+    "route": "/dmz/orders#order-massive-damage",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 20 orders Use DDOS on the tank until its reactive armor goes offline. Hit the tank with a rocket. Destroy the tank."
+  },
+  {
+    "id": "dmz-order:hard-carry",
+    "name": "Hard Carry",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 21",
+    "route": "/dmz/orders#order-hard-carry",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 21 orders Print or extract 2 Nylon Laminate. Exfil with 5 Structural Alloy. Print a Large Backpack."
+  },
+  {
+    "id": "dmz-order:stalking-the-stalker",
+    "name": "Stalking the Stalker",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 21",
+    "route": "/dmz/orders#order-stalking-the-stalker",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 21 orders Use a SAM Site to destroy 3 Deathstalkers. Destroy a Deathstalker with a launcher. Use DDOS on a Deathstalker."
+  },
+  {
+    "id": "dmz-order:operation-fallen-ember",
+    "name": "Operation Fallen Ember",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 21",
+    "route": "/dmz/orders#order-operation-fallen-ember",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 21 orders Complete Operation Fallen Ember."
+  },
+  {
+    "id": "dmz-order:drc",
+    "name": "DRC",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 22",
+    "route": "/dmz/orders#order-drc",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 22 orders Loot a DRC Weapon Locker at the Chang-san Air Base Armory, Haneul Nuclear Reactor, or NuriGO Mall Labs."
+  },
+  {
+    "id": "dmz-order:unstoppable",
+    "name": "Unstoppable",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 22",
+    "route": "/dmz/orders#order-unstoppable",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 22 orders Defeat 10 Commanders. Defeat 15 Lieutenants. Exfil with 5 Lieutenant Dog Tags."
+  },
+  {
+    "id": "dmz-order:astronaut",
+    "name": "Astronaut",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 22",
+    "route": "/dmz/orders#order-astronaut",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 22 orders Loot 21 containers inside radiation without taking radiation damage. Extract 3 times aboard the white final-exfil helicopter."
+  },
+  {
+    "id": "dmz-order:rule-of-three",
+    "name": "Rule of Three",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 23",
+    "route": "/dmz/orders#order-rule-of-three",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 23 orders Print or extract 2 Ballistic Fabric. Exfil with 5 Nylon Cloth. Print a three-plate carrier."
+  },
+  {
+    "id": "dmz-order:temp-job",
+    "name": "Temp Job",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 23",
+    "route": "/dmz/orders#order-temp-job",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 23 orders Complete 40 Side Ops."
+  },
+  {
+    "id": "dmz-order:no-time-page-23",
+    "name": "No Time",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 23",
+    "route": "/dmz/orders#order-no-time-page-23",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 23 orders Complete 4 Dynamic Ops in one deployment."
+  },
+  {
+    "id": "dmz-order:high-quality-loot",
+    "name": "High Quality Loot",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 24",
+    "route": "/dmz/orders#order-high-quality-loot",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 24 orders Extract 2 Weapon Manuals. Extract 4 Recipes. Extract an Ultra weapon."
+  },
+  {
+    "id": "dmz-order:you-wont-see-me",
+    "name": "You Won't See Me",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 24",
+    "route": "/dmz/orders#order-you-wont-see-me",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 24 orders Build a sniper rifle with at least 5 attachments at the Gunsmith. Defeat 100 enemies with a sniper rifle carrying at least 5 attachments."
+  },
+  {
+    "id": "dmz-order:upper-class",
+    "name": "Upper Class",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · Hajin · Page 24",
+    "route": "/dmz/orders#order-upper-class",
+    "keywords": "mw4 modern warfare 4 dmz hajin Page 24 orders Earn $250,000 by completing Dynamic Ops or Story Missions."
+  },
+  {
+    "id": "dmz-order:x01-fresh-start",
+    "name": "Fresh Start",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 1/5",
+    "route": "/dmz/orders#order-x01-fresh-start",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 1/5 orders Enter X01 from the FOB Deploy menu or the Hajin transfer."
+  },
+  {
+    "id": "dmz-order:x01-sight-seeing",
+    "name": "Sight Seeing",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 1/5",
+    "route": "/dmz/orders#order-x01-sight-seeing",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 1/5 orders Search 5 unopened containers in the Main Warehouse. Search 5 unopened containers in the Control Room."
+  },
+  {
+    "id": "dmz-order:x01-first-win",
+    "name": "First Win",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 1/5",
+    "route": "/dmz/orders#order-x01-first-win",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 1/5 orders Extract from X01 successfully."
+  },
+  {
+    "id": "dmz-order:x01-explorer",
+    "name": "Explorer",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 2/5",
+    "route": "/dmz/orders#order-x01-explorer",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 2/5 orders Locate the hidden stash in Production Assembly. Search 5 unopened containers in the TECH Lab."
+  },
+  {
+    "id": "dmz-order:x01-crafting-material",
+    "name": "Crafting Material",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 2/5",
+    "route": "/dmz/orders#order-x01-crafting-material",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 2/5 orders Visit the X01 3D Printer. Visit any Keycard Encoder Station in X01."
+  },
+  {
+    "id": "dmz-order:x01-video-footage",
+    "name": "Video Footage",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 2/5",
+    "route": "/dmz/orders#order-x01-video-footage",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 2/5 orders Use the surveillance room monitors to search for Ri’s video footage."
+  },
+  {
+    "id": "dmz-order:x01-streaming-service-1",
+    "name": "Streaming Service Ep. 1",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 3/5",
+    "route": "/dmz/orders#order-x01-streaming-service-1",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 3/5 orders Intercept Ri’s feed at the marked console in the Control Room. Defeat 10 enemies in the Control Room."
+  },
+  {
+    "id": "dmz-order:x01-streaming-service-2",
+    "name": "Streaming Service Ep. 2",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 3/5",
+    "route": "/dmz/orders#order-x01-streaming-service-2",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 3/5 orders Intercept Ri’s feed at the marked console in the Medical Wing. Loot 10 healing items in the Medical Wing."
+  },
+  {
+    "id": "dmz-order:x01-streaming-service-3",
+    "name": "Streaming Service Ep. 3",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 3/5",
+    "route": "/dmz/orders#order-x01-streaming-service-3",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 3/5 orders Use the marked Data Center terminal to obtain Ri’s video log. Destroy 3 robot dogs in X01."
+  },
+  {
+    "id": "dmz-order:x01-racing-the-hour",
+    "name": "Racing the Hour",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 4/5",
+    "route": "/dmz/orders#order-x01-racing-the-hour",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 4/5 orders Use the canister chamber controls to override the release in the Bio Lab."
+  },
+  {
+    "id": "dmz-order:x01-the-vault",
+    "name": "The Vault",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 4/5",
+    "route": "/dmz/orders#order-x01-the-vault",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 4/5 orders Eliminate The Captain in X01. Pick up the X01 Vault Access Keycard by The Captain’s body."
+  },
+  {
+    "id": "dmz-order:x01-complete-defusal",
+    "name": "Complete Defusal",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 4/5",
+    "route": "/dmz/orders#order-x01-complete-defusal",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 4/5 orders Enter through the X01 Deep Vault gate. Use the Neutralize Bioweapon interaction in the core room. Defeat Blix inside the Deep Vault."
+  },
+  {
+    "id": "dmz-order:x01-door-opener",
+    "name": "Door Opener",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 5/5",
+    "route": "/dmz/orders#order-x01-door-opener",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 5/5 orders Destroy the Wheelson in the Logistics Tunnel. Shut off X01 power from the Power Generators."
+  },
+  {
+    "id": "dmz-order:x01-water-wading",
+    "name": "Water Wading",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 5/5",
+    "route": "/dmz/orders#order-x01-water-wading",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 5/5 orders Enter the flooded barracks under Supply Depot after cutting power. Collect the Super User Data Access Keycard and extract with it."
+  },
+  {
+    "id": "dmz-order:x01-source-code",
+    "name": "Source Code",
+    "map": "",
+    "kind": "DMZ Order",
+    "context": "Modern Warfare 4 · DMZ · X01 · X01 5/5",
+    "route": "/dmz/orders#order-x01-source-code",
+    "keywords": "mw4 modern warfare 4 dmz x01 X01 5/5 orders Interact with all 3 code terminals in the Data Center dark room, then exfil in the same match."
+  },
+  {
+    "id": "dmz-intel:neutral-and-contested",
+    "name": "Neutral and Contested deployments",
+    "map": "",
+    "kind": "Mechanic",
+    "context": "Modern Warfare 4 · DMZ · Intel · Rules of the zone",
+    "route": "/dmz/intel/field-manual#intel-neutral-and-contested",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone hajin offers neutral contested pvpve story missions choice dynamic free roam orders side available both always including after"
+  },
+  {
+    "id": "dmz-intel:scavenger-bonus",
+    "name": "Scavenger Bonus",
+    "map": "",
+    "kind": "Economy",
+    "context": "Modern Warfare 4 · DMZ · Intel · Cash and progression",
+    "route": "/dmz/intel/field-manual#intel-scavenger-bonus",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel cash and progression failed extraction still cash based value loot collected time spent deployment story missions excluded"
+  },
+  {
+    "id": "dmz-intel:x01-exfil",
+    "name": "X01 extraction",
+    "map": "",
+    "kind": "Mechanic",
+    "context": "Modern Warfare 4 · DMZ · Intel · Infil and exfil",
+    "route": "/dmz/intel/field-manual#intel-x01-exfil",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel infil and exfil underground extraction routes including lifts season reloaded changed deep vault exit sequence what happens after core room breached"
+  },
+  {
+    "id": "dmz-intel:commander-the-captain",
+    "name": "The Captain",
+    "map": "",
+    "kind": "Boss",
+    "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
+    "route": "/dmz/boss-board#intel-commander-the-captain",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses commander with heavy armor elite escort moving encounter gameplay reports place around main warehouse logistics tunnel"
+  },
+  {
+    "id": "dmz-intel:wheelson-commander",
+    "name": "Wheelson Commander",
+    "map": "",
+    "kind": "Boss",
+    "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
+    "route": "/dmz/boss-board#intel-wheelson-commander",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses autonomous commander patrols logistics tunnel encounter connected flooded room below supply depot"
+  },
+  {
+    "id": "dmz-intel:lieutenant-tae-hyun",
+    "name": "Tae-Hyun (Knuckle)",
+    "map": "",
+    "kind": "Lieutenant",
+    "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
+    "route": "/dmz/boss-board#intel-lieutenant-tae-hyun",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses lieutenant seen dark server room data center source code order sends into same"
+  },
+  {
+    "id": "dmz-intel:lieutenant-chol-min",
+    "name": "Chol-Min (The Wrench)",
+    "map": "",
+    "kind": "Lieutenant",
+    "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
+    "route": "/dmz/boss-board#intel-lieutenant-chol-min",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses lieutenant encountered motor pool nearby stash room separate locked location"
+  },
+  {
+    "id": "dmz-intel:lieutenant-blix",
+    "name": "Blix",
+    "map": "",
+    "kind": "Lieutenant",
+    "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
+    "route": "/dmz/boss-board#intel-lieutenant-blix",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses lieutenant encountered inside deep vault appearance vary between deployments complete defusal page asks defeat"
+  },
+  {
+    "id": "dmz-intel:lost-crashed-drone",
+    "name": "Lost Crashed Drone",
+    "map": "",
+    "kind": "Side Op",
+    "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
+    "route": "/dmz/intel/missions#intel-lost-crashed-drone",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions salvage marked wreck downed drone recorded hajin gameplay documents optional activity"
+  },
+  {
+    "id": "dmz-intel:loot-radio-tower",
+    "name": "Loot Radio Tower",
+    "map": "",
+    "kind": "Side Op",
+    "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
+    "route": "/dmz/intel/missions#intel-loot-radio-tower",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions look active tower marked smoke climb exterior open crate this completes crashed order task"
+  },
+  {
+    "id": "dmz-intel:x01-supply-depot-side-op",
+    "name": "Supply Depot power objective",
+    "map": "",
+    "kind": "Side Op",
+    "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
+    "route": "/dmz/intel/missions#intel-x01-supply-depot-side-op",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions flooded underside supply depot linked wheelson encounter reloaded version players report completing power objective before crossing water"
+  },
+  {
+    "id": "dmz-intel:x01-field-printer",
+    "name": "X01 field 3D Printer",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-field-printer",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting field printer sits mezzanine west side production assembly grid uses ingredients your backpack"
+  },
+  {
+    "id": "dmz-intel:field-loot-by-container",
+    "name": "Where to look for materials and gear",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-field-loot-by-container",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting container cues printer ingredient locations view loot changes between deployments"
+  },
+  {
+    "id": "dmz-intel:argonaut-armor",
+    "name": "Argonaut Armor",
+    "map": "",
+    "kind": "Fire Support",
+    "context": "Modern Warfare 4 · DMZ · Intel · Weapons and gear",
+    "route": "/dmz/intel/armory#intel-argonaut-armor",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel weapons and gear argonaut armor available december patch fixed radiation blockers while wearing infinity ward separate with stims damaging active"
+  },
+  {
+    "id": "dmz-intel:season-1-reloaded",
+    "name": "Season 1 Reloaded",
+    "map": "",
+    "kind": "Date",
+    "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
+    "route": "/dmz/intel/status#intel-season-1-reloaded",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons hajin gained neutral deployments december stayed contested reloaded changed deep vault exit sequence increased supply depot electrical damage"
+  },
+  {
+    "id": "dmz-intel:threat-briefing-deathstalker",
+    "name": "Threat Briefing: Deathstalker",
+    "map": "",
+    "kind": "Event",
+    "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
+    "route": "/dmz/intel/status#intel-threat-briefing-deathstalker",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons hajin recover agentic targeting core from deathstalker wreck extract with across multiple deployments tenth successful extraction earns advanced"
+  },
+  {
+    "id": "dmz-intel:x01-resupply-run",
+    "name": "Resupply Run: X01",
+    "map": "",
+    "kind": "Event",
+    "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
+    "route": "/dmz/intel/status#intel-x01-resupply-run",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons scheduled supply event gather requested items complete requests advanced sere"
+  },
+  {
+    "id": "dmz-intel:reloaded-order-progress-reset",
+    "name": "Partial Order progress resetting",
+    "map": "",
+    "kind": "Known issue",
+    "context": "Modern Warfare 4 · DMZ · Intel · Known issues",
+    "route": "/dmz/intel/status#intel-reloaded-order-progress-reset",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel known issues infinity ward fixed issue where some partially completed orders could lose progress between deployments"
   },
   {
     "id": "dmz-intel:deployment-options",
@@ -18626,7 +19463,7 @@
     "kind": "Mechanic",
     "context": "Modern Warfare 4 · DMZ · Intel · Rules of the zone",
     "route": "/dmz/intel/field-manual#intel-deployment-options",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone each deployment starts choosing story missions replayable narrative dynamic operations drop straight into generated cash free roam mission"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone hajin offers story missions neutral lets select dynamic free roam contested deploys into session whether enter from"
   },
   {
     "id": "dmz-intel:ready-up-menu",
@@ -18644,7 +19481,7 @@
     "kind": "Mechanic",
     "context": "Modern Warfare 4 · DMZ · Intel · Rules of the zone",
     "route": "/dmz/intel/field-manual#intel-squads-squad-fill-and-solo-play",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone deploy solo with squad fill matchmaking puts other players which recommended have group"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone deploy solo with squad neutral fill squad-size priority contested matchmaking still tries group solos duos trios equivalent squads"
   },
   {
     "id": "dmz-intel:free-loadout",
@@ -18797,7 +19634,7 @@
     "kind": "Mechanic",
     "context": "Modern Warfare 4 · DMZ · Intel · Rules of the zone",
     "route": "/dmz/intel/field-manual#intel-lobby-size-and-spawns",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone matches hold players squads three"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel rules of the zone launch coverage estimated players hajin since reloaded neutral contested deployments have separate squad-fill behavior"
   },
   {
     "id": "dmz-intel:match-length",
@@ -19083,855 +19920,855 @@
     "name": "Hajin Exclusion Zone",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=14th-political-prison#intel-hajin-exclusion-zone",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin sits where russia korean peninsula meet largest call duty environments built major pois over named locations former"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin sits where russia korean peninsula meet largest call duty environments built major pois over named locations former"
   },
   {
     "id": "dmz-intel:14th-political-prison",
     "name": "14th Political Prison",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=14th-political-prison#intel-14th-political-prison",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations huge walled prison cleared plateau north korean wilderness with corner watchtowers south gate checkpoint barracks east construction side"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations huge walled prison cleared plateau north korean wilderness with corner watchtowers south gate checkpoint barracks east construction side"
   },
   {
     "id": "dmz-intel:chang-san-air-base",
     "name": "Chang-san Air Base",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=chang-san-air-base#intel-chang-san-air-base",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations heavily guarded base into granite hillside with hospital helipad runway barracks depots command building above bunker network larger"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations heavily guarded base into granite hillside with hospital helipad runway barracks depots command building above bunker network larger"
   },
   {
     "id": "dmz-intel:deadtown",
     "name": "Deadtown",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=deadtown#intel-deadtown",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations abandoned farming town taken over military between toxic rivers with sewers under buildings re-education centers heart clinic station"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations abandoned farming town taken over military between toxic rivers with sewers under buildings re-education centers heart clinic station"
   },
   {
     "id": "dmz-intel:imjin-farmland",
     "name": "Imjin Farmland",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-imjin-farmland",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations open floodplain rice fields waterways rail lines border dominated large mill with warehouses long sightlines little cover favor"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations open floodplain rice fields waterways rail lines border dominated large mill with warehouses long sightlines little cover favor"
   },
   {
     "id": "dmz-intel:cheongun-village",
     "name": "Cheongun Village",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-cheongun-village",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations most northerly former-sk area riverside village split border posts toward russia with expressway south multi-floor heavenly luck casino"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations most northerly former-sk area riverside village split border posts toward russia with expressway south multi-floor heavenly luck casino"
   },
   {
     "id": "dmz-intel:mirae-general-hospital",
     "name": "Mirae General Hospital",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=mirae-general-hospital#intel-mirae-general-hospital",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin's main hospital next train station near grid mall with triage tents temporary barracks outside color-coded wards inside"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin's main hospital next train station near grid mall with triage tents temporary barracks outside color-coded wards inside"
   },
   {
     "id": "dmz-intel:cheonwang-peak-array",
     "name": "Cheonwang Peak Array",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheonwang-peak-array#intel-cheonwang-peak-array",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin's largest telecom array station summit south korean wilderness enemy barracks known safe three safes that need plus"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin's largest telecom array station summit south korean wilderness enemy barracks known safe three safes that need plus"
   },
   {
     "id": "dmz-intel:haneul-nuclear-reactor",
     "name": "Haneul Nuclear Reactor",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=haneul-nuclear-reactor#intel-haneul-nuclear-reactor",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations breached nuclear plant under lingering radioactive cloud entry requires protective gear mask breach centers containment block across reactor"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations breached nuclear plant under lingering radioactive cloud entry requires protective gear mask breach centers containment block across reactor"
   },
   {
     "id": "dmz-intel:nurigo-mall",
     "name": "NuriGO Mall",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-mall#intel-nurigo-mall",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations shopping district with police station clinic city hall han-go korean monorail courtyard pavilion light wells elevator leads down"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations shopping district with police station clinic city hall han-go korean monorail courtyard pavilion light wells elevator leads down"
   },
   {
     "id": "dmz-intel:the-grid",
     "name": "The Grid",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=the-grid#intel-the-grid",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified business district behind steel razor-wire wall from donpyeong gate past hanex bank tower hajin's tallest building red-roofed"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified business district behind steel razor-wire wall from donpyeong gate past hanex bank tower hajin's tallest building red-roofed"
   },
   {
     "id": "dmz-intel:songdo-wharf",
     "name": "Songdo Wharf",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=songdo-wharf#intel-songdo-wharf",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations coastal district between reactor river's south fork with working train monorail lines signs amphibious landing includes grande tower"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations coastal district between reactor river's south fork with working train monorail lines signs amphibious landing includes grande tower"
   },
   {
     "id": "dmz-intel:wolves-stadium",
     "name": "Wolves Stadium",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=wolves-stadium#intel-wolves-stadium",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations ruined home ground wolves baseball team with stadium station deserted open-air theatre north nearby police bank northern edge"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations ruined home ground wolves baseball team with stadium station deserted open-air theatre north nearby police bank northern edge"
   },
   {
     "id": "dmz-intel:hajin-river-heights",
     "name": "Hajin River Heights",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=hajin-river-heights#intel-hajin-river-heights",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations battered residential district rising toward river's south fork long green bridge apartment block compound echo jinseo park towers"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations battered residential district rising toward river's south fork long green bridge apartment block compound echo jinseo park towers"
   },
   {
     "id": "dmz-intel:hajin-river",
     "name": "Hajin River",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=songdo-wharf#intel-hajin-river",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin's main river rises western mountains splits into north south branches before reaching near reactor songdo wharf"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin's main river rises western mountains splits into north south branches before reaching near reactor songdo wharf"
   },
   {
     "id": "dmz-intel:tong-il-village",
     "name": "Tong-il Village",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=tong-il-village#intel-tong-il-village",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations farming village river's northern delta floodplain marked large statue former leader"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations farming village river's northern delta floodplain marked large statue former leader"
   },
   {
     "id": "dmz-intel:revolution-dam",
     "name": "Revolution Dam",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=revolution-dam#intel-revolution-dam",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations intact guarded strong military police presence northwest tong-il village"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations intact guarded strong military police presence northwest tong-il village"
   },
   {
     "id": "dmz-intel:pyonghwa-village",
     "name": "Pyonghwa Village",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=pyonghwa-village#intel-pyonghwa-village",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations homes farmland west river with damaged pontoon bridge that lets vehicles cross quickly"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations homes farmland west river with damaged pontoon bridge that lets vehicles cross quickly"
   },
   {
     "id": "dmz-intel:imjin-suburb",
     "name": "Imjin Suburb",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-suburb#intel-imjin-suburb",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations small riverside hamlet farm workers base wooded hill near railway"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations small riverside hamlet farm workers base wooded hill near railway"
   },
   {
     "id": "dmz-intel:mujin-pass",
     "name": "Mujin Pass",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=mujin-pass#intel-mujin-pass",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations farming community dell main road between forests with hospital north array south"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations farming community dell main road between forests with hospital north array south"
   },
   {
     "id": "dmz-intel:daesong-ridge",
     "name": "Daesong Ridge",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=daesong-ridge#intel-daesong-ridge",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations rural settlement northeast imjin farmland where burned-out apcs line cratered road"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations rural settlement northeast imjin farmland where burned-out apcs line cratered road"
   },
   {
     "id": "dmz-intel:namjin-riverside",
     "name": "Namjin Riverside",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=namjin-riverside#intel-namjin-riverside",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations southern-edge area river's south fork with abandoned civilian cars near tunnel exit"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations southern-edge area river's south fork with abandoned civilian cars near tunnel exit"
   },
   {
     "id": "dmz-intel:other-tac-map-location-labels",
     "name": "Other Tac-Map Location Labels",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=hanrim-village#intel-other-tac-map-location-labels",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations official adds secondary labels described blogs including jayon warehouses hanrim village three russian border crossings"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations official adds secondary labels described blogs including jayon warehouses hanrim village three russian border crossings"
   },
   {
     "id": "dmz-intel:the-citadel",
     "name": "The Citadel",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=14th-political-prison#intel-the-citadel",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations y-shaped inner fortress 14th political prison full gantries cell blocks repatriation chambers furnace high-value targets easy"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations y-shaped inner fortress 14th political prison full gantries cell blocks repatriation chambers furnace high-value targets easy"
   },
   {
     "id": "dmz-intel:heavenly-luck-casino",
     "name": "Heavenly Luck Casino",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-heavenly-luck-casino",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations once-luxurious multi-floor casino with underground parking dark gambling halls nvgs recommended holds vault"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations once-luxurious multi-floor casino with underground parking dark gambling halls nvgs recommended holds vault"
   },
   {
     "id": "dmz-intel:admin-complex-no-2",
     "name": "Admin Complex No. 2",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=chang-san-air-base#intel-admin-complex-no-2",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations north korean administrative building with large statue marked fortress official next chang-san base label"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations north korean administrative building with large statue marked fortress official next chang-san base label"
   },
   {
     "id": "dmz-intel:re-education-center",
     "name": "Re-Education Center",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=deadtown#intel-re-education-center",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations deadtown's central re-education buildings where enemy numbers build marked fortress"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations deadtown's central re-education buildings where enemy numbers build marked fortress"
   },
   {
     "id": "dmz-intel:rice-mill",
     "name": "Rice Mill",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-rice-mill",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations large industrial mill with warehouses that overlooks surrounding farmland marked fortress"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations large industrial mill with warehouses that overlooks surrounding farmland marked fortress"
   },
   {
     "id": "dmz-intel:compounds",
     "name": "Compounds",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-compounds",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations small medium fortified military sites that heavily defended hold better loot intel going loud brings more defenders armored"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations small medium fortified military sites that heavily defended hold better loot intel going loud brings more defenders armored"
   },
   {
     "id": "dmz-intel:compound-alpha",
     "name": "Compound Alpha",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-alpha#intel-compound-alpha",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official"
   },
   {
     "id": "dmz-intel:compound-bravo",
     "name": "Compound Bravo",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-bravo#intel-compound-bravo",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official"
   },
   {
     "id": "dmz-intel:compound-charlie",
     "name": "Compound Charlie",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-charlie#intel-compound-charlie",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official"
   },
   {
     "id": "dmz-intel:compound-delta",
     "name": "Compound Delta",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-delta#intel-compound-delta",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official tunnel leads from delta toward haneul nuclear reactor"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official tunnel leads from delta toward haneul nuclear reactor"
   },
   {
     "id": "dmz-intel:compound-echo",
     "name": "Compound Echo",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-echo#intel-compound-echo",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official echo apartment building hajin river heights turned into military base with two-block loot"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official echo apartment building hajin river heights turned into military base with two-block loot"
   },
   {
     "id": "dmz-intel:compound-foxtrot",
     "name": "Compound Foxtrot",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-foxtrot#intel-compound-foxtrot",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations fortified enemy compound marked official"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations fortified enemy compound marked official"
   },
   {
     "id": "dmz-intel:compound-safes",
     "name": "Compound safes",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=compound-alpha#intel-compound-safes",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations compounds surest place find safe every compound least usually main building tower some have more small cube hold"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations compounds surest place find safe every compound least usually main building tower some have more small cube hold"
   },
   {
     "id": "dmz-intel:gas-stations",
     "name": "Gas Stations",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-gas-stations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations found across hajin they repair refuel ground vehicles refill cans marks"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations found across hajin they repair refuel ground vehicles refill cans marks"
   },
   {
     "id": "dmz-intel:marine-gas-stations",
     "name": "Marine Gas Stations",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-marine-gas-stations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations small jetties with pumps that repair refuel boats nearby vehicles refill cans marks"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations small jetties with pumps that repair refuel boats nearby vehicles refill cans marks"
   },
   {
     "id": "dmz-intel:fire-stations",
     "name": "Fire Stations",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-fire-stations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations buildings brick former areas modern usually guarded they stock radiation gear good first stop free-kit operator players find"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin tac-map marks fire stations players have found radiation gear parachutes masks bags armor here three southern documented"
   },
   {
     "id": "dmz-intel:police-stations",
     "name": "Police Stations",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-police-stations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations blue buildings with many rooms sometimes roof access military gear locked armory their lockers hold backpacks armor weapon"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations blue buildings with many rooms sometimes roof access military gear locked armory their lockers hold backpacks armor weapon"
   },
   {
     "id": "dmz-intel:clinics-and-hospitals",
     "name": "Clinics and hospitals",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-clinics-and-hospitals",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations green-fronted local clinics that hold healing items players also pull chemicals self revives from them watch camping clinic"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations green-fronted local clinics that hold healing items players also pull chemicals self revives from them watch camping clinic"
   },
   {
     "id": "dmz-intel:ammo-and-armor-caches",
     "name": "Ammo & Armor Caches",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-ammo-and-armor-caches",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations caches often inside enemy compounds that refill ammo give armor plates then cooldown marks"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations caches often inside enemy compounds that refill ammo give armor plates then cooldown marks"
   },
   {
     "id": "dmz-intel:bounty-stations",
     "name": "Bounty Stations",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-bounty-stations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations rugged laptops hajin viewing bounties players your match buying intel them paying bounty with cash"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations rugged laptops hajin viewing bounties players your match buying intel them paying bounty with cash"
   },
   {
     "id": "dmz-intel:dynamic-ops-phones",
     "name": "Dynamic Ops Phones",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-dynamic-ops-phones",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations phones placed hajin that start dynamic operation mid-deployment"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations phones placed hajin that start dynamic operation mid-deployment"
   },
   {
     "id": "dmz-intel:fallout-zone-northeast",
     "name": "Fallout Zone (Northeast)",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=haneul-nuclear-reactor#intel-fallout-zone-northeast",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations irradiated area around reactor northeast where meltdown happened need mask hazmat gear holds loot found nowhere else"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations irradiated area around reactor northeast where meltdown happened need mask hazmat gear holds loot found nowhere else"
   },
   {
     "id": "dmz-intel:official-interactive-tac-map",
     "name": "Official Interactive Tac Map",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-official-interactive-tac-map",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations activision published interactive hajin 2026 with pois fortresses compounds stations caches towers lieutenant"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations activision published interactive hajin 2026 with pois fortresses compounds stations caches towers lieutenant"
   },
   {
     "id": "dmz-intel:expressway-no-1",
     "name": "Expressway No. 1",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-expressway-no-1",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin's main freeway running east-west south cheongun village north hospital"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin's main freeway running east-west south cheongun village north hospital"
   },
   {
     "id": "dmz-intel:hajin-city",
     "name": "Hajin City",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-mall#intel-hajin-city",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations urban eastern part made nurigo mall grid songdo wharf wolves stadium automated monorail tram loops through"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations urban eastern part made nurigo mall grid songdo wharf wolves stadium automated monorail tram loops through"
   },
   {
     "id": "dmz-intel:residential-districts",
     "name": "Residential districts",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-residential-districts",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations activision's june description says residential areas across hajin mainly yield crafting materials scavenged resources"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations activision's june description says residential areas across hajin mainly yield crafting materials scavenged resources"
   },
   {
     "id": "dmz-intel:fortress-prison-yard",
     "name": "Fortress Prison Yard",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=14th-political-prison#intel-fortress-prison-yard",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations walled yard 14th political prison around citadel dexerto used example sub-area rated differently from parent's core"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations walled yard 14th political prison around citadel dexerto used example sub-area rated differently from parent's core"
   },
   {
     "id": "dmz-intel:air-base-exterior",
     "name": "Air Base Exterior",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=chang-san-air-base#intel-air-base-exterior",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations surface section chang-san base with runway helipad hospital barracks depots command building"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations surface section chang-san base with runway helipad hospital barracks depots command building"
   },
   {
     "id": "dmz-intel:chang-san-air-base-bunker",
     "name": "Chang-san Air Base Bunker",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=chang-san-air-base#intel-chang-san-air-base-bunker",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations underground complex reached through hidden tunnels larger than base above only extreme zones hajin"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations underground complex reached through hidden tunnels larger than base above only extreme zones hajin"
   },
   {
     "id": "dmz-intel:missile-silo-bunkers",
     "name": "Missile silo bunkers",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=14th-political-prison#intel-missile-silo-bunkers",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations double-circle missile silos hajin's western woods have bunker entrances about away players count south chang-san base three around"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations double-circle missile silos hajin's western woods have bunker entrances about away players count south chang-san base three around"
   },
   {
     "id": "dmz-intel:tank-depot",
     "name": "Tank Depot",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=chang-san-air-base#intel-tank-depot",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations depot inside chang-san bunker where lieutenant bale waits with specialised guards codmunity says dynamic chemical denial leads there"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations depot inside chang-san bunker where lieutenant bale waits with specialised guards codmunity says dynamic chemical denial leads there"
   },
   {
     "id": "dmz-intel:deadtown-exterior",
     "name": "Deadtown Exterior",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=deadtown#intel-deadtown-exterior",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations open streets farmland deadtown outside re-education center"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations open streets farmland deadtown outside re-education center"
   },
   {
     "id": "dmz-intel:farmland-exterior",
     "name": "Farmland Exterior",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-farmland-exterior",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations open rice fields waterways imjin farmland"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations open rice fields waterways imjin farmland"
   },
   {
     "id": "dmz-intel:jeong-loading-dock",
     "name": "Jeong Loading Dock",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-jeong-loading-dock",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations loading dock zone inside imjin farmland"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations loading dock zone inside imjin farmland"
   },
   {
     "id": "dmz-intel:cheongun-outskirts",
     "name": "Cheongun Outskirts",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-outskirts#intel-cheongun-outskirts",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations edges cheongun village near russian border crossing"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations edges cheongun village near russian border crossing"
   },
   {
     "id": "dmz-intel:russian-border-crossing",
     "name": "Russian Border Crossing",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=russian-border-crossing#intel-russian-border-crossing",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations border crossing zone attached cheongun village north edge playable"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations border crossing zone attached cheongun village north edge playable"
   },
   {
     "id": "dmz-intel:russian-border-crossing-west",
     "name": "Russian Border Crossing (West)",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=russian-border-crossing-west#intel-russian-border-crossing-west",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations second border crossing named official tac-map dmzmap places beyond edge image"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations second border crossing named official tac-map dmzmap places beyond edge image"
   },
   {
     "id": "dmz-intel:russian-border-crossing-east",
     "name": "Russian Border Crossing (East)",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=russian-border-crossing-east#intel-russian-border-crossing-east",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations border crossing named tac-map that dmzmap groups with haneul nuclear reactor"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations border crossing named tac-map that dmzmap groups with haneul nuclear reactor"
   },
   {
     "id": "dmz-intel:south-korean-border-zone",
     "name": "South Korean Border Zone",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=haneul-nuclear-reactor#intel-south-korean-border-zone",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations approach zone around reactor that cross water tunnel reach plant"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations approach zone around reactor that cross water tunnel reach plant"
   },
   {
     "id": "dmz-intel:reactor-02",
     "name": "Reactor 02",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=haneul-nuclear-reactor#intel-reactor-02",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations reactor unit with major breach source area's heavy radiation"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations reactor unit with major breach source area's heavy radiation"
   },
   {
     "id": "dmz-intel:reactor-01",
     "name": "Reactor 01",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=haneul-nuclear-reactor#intel-reactor-01",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations second reactor unit described stable"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations second reactor unit described stable"
   },
   {
     "id": "dmz-intel:nurigo-east",
     "name": "NuriGO East",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-east#intel-nurigo-east",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations eastern half nurigo shopping district rated medium threat open bounty station sits rooftop nearby gamespot lists loot spot"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations eastern half nurigo shopping district rated medium threat open bounty station sits rooftop nearby gamespot lists loot spot"
   },
   {
     "id": "dmz-intel:nurigo-west",
     "name": "NuriGO West",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-west#intel-nurigo-west",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations more dangerous western half nurigo shopping district"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations more dangerous western half nurigo shopping district"
   },
   {
     "id": "dmz-intel:nurigo-underground-shopping-district",
     "name": "NuriGO underground shopping district",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-mall#intel-nurigo-underground-shopping-district",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations large subterranean mall under nurigo courtyard with power nvgs needed expel reports sealed door down here opened from"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations large subterranean mall under nurigo courtyard with power nvgs needed expel reports sealed door down here opened from"
   },
   {
     "id": "dmz-intel:city-hall",
     "name": "City Hall",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-mall#intel-city-hall",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations surface building nurigo district listed spot"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations surface building nurigo district listed spot"
   },
   {
     "id": "dmz-intel:han-go-korean-bbq",
     "name": "Han-Go Korean BBQ",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=nurigo-mall#intel-han-go-korean-bbq",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations restaurant listed spot nurigo mall surface"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations restaurant listed spot nurigo mall surface"
   },
   {
     "id": "dmz-intel:nenshin-tech-complex",
     "name": "Nenshin Tech Complex",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=the-grid#intel-nenshin-tech-complex",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations twin towers inside grid only non-military extreme zone"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations twin towers inside grid only non-military extreme zone"
   },
   {
     "id": "dmz-intel:dbn-headquarters",
     "name": "DBN Headquarters",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=dbn-headquarters#intel-dbn-headquarters",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations critical zone grid tower hajin's tallest building listed grid's spot"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations critical zone grid tower hajin's tallest building listed grid's spot"
   },
   {
     "id": "dmz-intel:hanex-bank",
     "name": "Hanex Bank",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=hanex-bank#intel-hanex-bank",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations bank tower inside grid"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hanex bank tower grid six-digit code vaults upper floors beside separately locked guard room"
   },
   {
     "id": "dmz-intel:minsok-art-school",
     "name": "Minsok Art School",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=the-grid#intel-minsok-art-school",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations school zone inside grid"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations school zone inside grid"
   },
   {
     "id": "dmz-intel:construction-zone",
     "name": "Construction Zone",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=construction-zone#intel-construction-zone",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations construction site zone listed under grid"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations construction site zone listed under grid"
   },
   {
     "id": "dmz-intel:dbn-tv-station-array",
     "name": "DBN TV station array",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheonwang-peak-array#intel-dbn-tv-station-array",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations broadcast array cheonwang peak held enemies with barracks inside helipad roof"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations broadcast array cheonwang peak held enemies with barracks inside helipad roof"
   },
   {
     "id": "dmz-intel:oamsik-turtle-island",
     "name": "Oamsik Turtle Island",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=songdo-wharf#intel-oamsik-turtle-island",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations small island songdo wharf"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations small island songdo wharf"
   },
   {
     "id": "dmz-intel:shoreline-station",
     "name": "Shoreline Station",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=shoreline-station#intel-shoreline-station",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations station zone songdo waterfront that contains grande"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations station zone songdo waterfront that contains grande"
   },
   {
     "id": "dmz-intel:songdo-pier",
     "name": "Songdo Pier",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=songdo-pier#intel-songdo-pier",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations pier named tac-map next songdo wharf"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations pier named tac-map next songdo wharf"
   },
   {
     "id": "dmz-intel:la-grande-vie",
     "name": "La Grande Vie",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=songdo-wharf#intel-la-grande-vie",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations building shoreline station story chapter underground place transmitter roof"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations building shoreline station story chapter underground place transmitter roof"
   },
   {
     "id": "dmz-intel:theatre",
     "name": "Theatre",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=wolves-stadium#intel-theatre",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations abandoned open-air theatre beside wolves stadium"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations abandoned open-air theatre beside wolves stadium"
   },
   {
     "id": "dmz-intel:baseball-stadium-b-station",
     "name": "Baseball Stadium B Station",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=wolves-stadium#intel-baseball-stadium-b-station",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations transit station listed wolves stadium's spot"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations transit station listed wolves stadium's spot"
   },
   {
     "id": "dmz-intel:south-island",
     "name": "South Island",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=south-island#intel-south-island",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations island zone hajin river heights with comms tower"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations island zone hajin river heights with comms tower"
   },
   {
     "id": "dmz-intel:jinseo-park-towers",
     "name": "Jinseo Park Towers",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=hajin-river-heights#intel-jinseo-park-towers",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations residential towers next ceremonial park hajin river heights"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations residential towers next ceremonial park hajin river heights"
   },
   {
     "id": "dmz-intel:hanrim-village",
     "name": "Hanrim Village",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=hanrim-village#intel-hanrim-village",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations village north whose surrounding woods hunting ground lieutenant gorani dmzmap places beyond edge image"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations village north whose surrounding woods hunting ground lieutenant gorani dmzmap places beyond edge image"
   },
   {
     "id": "dmz-intel:jayon-warehouses",
     "name": "Jayon Warehouses",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=jayon-warehouses#intel-jayon-warehouses",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations named place tac-map that dmzmap places beyond edge image"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations named place tac-map that dmzmap places beyond edge image"
   },
   {
     "id": "dmz-intel:the-epic",
     "name": "The Epic",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-the-epic",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations named place codmunity's list smaller hajin locations description given"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations named place codmunity's list smaller hajin locations description given"
   },
   {
     "id": "dmz-intel:hotel-lucera",
     "name": "Hotel Lucera",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=the-grid#intel-hotel-lucera",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations named place codmunity's list smaller hajin locations description given"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations named place codmunity's list smaller hajin locations description given"
   },
   {
     "id": "dmz-intel:fortresses",
     "name": "Fortresses",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-fortresses",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations seven heavily guarded strongholds marked official tac-map both sites list same"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations seven heavily guarded strongholds marked official tac-map both sites list same"
   },
   {
     "id": "dmz-intel:russian-region",
     "name": "Russian region",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-russian-region",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin borders russia russian section fogged unreachable launch planned expansion existing rather than separate"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin borders russia russian section fogged unreachable launch planned expansion existing rather than separate"
   },
   {
     "id": "dmz-intel:xl1",
-    "name": "XL1",
+    "name": "X01 Black Site",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
-    "route": "/dmz/hajin#intel-xl1",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations location arriving with season that infinity ward compares building from 2022 layout access details public"
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
+    "route": "/dmz/x01#intel-xl1",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations underground granit arms facility introduced season enter from through hajin always contested including when neutral"
   },
   {
     "id": "dmz-intel:hajin-in-warzone-and-ground-war",
     "name": "Hajin in Warzone and Ground War",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-hajin-in-warzone-and-ground-war",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations hajin becomes warzone battle royale with season parts imjin farmland wolves stadium also ship ground combat outpost maps"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations hajin becomes warzone battle royale with season parts imjin farmland wolves stadium also ship ground combat outpost maps"
   },
   {
     "id": "dmz-intel:tac-map-grid",
     "name": "Tac-Map grid",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=imjin-farmland#intel-tac-map-grid",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations in-game grid runs letters west east numbers north south activision's example that imjin farmland every key's description names"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations in-game grid runs letters west east numbers north south activision's example that imjin farmland every key's description names"
   },
   {
     "id": "dmz-intel:community-interactive-maps",
     "name": "Community interactive maps",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-community-interactive-maps",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations community sites published interactive hajin maps with official location markers before launch including dmzhub codex moderators partnered which"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations community sites published interactive hajin maps with official location markers before launch including dmzhub codex moderators partnered which"
   },
   {
     "id": "dmz-intel:campaign-mission-locations-in-hajin",
     "name": "Campaign mission locations in Hajin",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin#intel-campaign-mission-locations-in-hajin",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations player mapped campaign missions that take place hajin matching videos against rates about accurate"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations player mapped campaign missions that take place hajin matching videos against rates about accurate"
   },
   {
     "id": "dmz-intel:casino-sewers",
     "name": "Casino Sewers",
     "map": "",
     "kind": "Location",
-    "context": "Modern Warfare 4 · DMZ · Intel · Hajin locations",
+    "context": "Modern Warfare 4 · DMZ · Intel · DMZ locations",
     "route": "/dmz/hajin?pin=cheongun-village#intel-casino-sewers",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel hajin locations flooded tunnel links cheongun village police station just west casino heavenly luck park from station's lowest basement drop"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel dmz locations flooded tunnel links cheongun village police station just west casino heavenly luck park from station's lowest basement drop"
   },
   {
     "id": "dmz-intel:camper",
@@ -20174,7 +21011,7 @@
     "kind": "Boss",
     "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
     "route": "/dmz/boss-board#intel-commanders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses heavily armored roaming bosses colossus deathstalker drone main battle tank each always somewhere hajin with fixed spawn intel"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses hajin commanders include colossus deathstalker main battle tank captain wheelson active move tac-map marks them when nearby their"
   },
   {
     "id": "dmz-intel:colossus",
@@ -20297,7 +21134,7 @@
     "id": "dmz-intel:general-kang",
     "name": "General Kang",
     "map": "",
-    "kind": "Boss",
+    "kind": "Mission contact",
     "context": "Modern Warfare 4 · DMZ · Intel · Enemies and bosses",
     "route": "/dmz/boss-board#intel-general-kang",
     "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel enemies and bosses north korean general high-value target operation critical extraction mirae hospital whom move safety codmunity says boss"
@@ -20408,7 +21245,7 @@
     "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-black-market-weapons-locker-key",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms included recon equipment awarded level opens black market weapons locker shop stockroom hanrim village short video walks route"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms level recon equipment includes this single opens locker black market known sites include hanrim village southern deadtown pyonghwa"
   },
   {
     "id": "dmz-intel:police-station-armory",
@@ -20718,12 +21555,12 @@
   },
   {
     "id": "dmz-intel:nenshin-it-room",
-    "name": "Nenshin IT Room",
+    "name": "Netshin IT Room",
     "map": "",
     "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-nenshin-it-room",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms epic high-security server room upper floors nenshin tech complex grid found random loot residential locker"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms epic caged server room behind hall floor netshin tech complex turn loot containers"
   },
   {
     "id": "dmz-intel:hanex-guard-station",
@@ -20813,16 +21650,34 @@
     "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-bank-branch-vault-access",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms rare that codex says opens currency storage rooms south korean bank branches exact room recorded players have opened"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms rare keycard found inside hanex branch banks restore power with battery swipe security door then match-specific vault code"
+  },
+  {
+    "id": "dmz-intel:downtown-branch-lobby-main",
+    "name": "Downtown Branch Lobby Main",
+    "map": "",
+    "kind": "Key",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-downtown-branch-lobby-main",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms opens street-facing lobby doors hanex branch northern edge grid search that bank vault access card"
+  },
+  {
+    "id": "dmz-intel:the-grid-side-access",
+    "name": "The Grid Side Access",
+    "map": "",
+    "kind": "Key",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-the-grid-side-access",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms uncommon side entrance concrete perimeter northeast edge grid players have found containers including"
   },
   {
     "id": "dmz-intel:fire-station-storage",
     "name": "Fire Station Storage",
     "map": "",
-    "kind": "Locked room",
+    "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-fire-station-storage",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms locked storage room cheongun village fire station take stairs yellow-and-red striped wall brown door upstairs landing reads"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms uncommon upstairs storage room confirmed openings cheongun village nurigo east included chemical cabinets medical supplies"
   },
   {
     "id": "dmz-intel:old-barber-shop",
@@ -20903,7 +21758,7 @@
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-dmz-orders",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions orders come pages three page pays once done tutorial then pick chapters human intel underground counterfeit each long"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions track hajin pages five separate each page three orders after tutorial order which choose first chapters determines their"
   },
   {
     "id": "dmz-intel:story-missions",
@@ -20912,7 +21767,7 @@
     "kind": "Story Mission",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-story-missions",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions narrative missions that continue modern warfare story inside specific hajin locations live server with other players pick replay"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions repeatable narrative missions neutral hajin with rewards including cash gear milestones select mission choose random other operators friendly"
   },
   {
     "id": "dmz-intel:setting-and-premise",
@@ -20939,7 +21794,7 @@
     "kind": "Dynamic Op",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-dynamic-operations",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions multi-step objectives generated each match such shutting down abandoned weapons programs securing assets rescues assaults start from deploy"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions multi-step objectives generated each match start from deploy in-game dynamic phone hajin completion pays cash supply drop both"
   },
   {
     "id": "dmz-intel:hunt-operator",
@@ -20957,7 +21812,7 @@
     "kind": "Side Op",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-side-ops",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions lower-intensity side activities that award resources intel while explore completed counted after action report"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions optional activities that award materials intel while explore side available both neutral contested hajin after action report counts"
   },
   {
     "id": "dmz-intel:truck-repair",
@@ -20993,7 +21848,7 @@
     "kind": "Side Op",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-uav-towers",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions small portable comms towers usually guarded that complete side cash send pulse revealing nearby operators enemies official marks"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions activate hajin tower complete side earn cash scan nearby activity most spawns rotate deadtown exception because used orders"
   },
   {
     "id": "dmz-intel:sam-sites",
@@ -21083,7 +21938,7 @@
     "kind": "Side Op",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-paid-intel",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions side shown trailer that points lieutenant bale reach kill cash badge appears completion"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions intel lieutenant boss board then find defeat marked target during that deployment"
   },
   {
     "id": "dmz-intel:contracts",
@@ -21132,39 +21987,39 @@
   },
   {
     "id": "dmz-intel:crashed-crate",
-    "name": "Crashed Crate",
+    "name": "Crashed Crate · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-crashed-crate",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions page order central recover three lost supply drops finish loot radio tower side some hang trees buildings must"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions recover lost supply drops finish loot radio tower side"
   },
   {
     "id": "dmz-intel:surprise-me",
-    "name": "Surprise Me",
+    "name": "Surprise Me · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-surprise-me",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions page order central complete five dynamic finish story mission through random deploy which only draws from missions have"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions dynamic then random mission deploy story completion"
   },
   {
     "id": "dmz-intel:healer-page-10",
-    "name": "Healer (Page 10)",
+    "name": "Healer · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-healer-page-10",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions central lists page 10's third order under title healer with crafting-material tasks that differ from treat wording unverified"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions metal supplies make armor"
   },
   {
     "id": "dmz-intel:goliath-order",
-    "name": "Goliath",
+    "name": "Goliath · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-goliath-order",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions hornet's nest order with hits colossus thermite drill charge shock stick counts need kill page pays large backpack"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions land types equipment colossus commander"
   },
   {
     "id": "dmz-intel:random-story-mission",
@@ -21254,7 +22109,7 @@
     "kind": "Dynamic Op",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-ignition-point",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions dynamic seen launch play first step proceed target area north fork hajin river later steps rewards published"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions hajin dynamic recover explosive destroy marked weapons target completed shows supply drop pickup areas vary deployment"
   },
   {
     "id": "dmz-intel:crack-safe",
@@ -21276,30 +22131,30 @@
   },
   {
     "id": "dmz-intel:information-power",
-    "name": "Information Power",
+    "name": "Information Power · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-information-power",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions order about lieutenant intel kills boss board step sometimes fails register guide shows"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions take paid lieutenant lead from boss board bring down"
   },
   {
     "id": "dmz-intel:arms-deal",
-    "name": "Arms Deal",
+    "name": "Arms Deal · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-arms-deal",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions gunsmith order build with least three attachments"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions gunsmith purchase custom build"
   },
   {
     "id": "dmz-intel:friendly-face",
-    "name": "Friendly Face",
+    "name": "Friendly Face · field notes",
     "map": "",
     "kind": "DMZ Order",
     "context": "Modern Warfare 4 · DMZ · Intel · Orders and missions",
     "route": "/dmz/intel/missions#intel-friendly-face",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions order request truce with another squad through ping wheel"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel orders and missions social ping wheel hajin"
   },
   {
     "id": "dmz-intel:active-duty-slots",
@@ -21326,7 +22181,7 @@
     "kind": "Operator",
     "context": "Modern Warfare 4 · DMZ · Intel · Operators",
     "route": "/dmz/operators#intel-operator-roster",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel operators modern warfare launches with operators usable both multiplayer four them unlocked through levels"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel operators launch roster operators including four level unlocks station lists requirements seasonal additions separately"
   },
   {
     "id": "dmz-intel:reece",
@@ -21524,7 +22379,7 @@
     "kind": "Trait",
     "context": "Modern Warfare 4 · DMZ · Intel · Traits",
     "route": "/dmz/operators#intel-possum",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits once match lets self-revive into last stand after being killed with health restored full"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits once match return last stand after elimination revive stay locked while opposing squad remains nearby"
   },
   {
     "id": "dmz-intel:killing-spree",
@@ -21587,7 +22442,7 @@
     "kind": "Trait",
     "context": "Modern Warfare 4 · DMZ · Intel · Traits",
     "route": "/dmz/operators#intel-thermal-padding",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits hides from uavs downgrades enemy advanced standard detection"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits season corrected this scout trait interaction with upgrade older player reports about combination predate"
   },
   {
     "id": "dmz-intel:uav-upgrade",
@@ -21776,7 +22631,7 @@
     "kind": "FOB station",
     "context": "Modern Warfare 4 · DMZ · Intel · FOB stations",
     "route": "/dmz/intel/field-manual#intel-boss-board",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel fob stations station buying intel lieutenants with cash reading free information about commanders extracting lieutenant cases killing progresses board first"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel fob stations one-deployment intel lieutenants read commander free extract with lieutenant cases eliminate commanders progress board covers both hajin"
   },
   {
     "id": "dmz-intel:vendor",
@@ -21893,7 +22748,7 @@
     "kind": "FOB station",
     "context": "Modern Warfare 4 · DMZ · Intel · FOB stations",
     "route": "/dmz/intel/field-manual#intel-3d-printer-station",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel fob stations crafts gear from resources ingredients prints your operator stash tracks recipes builds upgrades"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel fob stations station crafts gear prints upgrades tracks recipes also printer inside black site"
   },
   {
     "id": "dmz-intel:fob-upgrades",
@@ -21938,7 +22793,7 @@
     "kind": "Crafting",
     "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
     "route": "/dmz/printer#intel-how-crafting-works",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting crafting needs recipe plus resources printer ingredients recipes unlock through levels orders looting card extracting with cards found"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting crafting needs recipe plus resources printer ingredients recipes unlock through levels orders looting card extracting with always used"
   },
   {
     "id": "dmz-intel:resources",
@@ -21956,7 +22811,7 @@
     "kind": "Crafting",
     "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
     "route": "/dmz/printer#intel-3d-printer-ingredients",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting specific items found particular areas that stay intact your backpack must extracted upgraded printers also craft some ingredients"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting ingredients stay intact when extracted printer show location hints upgraded printers craft some legendary sold cash"
   },
   {
     "id": "dmz-intel:bandage-recipe",
@@ -23144,7 +23999,7 @@
     "kind": "Progression",
     "context": "Modern Warfare 4 · DMZ · Intel · Cash and progression",
     "route": "/dmz/intel/field-manual#intel-level-unlocks-1-to-70",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel cash and progression activision's full level table lists what each from unlocks printer extra stash space double bounty payouts advanced sere"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel cash and progression level tracks station upgrades recipes one-time rewards separately from operator prestige opens printer gives vest expands stash doubles"
   },
   {
     "id": "dmz-intel:dmz-calling-card-challenges",
@@ -23234,7 +24089,7 @@
     "kind": "Economy",
     "context": "Modern Warfare 4 · DMZ · Intel · Cash and progression",
     "route": "/dmz/intel/field-manual#intel-lieutenant-dog-tags",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel cash and progression killing lieutenant extracting tags paid into bank each reported extraction kill claims that lieutenant's boss board card first"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel cash and progression extract with lieutenant case boss board credit cash extraction goes squad members contested other operators tac-map"
   },
   {
     "id": "dmz-intel:keep-a-cash-mule",
@@ -23522,7 +24377,7 @@
     "kind": "Known issue",
     "context": "Modern Warfare 4 · DMZ · Intel · Known issues",
     "route": "/dmz/intel/status#intel-enemy-ai-not-counted-for-backstab",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel known issues under investigation since platforms still open backstabbing enemy does count toward challenges that backstab kills"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel known issues november update fixed missing credit backstab event challenges"
   },
   {
     "id": "dmz-intel:no-dmz-launch-button-on-xbox",
@@ -23765,7 +24620,7 @@
     "kind": "Known issue",
     "context": "Modern Warfare 4 · DMZ · Intel · Known issues",
     "route": "/dmz/intel/status#intel-survival-kits-cant-be-claimed",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel known issues pressing claim survival kits sometimes does nothing even with free stash space player could them after coming back"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel known issues some players could claim survival kits infinity ward lists this fixed december update"
   },
   {
     "id": "dmz-intel:low-dmz-frame-rate-on-pc",
@@ -23864,7 +24719,7 @@
     "kind": "Date",
     "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
     "route": "/dmz/intel/status#intel-season-1",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons season starts friday november warzone hajin becomes battle royale zodiac arrives resurgence pass blackcell live nothing been announced"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons season added orders in-world printing boss board additions timed events"
   },
   {
     "id": "dmz-intel:season-2",
@@ -23873,7 +24728,7 @@
     "kind": "Date",
     "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
     "route": "/dmz/intel/status#intel-season-2",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons russian part hajin fogged launch opens with season expansion"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons fogged northern border area discussed later update season release remains report from prelaunch coverage"
   },
   {
     "id": "dmz-intel:pre-season-1-roadmap",
@@ -23918,7 +24773,7 @@
     "kind": "Date",
     "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
     "route": "/dmz/intel/status#intel-post-launch-support-plans",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons developers early seasons being tested they plan support evolve mode without committing beyond called compared building arrives season"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons season added reloaded opened neutral hajin prelaunch interviews discussed later locations including fogged northern border area"
   },
   {
     "id": "dmz-intel:patch-20-oct-2026",
@@ -23964,5 +24819,797 @@
     "context": "Modern Warfare 4 · DMZ · Intel · Launch and seasons",
     "route": "/dmz/intel/status#intel-boot-camp-event",
     "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel launch and seasons boot camp first modern warfare event runs from thursday friday season starts nine challenges across modes three them"
+  },
+  {
+    "id": "dmz-intel:sedative-inhaler-recipe",
+    "name": "Sedative Inhaler recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-sedative-inhaler-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:smoke-grenade-recipe",
+    "name": "Smoke Grenade recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-smoke-grenade-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:concussion-grenade-recipe",
+    "name": "Concussion Grenade recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-concussion-grenade-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:snapshot-grenade-recipe",
+    "name": "Snapshot Grenade recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-snapshot-grenade-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:spotter-scope-recipe",
+    "name": "Spotter Scope recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-spotter-scope-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:shock-stick-recipe",
+    "name": "Shock Stick recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-shock-stick-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:frag-grenade-recipe",
+    "name": "Frag Grenade recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-frag-grenade-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:semtex-recipe",
+    "name": "Semtex recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-semtex-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:molotov-cocktail-recipe",
+    "name": "Molotov Cocktail recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-molotov-cocktail-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:thermite-recipe",
+    "name": "Thermite recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-thermite-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:ammo-box-recipe",
+    "name": "Ammo Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-ammo-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:inflatable-decoy-recipe",
+    "name": "Inflatable Decoy recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-inflatable-decoy-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:care-package-recipe",
+    "name": "Care Package recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-care-package-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:uav-recipe",
+    "name": "UAV recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-uav-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level"
+  },
+  {
+    "id": "dmz-intel:smelling-salts-recipe",
+    "name": "Smelling Salts recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-smelling-salts-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:2-plate-helmet-armor-vest-recipe",
+    "name": "2-Plate Helmet Armor Vest recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-2-plate-helmet-armor-vest-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:3-plate-ballistic-gel-vest-recipe",
+    "name": "3-Plate Ballistic Gel Vest recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-3-plate-ballistic-gel-vest-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:medium-scavenger-backpack-recipe",
+    "name": "Medium Scavenger Backpack recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-medium-scavenger-backpack-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:medium-weapon-backpack-recipe",
+    "name": "Medium Weapon Backpack recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-medium-weapon-backpack-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:small-secure-backpack-recipe",
+    "name": "Small Secure Backpack recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-small-secure-backpack-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:secure-scavenger-backpack-recipe",
+    "name": "Secure Scavenger Backpack recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-secure-scavenger-backpack-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:screamer-mine-recipe",
+    "name": "Screamer Mine recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-screamer-mine-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:heartbeat-sensor-recipe",
+    "name": "Heartbeat Sensor recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-heartbeat-sensor-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:proximity-mine-recipe",
+    "name": "Proximity Mine recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-proximity-mine-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:trip-wire-recipe",
+    "name": "Trip Wire recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-trip-wire-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:portable-radar-recipe",
+    "name": "Portable Radar recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-portable-radar-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:razor-wire-trap-recipe",
+    "name": "Razor Wire Trap recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-razor-wire-trap-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:rebreather-recipe",
+    "name": "Rebreather recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-rebreather-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:riot-shield-recipe",
+    "name": "Riot Shield recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-riot-shield-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:seeker-drone-recipe",
+    "name": "Seeker Drone recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-seeker-drone-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:smoke-wall-recipe",
+    "name": "Smoke Wall recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-smoke-wall-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:sam-airburst-turret-recipe",
+    "name": "SAM Airburst Turret recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-sam-airburst-turret-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:trophy-system-recipe",
+    "name": "Trophy System recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-trophy-system-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:fulton-drop-marker-recipe",
+    "name": "Fulton Drop Marker recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-fulton-drop-marker-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:bombing-run-recipe",
+    "name": "Bombing Run recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-bombing-run-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:advanced-uav-recipe",
+    "name": "Advanced UAV recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-advanced-uav-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:artillery-beacon-recipe",
+    "name": "Artillery Beacon recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-artillery-beacon-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:impact-warhead-recipe",
+    "name": "Impact Warhead recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-impact-warhead-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:railgun-sentry-recipe",
+    "name": "Railgun Sentry recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-railgun-sentry-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:crossfire-recipe",
+    "name": "Crossfire recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-crossfire-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:weak-night-vision-goggles-recipe",
+    "name": "Weak Night Vision Goggles recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-weak-night-vision-goggles-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:durable-gas-mask-recipe",
+    "name": "Durable Gas Mask recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-durable-gas-mask-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:elite-night-vision-goggles-recipe",
+    "name": "Elite Night Vision Goggles recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-elite-night-vision-goggles-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:biomaterials-recipe",
+    "name": "Biomaterials recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-biomaterials-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:control-unit-recipe",
+    "name": "Control Unit recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-control-unit-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:detonators-recipe",
+    "name": "Detonators recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-detonators-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:electronic-sensors-recipe",
+    "name": "Electronic Sensors recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-electronic-sensors-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:reactive-metals-recipe",
+    "name": "Reactive Metals recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-reactive-metals-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:rigid-synthetics-recipe",
+    "name": "Rigid Synthetics recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-rigid-synthetics-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print uncommon ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:alloyed-plating-recipe",
+    "name": "Alloyed Plating recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-alloyed-plating-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:ballistic-fabric-recipe",
+    "name": "Ballistic Fabric recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-ballistic-fabric-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:comms-module-recipe",
+    "name": "Comms Module recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-comms-module-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:nylon-laminate-recipe",
+    "name": "Nylon Laminate recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-nylon-laminate-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:power-regulator-recipe",
+    "name": "Power Regulator recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-power-regulator-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:stabilized-reagents-recipe",
+    "name": "Stabilized Reagents recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-stabilized-reagents-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:turned-components-recipe",
+    "name": "Turned Components recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-turned-components-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:volatile-explosives-recipe",
+    "name": "Volatile Explosives recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-volatile-explosives-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print epic ingredient printing upgrade"
+  },
+  {
+    "id": "dmz-intel:radiation-blockers-recipe",
+    "name": "Radiation Blockers recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-radiation-blockers-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:revive-pistol-recipe",
+    "name": "Revive Pistol recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-revive-pistol-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print level printer card"
+  },
+  {
+    "id": "dmz-intel:consumable-box-recipe",
+    "name": "Consumable Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-consumable-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print orders page"
+  },
+  {
+    "id": "dmz-intel:medical-box-recipe",
+    "name": "Medical Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-medical-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print orders page"
+  },
+  {
+    "id": "dmz-intel:hazmat-box-recipe",
+    "name": "Hazmat Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-hazmat-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print orders page"
+  },
+  {
+    "id": "dmz-intel:utility-box-recipe",
+    "name": "Utility Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-utility-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:survivor-box-recipe",
+    "name": "Survivor Box recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-survivor-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print loot extract recipe card"
+  },
+  {
+    "id": "dmz-intel:staff-emergency-exfil-keycard-recipe",
+    "name": "Staff Emergency Exfil Keycard recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-staff-emergency-exfil-keycard-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print orders page"
+  },
+  {
+    "id": "dmz-intel:x01-3-5-plate-armor-vest-recipe",
+    "name": "3.5-Plate Armor Vest (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-3-5-plate-armor-vest-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-survivor-box-recipe",
+    "name": "Survivor Box (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-survivor-box-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-argonaut-armor-recipe",
+    "name": "Argonaut Armor (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-argonaut-armor-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-encodable-blank-keycard-recipe",
+    "name": "Encodable Blank Keycard (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-encodable-blank-keycard-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-staff-emergency-exfil-keycard-recipe",
+    "name": "Staff Emergency Exfil Keycard (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-staff-emergency-exfil-keycard-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-experimental-compounds-recipe",
+    "name": "Experimental Compounds (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-experimental-compounds-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-military-composites-recipe",
+    "name": "Military Composites (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-military-composites-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-nano-structured-alloy-recipe",
+    "name": "Nano-Structured Alloy (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-nano-structured-alloy-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-prototype-rf-module-recipe",
+    "name": "Prototype RF Module (X01) recipe",
+    "map": "",
+    "kind": "Crafting",
+    "context": "Modern Warfare 4 · DMZ · Intel · 3D Printer and crafting",
+    "route": "/dmz/printer#intel-x01-prototype-rf-module-recipe",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel 3d printer and crafting print field printer production assembly using ingredients carried"
+  },
+  {
+    "id": "dmz-intel:x01-deep-vault-106",
+    "name": "Deep Vault 106",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-deep-vault-106",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms opens main deep vault gate numbered room players have obtained card from tae-hyun data center"
+  },
+  {
+    "id": "dmz-intel:x01-deep-vault-301",
+    "name": "Deep Vault 301",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-deep-vault-301",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms vault order calls access keycard captain drop card which opens gate room inside"
+  },
+  {
+    "id": "dmz-intel:x01-deep-vault-406",
+    "name": "Deep Vault 406",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-deep-vault-406",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms opens main deep vault gate room card repeatedly appeared desk executive"
+  },
+  {
+    "id": "dmz-intel:x01-executive-room",
+    "name": "Executive Room",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-executive-room",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms supply depot encoder choose executive access using encodable blank keycard finished card opens upstairs room admin offices statue"
+  },
+  {
+    "id": "dmz-intel:x01-maintenance-room",
+    "name": "Maintenance Room",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-maintenance-room",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms supply depot encoder choose maintenance access finished card also turn field loot"
+  },
+  {
+    "id": "dmz-intel:x01-small-test-chamber",
+    "name": "Small Test Chamber",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-small-test-chamber",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms data center encoder choose engineering access finished card chamber keypad tech"
+  },
+  {
+    "id": "dmz-intel:x01-audit-room",
+    "name": "Audit Room",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-audit-room",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms data center encoder choose audit officer access already-encoded card also turn field loot"
+  },
+  {
+    "id": "dmz-intel:x01-superintendents-office",
+    "name": "Superintendent’s Office",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-superintendents-office",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms opens office raised main warehouse walkway above tech"
+  },
+  {
+    "id": "dmz-intel:x01-chol-mins-stash-room",
+    "name": "Lt. Chol-Min’s Stash Room",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-chol-mins-stash-room",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms been obtained from tae-hyun data center opens chol-min room above motor pool workshop"
+  },
+  {
+    "id": "dmz-intel:x01-vault-drc-locker-key",
+    "name": "X01 Vault DRC Locker Key",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-vault-drc-locker-key",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms separate locker deep vault core room extraction sequence changed with season reloaded"
+  },
+  {
+    "id": "dmz-intel:x01-staff-emergency-exfil-keycard",
+    "name": "Staff Emergency Exfil Keycard",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-staff-emergency-exfil-keycard",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms this card marked emergency egress shaft turn made field printer"
+  },
+  {
+    "id": "dmz-intel:x01-encodable-blank-keycard",
+    "name": "Encodable Blank Keycard",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-encodable-blank-keycard",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms blank cards awarded orders printed encoder choice determines which finished keycard"
+  },
+  {
+    "id": "dmz-intel:x01-archive-closet",
+    "name": "Archive Closet",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-archive-closet",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms keycard listed upstairs server room data center"
+  },
+  {
+    "id": "dmz-intel:x01-super-user-data-access-keycard",
+    "name": "Super User Data Access Keycard",
+    "map": "",
+    "kind": "Keycard",
+    "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
+    "route": "/dmz/stash#key-x01-super-user-data-access-keycard",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms mission item water wading extract with complete that order"
   }
 ]

@@ -14,7 +14,8 @@ const RARITY = ['Resource', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Unknown']
 
 test('every boss on the Boss Board and in the guide has a playbook', () => {
   // General Kang is a story-mission target you sedate, covered by the Tier 1 step.
-  const board = bossGroups().filter(group => ['lieutenants', 'commanders'].includes(group.id)).flatMap(group => group.entries.map(entry => entry.id)).filter(id => id !== 'general-kang')
+  const board = bossGroups().filter(group => ['lieutenants', 'commanders'].includes(group.id)).flatMap(group => group.entries.map(entry => entry.id))
+  assert.ok(!board.includes('general-kang'))
   const hunts = guideTiers.flatMap(tier => (tier.hunt || []).map(item => item.intel))
   for (const id of [...board, ...hunts]) assert.ok(bossPlaybook(id), id)
   assert.equal(new Set(bossPlaybooks.map(book => book.id)).size, bossPlaybooks.length)

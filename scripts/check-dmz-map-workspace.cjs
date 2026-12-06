@@ -121,6 +121,7 @@ async function run() {
     await low.click()
     assert.notEqual(await low.getAttribute('aria-pressed'), before)
     await mapTab.getByRole('button', { name: 'Map', exact: true }).click()
+    await mapTab.waitForURL(url => !url.searchParams.has('view'))
     await search(mapTab).fill('security station')
     await search(mapTab).press('Enter')
     await mapTab.getByRole('region', { name: 'Selected site' }).getByRole('heading', { name: /secondary control room/i }).waitFor()

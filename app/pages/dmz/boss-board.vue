@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { dmzIntel, intelConfidenceLabel, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
+import { dmzIntel, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
 import { bossGroups, intelDetail, intelEntry, entryPlaces, placeLink } from '#shared/dmz-stations.mjs'
 import { bossPlaybook, LIEUTENANT_VIDEOS } from '#shared/dmz-playbooks.mjs'
 import { STUCK_VIDEOS } from '#shared/dmz-sightings.mjs'
@@ -14,11 +14,24 @@ const route = useRoute()
 const icon = dmzStations.find(station => station.id === 'boss')!.icon
 const groups = bossGroups()
 const board = intelEntry('boss-board')
-const roster = groups.filter(group => group.id !== 'forces')
-const forces = groups.find(group => group.id === 'forces')
+const zones = ['All zones', 'Hajin', 'X01'] as const
+const zone = ref<typeof zones[number]>('All zones')
+const encounterZone = (entry: Entry) => intelDetail(entry, 'Zone') || 'Hajin'
+const x01AreasByBoss: Record<string, string> = {
+  'commander-the-captain': 'main-warehouse',
+  'wheelson-commander': 'tech-lab',
+  'lieutenant-tae-hyun': 'data-center',
+  'lieutenant-chol-min': 'motor-pool',
+  'lieutenant-blix': 'deep-vault',
+}
+const roster = computed(() => groups
+  .filter(group => group.id !== 'forces')
+  .map(group => ({ ...group, entries: group.entries.filter(entry => zone.value === 'All zones' || zone.value === encounterZone(entry)) }))
+  .filter(group => group.entries.length))
+const forces = computed(() => zone.value === 'X01' ? undefined : groups.find(group => group.id === 'forces'))
 const count = (id: string) => groups.find(group => group.id === id)?.entries.length || 0
 const JUMP: Record<string, string> = { lieutenants: 'Lieutenants', commanders: 'Commanders', named: 'Named', forces: 'Forces' }
-const jumps = [...roster, ...(forces ? [forces] : [])].map(group => ({ id: group.id, label: JUMP[group.id] || group.title, count: group.entries.length }))
+const jumps = computed(() => [...roster.value, ...(forces.value ? [forces.value] : [])].map(group => ({ id: group.id, label: JUMP[group.id] || group.title, count: group.entries.length })))
 
 // Links and site search open #boss-<id>: unfold that card's playbook. The
 // router, or the DMZ shell on a first load, scrolls to it.
@@ -32,6 +45,11 @@ function toggleHow(id: string, open: boolean) {
 }
 function openTarget(hash: string) {
   const id = hash.startsWith('#boss-') ? hash.slice('#boss-'.length) : ''
+  const entry = id && intelEntry(id)
+  if (entry && zone.value !== 'All zones' && encounterZone(entry) !== zone.value) {
+    zone.value = 'All zones'
+    nextTick(() => document.getElementById(`boss-${id}`)?.scrollIntoView())
+  }
   if (id && bossPlaybook(id)) toggleHow(id, true)
 }
 onMounted(() => openTarget(route.hash))
@@ -49,6 +67,9 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
     </DmzPageHead>
     <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="bb-stuck" />
 
+    <div class="dz-chips bb-zones" role="group" aria-label="Filter bosses by zone">
+      <button v-for="item in zones" :key="item" type="button" class="dz-chip" :aria-pressed="zone === item" @click="zone = item">{{ item }}</button>
+    </div>
     <nav class="bb-jump" aria-label="On this page">
       <a v-for="jump in jumps" :key="jump.id" :href="`#${jump.id}`" class="bb-jump-link dmz-mono">{{ jump.label }}<span class="sr-only">, </span><span>{{ jump.count }}</span></a>
     </nav>
@@ -57,13 +78,12 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
       <header class="dz-group-head">
         <h2 :id="`${group.id}-title`" class="dz-h2">{{ group.title }}<span class="dmz-mono">{{ group.entries.length }}</span></h2>
         <p v-if="group.intro">{{ group.intro.summary }} <DmzIntelLink :id="group.intro.id" anchor class="bb-more">More on {{ group.title.toLowerCase() }}</DmzIntelLink></p>
-        <DmzVideoGuides v-if="group.id === 'lieutenants'" :refs="LIEUTENANT_VIDEOS" />
+        <DmzVideoGuides v-if="zone !== 'X01' && group.id === 'lieutenants'" :refs="LIEUTENANT_VIDEOS" />
       </header>
       <div class="bb-grid">
         <article v-for="entry in group.entries" :id="`boss-${entry.id}`" :key="entry.id" class="dz-card bb-card" :data-intel="entry.id">
           <header class="bb-card-head">
-            <span class="dz-kind dmz-mono">{{ intelDetail(entry, 'Type') || entry.type }}</span>
-            <span class="dz-badge" :class="`is-${entry.confidence}`">{{ intelConfidenceLabel(entry.confidence) }}</span>
+            <span class="dz-kind dmz-mono">{{ intelDetail(entry, 'Type') || entry.type }} · {{ encounterZone(entry) }}</span>
           </header>
           <h3 class="dz-h3">{{ entry.name }}</h3>
           <p class="bb-summary">{{ entry.summary }}</p>
@@ -80,7 +100,10 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
             <summary class="dmz-mono">How to find and kill<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
             <DmzPlaybook :id="entry.id" />
           </details>
-          <DmzIntelLink :id="entry.id" class="bb-open dmz-mono">Full intel<span class="sr-only"> on {{ entry.name }}</span> <span aria-hidden="true">→</span></DmzIntelLink>
+          <div class="bb-actions">
+            <DmzIntelLink :id="entry.id" class="bb-open dmz-mono">Details and sources<span class="sr-only"> for {{ entry.name }}</span></DmzIntelLink>
+            <NuxtLink v-if="x01AreasByBoss[entry.id]" :to="{ path: '/dmz/x01', query: { area: x01AreasByBoss[entry.id] }, hash: '#areas' }" class="bb-open dmz-mono">X01 area map</NuxtLink>
+          </div>
         </article>
       </div>
     </section>
@@ -100,7 +123,8 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
 <style scoped>
 .bb-more { color: var(--dz-ink) !important; text-underline-offset: 0.2em; }
 .bb-stuck { margin-top: 1.25rem; }
-.bb-jump { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 1.25rem; }
+.bb-zones { margin-top: 1.25rem; }
+.bb-jump { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.625rem; }
 .bb-jump-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: rgba(14, 16, 15, 0.45); color: var(--dz-ink) !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
 .bb-jump-link:hover { background: rgba(233, 230, 214, 0.1); }
 .bb-jump-link span { color: var(--dz-muted); font-weight: 500; }
@@ -113,6 +137,7 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
 .bb-place { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.625rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; font-size: 0.875rem; text-decoration: none; }
 .bb-place:hover { border-color: var(--dz-ink); }
 .bb-place .dmz-mono { font-size: 0.6875rem; color: var(--dz-muted); }
+.bb-actions { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .bb-open { align-self: flex-start; display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dz-ink) !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-underline-offset: 0.25em; }
 .bb-how summary { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; cursor: pointer; list-style: none; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-accent); }
 .bb-how summary::-webkit-details-marker { display: none; }

@@ -214,7 +214,7 @@ function inline(entry: Entry) {
 .d-intel { margin-top: 0.75rem; padding-top: 0.875rem; border-top: 1px solid rgba(233, 230, 214, 0.35); }
 .d-intel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 0.5rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #cfe9e4; }
 .d-intel-head span { font-weight: 500; }
-.d-intel ul, .d-group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.375rem; }
+.d-intel ul, .d-group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.375rem; }
 .d-chip { display: flex; flex-direction: column; gap: 0.2rem; width: 100%; min-height: 3rem; padding: 0.5rem 0.75rem; border: 1px solid rgba(233, 230, 214, 0.28); border-radius: 10px; background: rgba(10, 12, 11, 0.35); color: #f0eee2; font: inherit; text-align: left; cursor: pointer; }
 .d-chip:hover { border-color: rgba(233, 230, 214, 0.7); background: rgba(10, 12, 11, 0.5); }
 .d-chip-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }

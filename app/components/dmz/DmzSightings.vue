@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { LEGEND, SIGHTINGS_CHECKED, VIDEO_CAP, anySource, countLabel, groupRows, rowConfidence, rowTarget, sightingsStale, sourcesSummary, topRows, videoUrl } from '#shared/dmz-sightings.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
+import { LEGEND, SIGHTINGS_CHECKED, VIDEO_CAP, anySource, countLabel, groupRows, rowTarget, sightingsStale, sourcesSummary, topRows, videoUrl } from '#shared/dmz-sightings.mjs'
 import { intelEntry, layerLink, placeLink } from '#shared/dmz-stations.mjs'
 
 // Kept loose so rows written in the .mjs data fit: there kind is a plain string.
@@ -15,7 +14,7 @@ type Target = { pin?: string, layer?: string } | null
 // Where players met a boss or found a recipe, counted per place: story missions
 // apart from free roam, ranked places, rows with no place written down, and
 // places only named on lists. Under each row sit its unchecked claims, videos
-// and a sources fold with the totals and confidence. compact is a card's
+// and a sources fold with the totals. compact is a card's
 // plain-text top three, with no folds.
 const props = withDefaults(defineProps<{ rows: Row[], unit?: 'report' | 'find', compact?: boolean }>(), { unit: 'report', compact: false })
 const uid = useId()
@@ -43,7 +42,6 @@ function decorate(row: Row) {
     watch: videos.slice(0, VIDEO_CAP),
     watchMore: videos.slice(VIDEO_CAP),
     sourceList: [...new Set(row.sources || [])].map(id => ({ id, ...anySource(id) })).filter(source => source.url),
-    confidence: rowConfidence(row) as string,
   }
 }
 const sections = computed(() => {
@@ -91,7 +89,7 @@ const sections = computed(() => {
               </details>
             </div>
             <details v-if="row.sourceList.length" class="sg-fold sg-src">
-              <summary class="dmz-mono"><span>Sources · {{ sourcesSummary(row.sources) }} ·</span> <span class="dz-badge" :class="`is-${row.confidence}`">{{ intelConfidenceLabel(row.confidence) }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
+              <summary class="dmz-mono"><span>Sources · {{ sourcesSummary(row.sources) }}</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
               <ul>
                 <li v-for="source in row.sourceList" :key="source.id"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a> <span class="dmz-mono">{{ site(source.url) }}</span></li>
               </ul>

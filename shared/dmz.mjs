@@ -1,8 +1,7 @@
 // Modern Warfare 4 DMZ section: station menu, routes, Orders tracker data and
-// briefing facts. Facts come from early-access reporting (checked 2026-10-20);
-// counts that were single-source or conflicting stay out until confirmed.
+// briefing facts. Individual datasets retain their own source dates.
 
-export const DMZ_CHECKED = '24 Oct 2026'
+export const DMZ_CHECKED = '6 Dec 2026'
 export const HAJIN_PAGE = '/dmz/hajin'
 export const HAJIN_MAP_WORKSPACE = '/dmz/hajin/map'
 
@@ -18,37 +17,43 @@ export function hajinMapLocation(query = {}, { workspace = false } = {}) {
 // Station icons are 24×24 stroke paths drawn for CodWiki.
 export const dmzStations = [
   {
-    id: 'deploy', label: 'Deploy', short: 'Map', title: 'Hajin Exclusion Zone', route: HAJIN_PAGE,
+    id: 'deploy', label: 'Hajin', short: 'Map', title: 'Hajin Exclusion Zone', route: HAJIN_PAGE,
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
     desc: 'The Hajin Tac-Map: 13 major locations rated Low to Extreme, the official service markers, and the key rooms, bosses, exfils and mission spots players report, each drawn where sources put it.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
-    facts: ['13 major locations · 137 publisher markers', '250 reported sites with location evidence'],
+    facts: ['13 major locations · 137 publisher markers', '257 reported sites with location evidence'],
+  },
+  {
+    id: 'x01', label: 'X01', title: 'X01 Black Site', route: '/dmz/x01',
+    icon: 'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+    desc: 'Switch floors, find a room by name or grid, and check what you need to extract.',
+    facts: ['Always Contested · Free Roam', 'Two floors · approximate area diagram'],
   },
   {
     id: 'stash', label: 'Stash', short: 'Keys', title: 'Key tracker', route: '/dmz/stash',
     icon: 'M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3 M3 13h18',
-    desc: 'Every key and locked room in Intel, with the room it opens, its place and grid square. Mark the keys you hold or have used; marks stay on this device.',
+    desc: 'Find the room a key opens and check its map area. Held and Used marks stay on this device.',
     // Counts match shared/dmz-keys.mjs; tests/dmz-keys.test.mjs checks them.
-    facts: ['68 keys · 74 reported rooms', 'Held and used marks, kept between matches'],
+    facts: ['84 keys · 97 destinations', 'Held and used marks, kept between matches'],
   },
   {
     id: 'orders', label: 'DMZ Orders', short: 'Orders', title: 'Orders tracker', route: '/dmz/orders',
     icon: 'M8 3h8v3H8z M6 4.5H5V21h14V4.5h-1 M8 11h8 M8 15h5',
     desc: 'Tick off DMZ Order tasks as you finish them. Progress stays on this device between matches.',
-    facts: ['Pages 1 to 9 · 27 Orders', 'Boss Board opens after your 2nd Orders page'],
+    facts: ['87 Orders across two maps', '24 Hajin pages · 5 X01 pages'],
   },
   {
     // Counts match shared/dmz-stations.mjs; tests/dmz-stations.test.mjs checks them.
     id: 'boss', label: 'Boss Board', title: 'Lieutenants and Commanders', route: '/dmz/boss-board',
     icon: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0 M12 11v2',
-    desc: 'Who roams Hajin, where players find them and what they drop, plus the forces that escalate around you.',
-    facts: ['10 Lieutenants · 4 Commanders and bosses', 'Where to find them, how to kill them, what they drop'],
+    desc: 'Find bosses on Hajin and X01. Check their reported areas, possible drops and encounter conditions.',
+    facts: ['13 Lieutenants · 5 Commanders and bosses', 'Where to find them, how to kill them, what they drop'],
   },
   {
     id: 'printer', label: '3D Printer', title: 'Materials calculator', route: '/dmz/printer',
     icon: 'M4 3h16v18H4z M4 8h16 M10 8v4h4V8 M8 17h8 M12 12v2',
     desc: 'Pick what to print and see which materials to loot this run. The plan stays on this device.',
-    facts: ['36 recipes with their materials', 'Where world recipes turn up, with find counts'],
+    facts: ['110 recipes across the FOB and X01', 'Where recipe cards and ingredients turn up'],
   },
   {
     id: 'operators', label: 'Operators', title: 'Operators and traits', route: '/dmz/operators',
@@ -59,16 +64,16 @@ export const dmzStations = [
   },
   {
     // Counts match shared/dmz-weapons.mjs; tests/dmz-weapons.test.mjs checks them.
-    id: 'gunsmith', label: 'Gunsmith', title: 'Meta weapons', route: '/dmz/gunsmith',
+    id: 'gunsmith', label: 'Gunsmith', title: 'Launch rankings', route: '/dmz/gunsmith',
     icon: 'M2 10h14l3-2h3v4h-6l-2 2h-3l-1 4H6l1-4H2z M9 10v2',
-    desc: 'What players on r/DMZ recommend so far, next to four guide-site tier lists, and every way to get a gun in DMZ.',
+    desc: 'October player opinions and launch lists. Season 1 balance changes came later.',
     facts: ['33 launch weapons · 4 site tier lists', 'Reddit picks and loadout tips'],
   },
   {
     id: 'briefing', label: 'Briefing', title: 'How DMZ works', route: '/dmz/briefing',
     icon: 'M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7',
     desc: 'Lobbies, the FOB, missions, threats and the economy, in one read before your first deploy.',
-    facts: ['60 players · 20 squads of up to 3', 'Persistent stash, no planned wipes'],
+    facts: ['Neutral and Contested Hajin', 'FOB, progression and extraction'],
   },
   {
     // Counts match shared/dmz-guide.mjs; tests/dmz-guide.test.mjs checks them.
@@ -80,8 +85,8 @@ export const dmzStations = [
   {
     id: 'intel', label: 'Intel', title: 'Intel database', route: '/dmz/intel',
     icon: 'M12 10v11 M8 6.5a6 6 0 0 0 0 8 M16 6.5a6 6 0 0 1 0 8 M5 3.5a10 10 0 0 0 0 14 M19 3.5a10 10 0 0 1 0 14',
-    desc: 'Start from what you are doing right now, or search everything known about DMZ. Every entry lists its sources and a confidence label.',
-    facts: ['Missions, Armory, Field manual and Status', 'Official · Confirmed · Reported'],
+    desc: 'Look up a mission, item, rule or patch. Open an entry for sources and location notes.',
+    facts: ['Missions, Armory, Field manual and Status', 'Search by name or objective'],
   },
 ]
 
@@ -104,14 +109,14 @@ export const dmzIntelShelves = [
 ]
 
 // Menu bulletin. Update it when the next milestone passes.
-export const dmzBulletin = { title: 'DMZ is live', detail: 'Launch fixes 23 Oct · Season 1 on 6 Nov' }
+export const dmzBulletin = { title: 'Season 1 Reloaded', detail: 'Hajin adds Neutral play · X01 stays Contested' }
 
 // Indexable DMZ pages. The SEO and search generators read this list.
 export const dmzPages = [
   {
     path: '/dmz', name: 'DMZ stations',
     title: 'MW4 DMZ Guides and Tools — CodWiki',
-    description: 'Modern Warfare 4 DMZ companion: Hajin Exclusion Zone points of interest, DMZ Orders and key trackers, and a briefing on how the mode works.',
+    description: 'Explore Hajin and X01 in Modern Warfare 4 DMZ. Track Orders and keys, plan prints and check missions, bosses and deployment rules.',
   },
   {
     path: HAJIN_PAGE, name: 'Hajin Exclusion Zone',
@@ -119,14 +124,19 @@ export const dmzPages = [
     description: 'Interactive Hajin Tac-Map for Modern Warfare 4 DMZ: all 13 major locations with threat ratings, police stations, clinics, UAV and Lieutenant towers, plus reported key rooms, bosses and exfils.',
   },
   {
+    path: '/dmz/x01', name: 'X01 Black Site floor map',
+    title: 'X01 Black Site Map, Rooms and Exits — MW4 DMZ — CodWiki',
+    description: 'Search both X01 floors by room, boss or grid. Find the Hajin elevator, encoders, Deep Vault and extraction options in Modern Warfare 4 DMZ.',
+  },
+  {
     path: '/dmz/orders', name: 'DMZ Orders tracker',
     title: 'DMZ Orders Tracker — MW4 DMZ — CodWiki',
-    description: 'Track Modern Warfare 4 DMZ Order tasks between matches. Ticks and counters are saved on this device.',
+    description: 'Search Hajin and X01 Orders by page, task or location in Modern Warfare 4 DMZ. Ticks and counters are saved on this device.',
   },
   {
     path: '/dmz/stash', name: 'DMZ key tracker',
     title: 'DMZ Key Tracker — MW4 DMZ — CodWiki',
-    description: 'Modern Warfare 4 DMZ key tracker: every key and locked room with its Hajin room, place, grid square and confidence label. Mark keys held or used; marks are saved on this device.',
+    description: 'Find rooms and map locations for Hajin keys and X01 keycards in Modern Warfare 4 DMZ. Track held and used keys on this device.',
   },
   {
     path: '/dmz/intel', name: 'DMZ Intel database',
@@ -136,7 +146,7 @@ export const dmzPages = [
   {
     path: '/dmz/boss-board', name: 'DMZ Boss Board',
     title: 'DMZ Boss Locations: Colossus, Deathstalker and Lieutenants — MW4 DMZ — CodWiki',
-    description: 'Modern Warfare 4 DMZ Boss Board: where players report meeting Colossus, the Deathstalker, the tank and every Lieutenant on Hajin, with report counts, how to kill them and what they drop.',
+    description: 'Find reported boss areas on Hajin and X01 in Modern Warfare 4 DMZ, including Lieutenants, Commanders and their possible drops.',
   },
   {
     path: '/dmz/printer', name: 'DMZ 3D Printer recipes',
@@ -151,12 +161,12 @@ export const dmzPages = [
   {
     path: '/dmz/intel/missions', name: 'DMZ missions',
     title: 'DMZ Story Missions, Dynamic Ops and Side Ops — MW4 DMZ — CodWiki',
-    description: 'Modern Warfare 4 DMZ missions in one list: Story Missions, Dynamic Ops, Side Ops and contracts, with sources and a confidence label.',
+    description: 'Modern Warfare 4 DMZ missions in one list: Story Missions, Dynamic Ops, Side Ops and contracts, with sources and deployment notes.',
   },
   {
     path: '/dmz/intel/armory', name: 'DMZ Armory',
     title: 'DMZ Weapons, Equipment and Gear — MW4 DMZ — CodWiki',
-    description: 'Modern Warfare 4 DMZ weapons, contraband, equipment, consumables, backpacks and kits, each with sources and a confidence label.',
+    description: 'Modern Warfare 4 DMZ weapons, contraband, equipment, consumables, backpacks and kits, with sources and unlock details.',
   },
   {
     path: '/dmz/intel/field-manual', name: 'DMZ Field manual',
@@ -171,7 +181,7 @@ export const dmzPages = [
   {
     path: '/dmz/intel/all', name: 'All DMZ Intel',
     title: 'All DMZ Intel Entries — MW4 DMZ — CodWiki',
-    description: 'Every Modern Warfare 4 DMZ Intel entry on one page: filter by category or confidence label, or search names, details and sources.',
+    description: 'Every Modern Warfare 4 DMZ Intel entry on one page: filter by category, or search names, details and sources.',
   },
   {
     path: '/dmz/guide', name: 'DMZ progression guide',
@@ -179,9 +189,9 @@ export const dmzPages = [
     description: 'What to do next in Modern Warfare 4 DMZ, from your first deploy to the endgame: early, mid and late game steps in order, which deployment and Dynamic Ops to pick, what to print and farm, and which Lieutenants to hunt first.',
   },
   {
-    path: '/dmz/gunsmith', name: 'DMZ meta weapons',
-    title: 'DMZ Meta Weapons: What Players Use — MW4 DMZ — CodWiki',
-    description: 'Modern Warfare 4 DMZ meta weapons: the guns players on Reddit recommend, side by side with guide-site tier lists, plus how to get each gun through Weapon Manuals, the Gunsmith and blueprints.',
+    path: '/dmz/gunsmith', name: 'DMZ launch rankings',
+    title: 'DMZ Gunsmith and Launch Rankings — MW4 DMZ — CodWiki',
+    description: 'An October snapshot of Modern Warfare 4 DMZ community rankings and the launch Gunsmith, with original sources and a link to later balance changes.',
   },
   {
     path: '/dmz/briefing', name: 'How DMZ works',
@@ -221,7 +231,7 @@ export const dmzBriefingSections = [
   { id: 'threats', title: 'Threats and bosses' },
   { id: 'economy', title: 'DMZ Cash, crafting and weapons' },
   { id: 'timeline', title: 'Dates and seasons' },
-  { id: 'unconfirmed', title: 'Not confirmed yet' },
+  { id: 'unconfirmed', title: 'Open questions' },
 ]
 
 export const hajinPois = [
@@ -230,20 +240,19 @@ export const hajinPois = [
   'The Grid', 'Songdo Wharf', 'Wolves Stadium', 'Hajin River Heights',
 ]
 
-export const DMZ_ORDERS_CHECKED = '22 Oct 2026'
+import { dmzAdditionalOrderPages } from './dmz-order-pages.mjs'
+
+export const DMZ_ORDERS_CHECKED = '6 Dec 2026'
 
 // Orders for the tracker. The Intel database lists them too, with these
-// summaries and sources (ids from intelSources in dmz-intel.mjs). An Order is
-// added once its task text is checked in-game or matches across two guides;
-// chapter is the page title the Orders screen shows. Pages 1, 4 and 7 are the
-// same for everyone; the three chapters fill the pages between them in the
-// order each player picks, so the tracker lists them in one possible order.
-// Task IDs are saved on players' devices: never rename one.
-export const dmzOrders = [
+// summaries and source IDs from dmz-intel.mjs. Order and task IDs are shared
+// with deep links and browser storage.
+// Retain existing IDs when an objective or chapter title changes.
+const initialHajinOrders = [
   {
     id: 'gear-up', chapter: 'Page 1', name: 'Gear Up',
     summary: 'The tutorial Order at the FOB: put a weapon, a backpack, an armor vest and a Medkit on your operator from the Stash.',
-    note: 'A Bandage does not count as the Medkit. Players who sold or deleted the starting Medkit could not finish this Order until the 20 Oct fix.',
+    note: 'Use a Medkit for the healing slot in the four-item setup.',
     confidence: 'confirmed', sources: ['thebasedotaku-cod-mw4-dmz-hub-page', 'nintendo-insider-call-of-duty-modern-warfare', 'reddit-stuck-in-the-dmz-tutorial', 'reddit-is-anyone-else-stuck-without', 'reddit-accidentally-deleted-medkit-and-cant', 'reddit-potential-dmz-lobby-orders-bug', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'dmzcodex-dmz-orders-walkthrough'],
     tasks: [
       { id: 'equip-stash-kit', text: 'Equip a Weapon, a Backpack, an Armor Vest, and a Medkit from Your Stash' },
@@ -252,7 +261,6 @@ export const dmzOrders = [
   {
     id: 'crack-shot', chapter: 'Page 1', name: 'Crackshot',
     summary: 'Knock down three targets on the Firing Range inside the FOB.',
-    note: 'Most guides spell it Crackshot; DMZ Codex writes Crack Shot.',
     confidence: 'confirmed', sources: ['thebasedotaku-cod-mw4-dmz-hub-page', 'nintendo-insider-call-of-duty-modern-warfare', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-which-dmz-orders-chapter-to'],
     tasks: [
       { id: 'firing-range-targets', text: 'Knock Down 3 Firing Range Targets', max: 3 },
@@ -261,7 +269,7 @@ export const dmzOrders = [
   {
     id: 'first-op', chapter: 'Page 1', name: 'First Op',
     summary: 'Deploy into Hajin on a Dynamic Op. Deploying is enough; you do not have to extract.',
-    note: 'Coming back from this deployment unlocks story missions and the chapter choice. Some guides write First OP.',
+    note: 'Returning from this deployment opens story missions and the chapter choice.',
     confidence: 'confirmed', sources: ['thebasedotaku-cod-mw4-dmz-hub-page', 'nintendo-insider-call-of-duty-modern-warfare', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-which-dmz-orders-chapter-to', 'steamcommunity-discussions-12'],
     tasks: [
       { id: 'deploy-dynamic-ops', text: 'Deploy to DMZ in Dynamic Ops' },
@@ -290,6 +298,7 @@ export const dmzOrders = [
   {
     id: 'triangulation', chapter: 'Underground 1/2', name: 'Triangulation',
     summary: 'A transmitter Order: plant transmitters on top of two radio towers and on La Grande Vie in Songdo Wharf.',
+    note: 'Look for the transmitter prompt on the tops of Lieutenant Hunt Towers and on the rooftop antenna at La Grande Vie.',
     confidence: 'confirmed', proof: 'in-game', sources: ['in-game-orders', 'youtube-r9qx18kd6ty', 'game8-archives-8', 'reddit-transmitter-locations', 'codcentral-mw4-dmz-orders', 'game8-archives-3'],
     tasks: [
       { id: 'radio-towers', text: 'Place a Transmitter on Top of 2 Radio Towers', max: 2 },
@@ -299,7 +308,8 @@ export const dmzOrders = [
   {
     id: 'dead-battery', chapter: 'Underground 2/2', name: 'Dead Battery',
     summary: 'Print a DDOS field upgrade with the recipe from Underground 1/2, then use it to knock out three enemy vehicles or drones.',
-    confidence: 'confirmed', sources: ['thebasedotaku-cod-mw4-dmz-hub-page', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-mw4-dmz-dead-battery-guide', 'dmzcodex-dmz-orders-walkthrough'],
+    note: 'Disabled K9 units count after the Season 1 fix.',
+    confidence: 'confirmed', sources: ['mw4-season-1-patch-notes', 'thebasedotaku-cod-mw4-dmz-hub-page', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-mw4-dmz-dead-battery-guide', 'dmzcodex-dmz-orders-walkthrough'],
     tasks: [
       { id: 'print-ddos', text: 'Print a DDOS Field Upgrade' },
       { id: 'ddos-disables', text: 'Disable 3 Enemy Vehicles or Drones With the DDOS Field Upgrade', max: 3 },
@@ -327,6 +337,7 @@ export const dmzOrders = [
   {
     id: 'operation-rewards', chapter: 'Page 4', name: 'Operation Rewards',
     summary: 'Pick up a Dynamic Op phone in Cheongun Village, finish any Dynamic Op and loot the crate it pays out.',
+    note: 'Dynamic Op phones can move between matches. Check the current Tac-Map for one inside Cheongun Village.',
     confidence: 'confirmed', sources: ['codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-mw4-dmz-how-to-complete-3', 'allthings-every-task-on-dmz-orders', 'reddit-dmz-orders-pg-4-collect', 'reddit-dmz-orders-pg-4', 'reddit-dmz-dynamic-op-phone-pg4', 'youtube-eqwof4pzvpe'],
     tasks: [
       { id: 'cheongun-op-phone', text: 'Collect a Dynamic Op Phone in Cheongun Village' },
@@ -368,7 +379,6 @@ export const dmzOrders = [
   {
     id: 'robbery', chapter: 'Counterfeit 1/2', name: 'Robbery',
     summary: 'A safe-cracking Order: open a safe, then extract with at least $5,000 of value in your backpack and loadout together.',
-    note: 'Earlier guides shortened the second task to Extract $5,000 Cash Value.',
     confidence: 'confirmed', sources: ['gamerfuzion-modern-warfare-4-dmz-dynamic', 'mw4map-missions', 'codmunity-guide', 'codcentral-mw4-dmz-orders', 'game8-archives-3', 'dmzcodex-dmz-safes-robbery-guide'],
     tasks: [
       { id: 'open-safe', text: 'Open a Safe (Often Found in Compounds and Locked Spaces)' },
@@ -378,7 +388,6 @@ export const dmzOrders = [
   {
     id: 'execute-intel', chapter: 'Counterfeit 1/2', name: 'Execute Intel',
     summary: 'A UAV Tower Order in Deadtown: hack the tower, hunt the soldiers it pings and loot the counterfeit cash they drop.',
-    note: 'One guide spells the location Downtown; three others say Deadtown, which is a Hajin location.',
     confidence: 'confirmed', sources: ['allthings-call-of-duty-modern-warfare', 'gamerfuzion-modern-warfare-4-dmz-dynamic', 'mw4map-missions', 'codmunity-guide', 'codcentral-mw4-dmz-orders', 'game8-archives-3'],
     tasks: [
       { id: 'hack-deadtown-uav', text: 'Hack a UAV Tower in Deadtown' },
@@ -434,7 +443,7 @@ export const dmzOrders = [
   {
     id: 'healer', chapter: 'Page 7', name: 'Healer',
     summary: 'Done at the FOB 3D Printer: track the Medkit recipe, then print a Medkit.',
-    note: 'A Medkit costs 30 Chemicals, 1 Binding Catalyst and 5 Biomaterials. One guide lists a different Page 10 Order with the same name.',
+    note: 'A Medkit costs 30 Chemicals, 1 Binding Catalyst and 5 Biomaterials. The Page 10 Order of the same name has separate objectives.',
     confidence: 'confirmed', sources: ['codcentral-mw4-dmz-orders', 'allthings-call-of-duty-modern-warfare-3', 'dmzcodex-dmz-orders-walkthrough'],
     tasks: [
       { id: 'track-medkit-recipe', text: 'Track the Medkit Recipe in the 3D Printer' },
@@ -483,7 +492,7 @@ export const dmzOrders = [
   {
     id: 'payment-due', chapter: 'Human Intel 2/2', name: 'Payment Due',
     summary: 'Pick up a Dynamic Op phone in the field, then earn $11,500 from Dynamic Ops.',
-    note: 'Queuing into Dynamic Ops from the menu does not count as collecting a phone. Partial op payouts count toward the cash.',
+    note: 'Activate a Dynamic Op phone in the field to check off collection. Compare cash progress in the Orders panel after each payout.',
     confidence: 'confirmed', sources: ['codcentral-mw4-dmz-orders', 'game8-archives-3', 'allthings-how-to-complete-payment-due', 'allthings-modern-warfare-4-dmz-how'],
     tasks: [
       { id: 'collect-op-phone', text: 'Collect a Dynamic Op Phone' },
@@ -500,6 +509,13 @@ export const dmzOrders = [
   },
 ]
 
+export const dmzOrders = [
+  ...initialHajinOrders.map(order => ({ ...order, map: 'hajin' })),
+  ...dmzAdditionalOrderPages.flatMap(page => page.orders),
+]
+
+export const rewardNotes = Object.fromEntries(dmzAdditionalOrderPages.map(page => [page.chapter, page.rewardNote]))
+
 // What each page pays once all three of its Orders are done.
 export const dmzOrderRewards = {
   'Page 1': '$20,000 · Medkit · 2-Plate Armor Vest',
@@ -511,6 +527,7 @@ export const dmzOrderRewards = {
   'Page 7': '$20,000 · UAV · Armor Box',
   'Human Intel 1/2': '$20,000 · Flash recipe · Basic Triage Kit',
   'Human Intel 2/2': '$20,000 · 3 UAVs · Operator Rescue Beacon · Weapon Insurance Contract',
+  ...Object.fromEntries(dmzAdditionalOrderPages.map(page => [page.chapter, page.reward])),
 }
 
 // Orders grouped by their chapter page, in tracker order.
@@ -519,12 +536,22 @@ export function dmzOrderChapters(orders = dmzOrders) {
   for (const order of orders) {
     const chapter = chapters.find(item => item.title === order.chapter)
     if (chapter) chapter.orders.push(order)
-    else chapters.push({ title: order.chapter, inGame: order.proof === 'in-game', reward: dmzOrderRewards[order.chapter], orders: [order] })
+    else chapters.push({
+      title: order.chapter,
+      map: order.map,
+      inGame: order.proof === 'in-game',
+      reward: dmzOrderRewards[order.chapter],
+      rewardNote: rewardNotes[order.chapter],
+      orders: [order],
+    })
   }
   return chapters
 }
 
 export const dmzSources = [
+  { label: 'Infinity Ward · Season 1 patch notes through 3 Dec', url: 'https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes' },
+  { label: 'Activision · Hajin Tac-Map', url: 'https://www.callofduty.com/guides/modernwarfare4/dmz-maps/hajin' },
+  { label: 'Activision · Season 1 Reloaded, 1 Dec', url: 'https://www.callofduty.com/blog/2026/12/call-of-duty-modern-warfare-4-warzone-season-1-reloaded-announcement' },
   { label: 'Call of Duty: DMZ Deep Dive, Part 2 — How to Play', url: 'https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-dmz-how-to-play-forward-operating-base-guide' },
   { label: 'Call of Duty: Modern Warfare 4 DMZ Deep Dive', url: 'https://www.callofduty.com/blog/2026/06/call-of-duty-modern-warfare-4-dmz-deep-dive' },
   { label: 'PlayStation Blog: Everything you need to know about DMZ', url: 'https://blog.playstation.com/2026/10/05/everything-you-need-to-know-about-dmz-mode-in-call-of-duty-modern-warfare-4/' },
@@ -563,7 +590,7 @@ export function orderComplete(order, counts) {
   return order.tasks.every(task => (counts[task.id] || 0) >= dmzTaskMax(task))
 }
 
-export function orderProgress(counts) {
-  const tasks = dmzOrders.flatMap(order => order.tasks)
+export function orderProgress(counts, orders = dmzOrders) {
+  const tasks = orders.flatMap(order => order.tasks)
   return { done: tasks.filter(task => (counts[task.id] || 0) >= dmzTaskMax(task)).length, total: tasks.length }
 }

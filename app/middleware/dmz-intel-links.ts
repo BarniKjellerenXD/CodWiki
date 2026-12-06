@@ -11,7 +11,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
   if (import.meta.client && !nuxtApp.isHydrating && (to.path === from.path || window.history.state?.current === to.fullPath)) return
   const id = /^#intel-(.+)$/.exec(to.hash)?.[1]
   const entry = id ? intelEntry(decodeURIComponent(id)) : undefined
-  const target = entry ? intelHome(entry) : to.hash === '#sources' ? '/dmz/intel/all#sources' : null
+  const target = entry?.orderAlias ? '/dmz/orders#order-' + entry.orderAlias : entry ? intelHome(entry) : to.hash === '#sources' ? '/dmz/intel/all#sources' : null
   if (target) {
     // The server never sees the hash, and leaving mid-hydration breaks the
     // page, so a first load moves on once it has hydrated.

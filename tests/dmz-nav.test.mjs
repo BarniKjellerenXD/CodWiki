@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { dmzStations, dmzDock, dmzRailBreaks, dmzIntelShelves } from '../shared/dmz.mjs'
+import { dmzPages, dmzLabPages, dmzStations, dmzDock, dmzRailBreaks, dmzIntelShelves } from '../shared/dmz.mjs'
 import { intelStations, intelEverything, intelNeeds, layerLink, placeLink } from '../shared/dmz-stations.mjs'
 import { hajinLayers } from '../shared/dmz-map.mjs'
 import { guideTiers } from '../shared/dmz-guide.mjs'
@@ -13,12 +13,16 @@ const contentFiles = ['app/pages/dmz', 'app/components/dmz']
   .flatMap(dir => fs.readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true }).map(file => `${dir}/${file.replaceAll('\\', '/')}`))
   .filter(file => file.endsWith('.vue') && !/\/lab(\/|\.vue$)|LabBanner|DmzStationMenu\.vue$/.test(file))
 
-// The rail is the only way to the top of another tab. Tac-Map pins and the
-// drawer's Go to are built in code (:to), so they are not caught here.
-test('page content never links to the top of another DMZ page', () => {
+// Cross-station links let players follow a room, activity or rule to its tool.
+test('DMZ page links point to registered routes', () => {
   assert.ok(contentFiles.length > 20, 'no DMZ files found')
-  const links = contentFiles.flatMap(file => [...read(file).matchAll(/\b(?:to|href)="\/dmz[^"]*"/g)].map(match => `${file}: ${match[0]}`))
-  assert.deepEqual(links, [])
+  const paths = new Set([...dmzPages, ...dmzLabPages].map(page => page.path))
+  paths.add('/dmz/hajin/map')
+  for (const file of contentFiles) {
+    for (const [, path] of read(file).matchAll(/\b(?:to|href)="(\/dmz[^"?#]*)/g)) {
+      assert.ok(paths.has(path), file + ' links to ' + path)
+    }
+  }
   // Intel's chip row only lists Intel's own pages, so it stays inside Intel.
   assert.deepEqual(contentFiles.filter(file => !file.startsWith('app/pages/dmz/intel/') && read(file).includes('<DmzIntelNav')), [])
 })

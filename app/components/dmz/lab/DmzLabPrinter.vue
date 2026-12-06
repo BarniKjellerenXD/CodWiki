@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dmzIntel, intelConfidenceLabel } from '#shared/dmz-intel.mjs'
+import { dmzIntel } from '#shared/dmz-intel.mjs'
 import { labRecipes, recipeMaterials, recipeUnlock, sumMaterials } from '#shared/dmz-lab.mjs'
 
 // 3D Printer station: recipes with their materials and a print planner.
@@ -37,7 +37,7 @@ const nameOf = (id: string) => dmzIntel.find(entry => entry.id === id)?.name.rep
           <div class="pr-recipe-main">
             <button type="button" class="pr-name" @click="emit('open', entry)">
               <span class="w-semi">{{ entry.name.replace(/ recipe$/i, '') }}</span>
-              <span class="lab-badge" :class="`is-${entry.confidence}`">{{ intelConfidenceLabel(entry.confidence) }}</span>
+
             </button>
             <p class="pr-unlock dmz-mono">{{ recipeUnlock(entry) || 'Unlock not reported' }}</p>
             <ul class="pr-mats" :aria-label="`${entry.name} materials`">

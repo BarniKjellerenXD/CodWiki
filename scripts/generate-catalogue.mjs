@@ -7,6 +7,7 @@ import { dmzPages, dmzStations, dmzBriefingSections, hajinPois, dmzOrders } from
 import { dmzIntel, intelCategory } from '../shared/dmz-intel.mjs'
 import { intelHome, intelStations, intelEverything } from '../shared/dmz-stations.mjs'
 import { hajinPins, hajinLayer, hajinRoutes, routeStopLabel } from '../shared/dmz-map.mjs'
+import { x01Areas } from '../shared/dmz-x01.mjs'
 import { guideTiers } from '../shared/dmz-guide.mjs'
 import './generate-map-links.mjs'
 import './generate-expansion.mjs'
@@ -63,7 +64,8 @@ for (const pin of hajinPins.filter(pin => ['fortress', 'area', 'compound'].inclu
 // Routes open their card on the Tac-Map; any stop's place finds them.
 for (const run of hajinRoutes) entries.push({ id: `dmz-hajin:${run.id}`, name: run.name, map: '', kind: 'Location', context: `${dmzContext} · Hajin route`, route: `/dmz/hajin?pin=${run.id}#map`, keywords: `${dmzKeywords} route path run video stops ${[...new Set(run.stops.map(routeStopLabel))].join(' ')} ${run.squares.join(' ')}` })
 entries.push({ id: 'dmz-hajin:threat-zones', name: 'Hajin threat zones', map: '', kind: 'Section', context: `${dmzContext} · Hajin Tac-Map`, route: '/dmz/hajin?view=threat#map', keywords: `${dmzKeywords} threat level zones low medium high critical extreme danger map` })
-for (const order of dmzOrders) entries.push({ id: `dmz-order:${order.id}`, name: order.name, map: '', kind: 'DMZ Order', context: `${dmzContext} · Orders tracker`, route: '/dmz/orders', keywords: `${dmzKeywords} orders ${order.tasks.map(task => task.text).join(' ')}` })
+for (const area of x01Areas) entries.push({ id: `dmz-x01:${area.id}`, name: area.name, map: '', kind: 'Location', context: `${dmzContext} · X01 · ${area.grid}`, route: `/dmz/x01?area=${area.id}#areas`, keywords: `mw4 dmz x01 black site ${area.grid} ${area.hint} ${area.detail}` })
+for (const order of dmzOrders) entries.push({ id: `dmz-order:${order.id}`, name: order.name, map: '', kind: 'DMZ Order', context: `${dmzContext} · ${order.map === 'x01' ? 'X01' : 'Hajin'} · ${order.chapter}`, route: `/dmz/orders#order-${order.id}`, keywords: `mw4 modern warfare 4 dmz ${order.map} ${order.chapter} orders ${order.tasks.map(task => task.text).join(' ')}` })
 // Tracked Orders already have search entries that open the tracker. The
 // homepage bundles this index, so Intel keywords keep only distinct summary words.
 const intelWords = entry => [...new Set(entry.summary.toLowerCase().match(/[a-z0-9][a-z0-9'-]{3,}/g) || [])].slice(0, 18).join(' ')

@@ -26,13 +26,13 @@ function revealMap() {
     <DmzPageHead title="Hajin Exclusion Zone" :icon="icon" :status="status" :checked="HAJIN_MAP_CHECKED" />
 
     <section class="dmz-section">
-      <p class="hz-lede">Hajin is the only DMZ map at launch. It spans former North and South Korean territory and is set after the campaign story. The Russian border area is fogged off for now and opens in a later season.</p>
+      <p class="hz-lede">Choose Neutral for Story Missions. Dynamic Ops, Free Roam, Orders and Side Ops are available in both Neutral and Contested Hajin. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> always allows combat between squads.</p>
     </section>
 
     <section id="map" class="dmz-section" aria-labelledby="map-title">
       <h2 id="map-title" :class="{ 'hz-room-title': focusedRoom }">{{ focusedRoom ? focusedRoom.name.split(' (')[0] : 'Tac-Map' }}</h2>
       <NuxtLink v-if="!focusedRoom" class="hz-prison-link" :to="prisonKeys">Browse 14th Political Prison keys and rooms →</NuxtLink>
-      <p v-if="!focusedRoom">Solid markers sit in a building the official map marks; dashed ones are rough spots, so pick one to see the ground it could be on. Gold chips hold several sites: tap to spread them.</p>
+      <p v-if="!focusedRoom">Select a marker for the search area and directions. Tap a gold group to separate nearby sites.</p>
       <details v-if="!focusedRoom" class="hz-how">
         <summary>How to read the map</summary>
         <ul>
@@ -94,7 +94,7 @@ function revealMap() {
         <li><strong>Train and tram.</strong> An automated train and tram run across Hajin.</li>
         <li><strong>Traffic.</strong> Enemy convoys and aircraft move around the map, and Lieutenants and Commanders roam it.</li>
       </ul>
-      <p class="hz-small">Hajin also comes to Warzone in Season 1.</p>
+
     </section>
 
     <DmzSources />
@@ -105,6 +105,7 @@ function revealMap() {
 .hz-prison-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dz-accent); font-weight: 650; text-underline-offset: 0.2em; }
 @media (max-width: 600px) { .hz-room-title { padding-inline-end: 5rem; } }
 .hz-lede { font-size: 1.1875rem !important; color: var(--dz-ink) !important; }
+.hz-lede a { color: var(--dz-accent); text-decoration: underline; }
 .hz-how { margin: 0 0 1rem; max-width: 46rem; color: var(--dz-muted); }
 .hz-how summary { min-height: 2.5rem; display: flex; align-items: center; color: var(--dz-ink); font-weight: 600; cursor: pointer; }
 .hz-how ul { margin: 0.25rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }

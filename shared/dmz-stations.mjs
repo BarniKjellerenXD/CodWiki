@@ -30,7 +30,7 @@ export const intelIcons = {
 // Every Intel category has one home: a station below or a hand-off.
 export const intelStations = [
   { id: 'boss', label: 'Boss Board', path: '/dmz/boss-board', icon: stationIcon('boss'), categories: ['enemies'], fob: true, desc: 'Lieutenants and Commanders: where players find them, what they drop, and the forces around them.' },
-  { id: 'printer', label: '3D Printer', path: '/dmz/printer', icon: stationIcon('printer'), categories: ['crafting'], fob: true, desc: 'Every recipe with its materials, and a planner that adds up what to loot this run.' },
+  { id: 'printer', label: '3D Printer', path: '/dmz/printer', icon: stationIcon('printer'), categories: ['crafting'], fob: true, desc: 'FOB and X01 recipes, material locations, and a print planner.' },
   { id: 'operators', label: 'Operators', path: '/dmz/operators', icon: stationIcon('operators'), categories: ['traits', 'operators'], fob: true, desc: 'The three trait trees side by side, plus Active Duty, MIA and Dog Tags.' },
   { id: 'missions', label: 'Missions', path: '/dmz/intel/missions', icon: intelIcons.missions, categories: ['missions'], desc: 'Story Missions, Dynamic Ops, Side Ops and contracts. Orders you tick off live in the Orders tracker.' },
   { id: 'armory', label: 'Armory', path: '/dmz/intel/armory', icon: intelIcons.armory, categories: ['gear'], desc: 'Weapons, contraband, equipment, consumables, backpacks and kits.' },
@@ -38,10 +38,10 @@ export const intelStations = [
   { id: 'status', label: 'Status', path: '/dmz/intel/status', icon: intelIcons.status, categories: ['issues', 'dates'], desc: 'Known issues by fix status, and the dates that matter.' },
 ]
 export const intelHandoffs = [
-  { id: 'deploy', category: 'map', label: 'Tac-Map', path: '/dmz/hajin', icon: stationIcon('deploy'), desc: 'Hajin places stay on the map, with their Intel one tap away.' },
+  { id: 'deploy', category: 'map', label: 'Tac-Map', path: '/dmz/hajin', icon: stationIcon('deploy'), desc: 'Open the Tac-Map for deployment locations and field Intel.' },
   { id: 'stash', category: 'keys', label: 'Key tracker', path: '/dmz/stash', icon: stationIcon('stash'), desc: 'Keys and locked rooms stay in the tracker.' },
 ]
-export const intelEverything = { id: 'all', label: 'Everything', path: '/dmz/intel/all', icon: intelIcons.all, desc: 'Every entry on one long page, with category, confidence and search filters.' }
+export const intelEverything = { id: 'all', label: 'Everything', path: '/dmz/intel/all', icon: intelIcons.all, desc: 'Browse and search every Intel entry.' }
 
 export const intelStation = id => intelStations.find(station => station.id === id)
 export const stationOf = entry => intelStations.find(station => station.categories.includes(entry.category))
@@ -92,13 +92,14 @@ const trackedKey = new Map(dmzKeys.filter(key => key.intel).map(key => [key.inte
 export function intelHome(entry) {
   if (entry.tracked) return `/dmz/orders#${entry.id}`
   if (entry.category === 'keys') return trackedKey.has(entry.id) ? `/dmz/stash#key-${trackedKey.get(entry.id)}` : `/dmz/stash#intel-${entry.id}`
+  if (entry.id === 'xl1') return '/dmz/x01#intel-xl1'
   if (entry.category === 'map') {
     const pin = pinIds.has(entry.id) ? entry.id : entryPlaces(entry)[0]?.id
     return pin ? `/dmz/hajin?pin=${pin}#intel-${entry.id}` : `/dmz/hajin#intel-${entry.id}`
   }
   return `${stationOf(entry).path}#intel-${entry.id}`
 }
-const homeLabels = { '/dmz/hajin': 'Tac-Map', '/dmz/stash': 'Key tracker', '/dmz/orders': 'Orders tracker' }
+const homeLabels = { '/dmz/hajin': 'Tac-Map', '/dmz/x01': 'X01 Black Site', '/dmz/stash': 'Key tracker', '/dmz/orders': 'Orders tracker' }
 export function intelHomeLabel(entry) {
   const path = intelHome(entry).split(/[?#]/)[0]
   return homeLabels[path] || intelStations.find(station => station.path === path).label
@@ -124,7 +125,7 @@ export function bossGroups() {
   return [
     { id: 'lieutenants', title: 'Lieutenants', intro: byId.get('lieutenants'), entries: enemies.filter(entry => entry.type === 'Lieutenant' && !overview.has(entry.id)) },
     { id: 'commanders', title: 'Commanders and bosses', intro: byId.get('commanders'), entries: enemies.filter(entry => commander(entry) && !overview.has(entry.id)) },
-    { id: 'named', title: 'Other named targets', entries: enemies.filter(entry => entry.type === 'Enemy' && placed(entry) && !overview.has(entry.id)) },
+    { id: 'named', title: 'Named targets and mission contacts', entries: enemies.filter(entry => entry.type === 'Mission contact' || entry.type === 'Enemy' && placed(entry) && !overview.has(entry.id)) },
     { id: 'forces', title: 'Enemy forces', entries: enemies.filter(entry => entry.type === 'Enemy' && !placed(entry) && !overview.has(entry.id)) },
   ].filter(group => group.entries.length)
 }
@@ -151,14 +152,30 @@ export function recipeMaterials(entry) {
 }
 export const printerRecipes = dmzIntel.filter(entry => entry.category === 'crafting' && / recipe$/i.test(entry.name))
 export const recipeUnlock = entry => detailOf(entry, 'Unlock')
-export const recipeName = entry => entry.name.replace(/ recipe$/i, '')
+export const recipeName = entry => entry.name.replace(/(?: \(X01\))? recipe$/i, '')
+export const recipeStation = entry => detailOf(entry, 'Printer') === 'X01 field Printer' ? 'x01' : 'fob'
+
+
+const legacyRecipeCategories = {
+  Consumables: ['bandage', 'medkit', 'energy-drink', 'pain-killers', 'door-breacher-charge', 'self-revive-kit'],
+  'Plate Carriers': ['1-plate-armor-vest', '2-plate-armor-vest', 'tempered-armor-vest', '3-plate-helmet-armor-vest', '3-plate-armor-vest', '2-plate-ballistic-gel-vest'],
+  Backpacks: ['small-backpack', 'medium-backpack', 'large-backpack', 'medium-secure-backpack', 'large-secure-backpack', 'large-scavenger-backpack'],
+  Tacticals: ['flash', 'stim', 'decoy-grenade'],
+  Lethals: ['throwing-knife', 'zip-gun', 'drill-charge', 'claymore', 'c4'],
+  'Field Upgrades': ['armor-box', 'recon-drone', 'ddos', 'defibrillator'],
+  'Fire Support': ['bomb-glider', 'combat-drone'],
+  Gear: ['disposable-parachute', 'legendary-parachute', 'night-vision-goggles', 'gas-mask'],
+}
+
+export const recipeCategory = entry => detailOf(entry, 'Category')
+  || Object.keys(legacyRecipeCategories).find(kind => legacyRecipeCategories[kind].includes(entry.id.replace(/-recipe$/, '')))
 
 // Adds up a plan of { id: count } into one list: Resources first, then by rarity.
-export function sumMaterials(plan) {
+export function sumMaterials(plan, station) {
   const totals = new Map()
   for (const [id, count] of Object.entries(plan)) {
     const entry = byId.get(id)
-    if (!entry || !(count > 0)) continue
+    if (!entry || !recipeIds.has(id) || !(count > 0) || (station && recipeStation(entry) !== station)) continue
     for (const item of recipeMaterials(entry)) {
       const total = totals.get(item.name) || { ...item, amount: 0 }
       total.amount += item.amount * count
@@ -346,7 +363,7 @@ export const intelNeeds = [
     ],
   },
   { id: 'broken', label: 'Something broke', ask: 'Is it the game or me?', icon: intelIcons.bug, to: '/dmz/intel/status#issues', toLabel: 'Status' },
-  { id: 'next', label: 'What is coming', ask: 'When is Season 1?', icon: intelIcons.clock, to: '/dmz/intel/status#dates', toLabel: 'Status' },
+  { id: 'next', label: 'What is coming', ask: 'What events are scheduled?', icon: intelIcons.clock, to: '/dmz/intel/status#dates', toLabel: 'Status' },
 ]
 export const intelNeed = id => intelNeeds.find(need => need.id === id)
 export const needEntries = need => entriesOf((need.steps || []).flatMap(step => step.ids))

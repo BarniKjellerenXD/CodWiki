@@ -8,7 +8,7 @@ import { dmzSources, DMZ_CHECKED } from '#shared/dmz.mjs'
     <ol class="dmz-sources">
       <li v-for="source in dmzSources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a></li>
     </ol>
-    <p class="dmz-sources-note">Written from early-access reporting and source review, not an in-game playthrough. Details may change after launch.</p>
+    <p class="dmz-sources-note">The December patch notes take priority over launch guides. Open a location on the map for its evidence. Community sightings describe individual matches and can vary.</p>
   </section>
 </template>
 

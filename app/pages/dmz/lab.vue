@@ -9,6 +9,9 @@
 
 <style>
 /* Shared by the /dmz/lab drafts only. */
+.lab, .lab .dmz-page { min-width: 0; max-width: 100%; }
+/* Keep absolutely positioned screen-reader text inside the scrolling scores table. */
+.lab .g-table-wrap { position: relative; max-width: calc(100vw - 2rem); }
 .lab .lab-lede { max-width: 46rem; margin: 1rem 0 0; color: #dcd9cb; font-size: 1.0625rem; }
 .lab .lab-badge { flex: none; display: inline-flex; align-items: center; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .lab .lab-badge.is-official { color: var(--dz-accent); }

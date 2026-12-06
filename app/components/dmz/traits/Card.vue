@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { treeById, traitRows, majorPair, traitsIn, tipsFor, traitIcon, MINOR_ICON } from '#shared/dmz-traits.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 
 // What a tapped node is: a Major with its rival in the fork and what players
 // say about it, or a Minor row with the Minors players have seen in that tree.
@@ -28,7 +27,7 @@ const sources = computed(() => (trait.value ? trait.value.sources : [...new Set(
         </div>
       </header>
       <p class="tc-effect">{{ trait.effect }}</p>
-      <p class="tc-meta"><span class="dz-badge" :class="`is-${trait.confidence}`">{{ intelConfidenceLabel(trait.confidence) }}</span><span v-if="trait.numbers" class="dmz-mono">{{ trait.numbers }}</span></p>
+      <p class="tc-meta"><span v-if="trait.numbers" class="dmz-mono">{{ trait.numbers }}</span></p>
       <div v-if="rival" class="tc-rival">
         <span class="dmz-label dmz-mono">Or, in the same fork</span>
         <p><strong>{{ rival.name }}.</strong> {{ rival.effect }}</p>
@@ -57,7 +56,7 @@ const sources = computed(() => (trait.value ? trait.value.sources : [...new Set(
       <div class="tc-say">
         <span class="dmz-label dmz-mono">Minors seen in {{ tree.name }} · {{ minors.length }}</span>
         <ul class="tc-minors">
-          <li v-for="item in minors" :key="item.id"><strong>{{ item.name }}.</strong> {{ item.effect }} <span class="dz-badge" :class="`is-${item.confidence}`">{{ intelConfidenceLabel(item.confidence) }}</span></li>
+          <li v-for="item in minors" :key="item.id"><strong>{{ item.name }}.</strong> {{ item.effect }} </li>
         </ul>
       </div>
       <div v-if="minorTips.length" class="tc-say">

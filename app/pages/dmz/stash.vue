@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { intelConfidence } from '#shared/dmz-intel.mjs'
 import { placeLink } from '#shared/dmz-stations.mjs'
 import { dmzKeys, dmzKeyGuides, dmzKeyPlaces, filterKeys, haulLabel, keyHaul, keyPlaceIds, keyTally, keyVideos, sortKeysByHaul, KEY_MARKS, DMZ_KEYS_CHECKED } from '#shared/dmz-keys.mjs'
 
@@ -15,7 +14,6 @@ const route = useRoute()
 const { state, saveError, setMark, reset } = useDmzKeys()
 const icon = dmzStations.find(station => station.id === 'stash')!.icon
 const query = ref('')
-const levels = ref(intelConfidence.map(level => level.id))
 const mark = ref<'all' | Mark | 'none'>('all')
 const place = ref('all')
 const target = ref('')
@@ -24,8 +22,8 @@ const expandedRooms = ref<Record<string, boolean>>({})
 
 const marks = computed(() => state.value.marks)
 const tally = computed(() => keyTally(marks.value))
-const shown = computed(() => filterKeys(dmzKeys, { query: query.value, mark: mark.value, place: place.value, confidence: levels.value, marks: marks.value }))
-const activeFilters = computed(() => Number(place.value !== 'all') + Number(levels.value.length < intelConfidence.length))
+const shown = computed(() => filterKeys(dmzKeys, { query: query.value, mark: mark.value, place: place.value, marks: marks.value }))
+const activeFilters = computed(() => Number(place.value !== 'all'))
 const filtered = computed(() => query.value.trim() !== '' || mark.value !== 'all' || activeFilters.value > 0)
 const showAllRooms = (key: Key) => Boolean(query.value.trim()) || place.value !== 'all' || target.value === `#key-${key.id}` || expandedRooms.value[key.id] === true
 const markFilters = computed(() => [
@@ -56,18 +54,14 @@ const groups = computed(() => {
 const videosOf = Object.fromEntries(dmzKeys.map(key => [key.id, keyVideos(key)]))
 const heldIn = (keys: Key[]) => keys.filter(key => marks.value[key.id] === 'held').length
 
-const confidenceLabel = (id: string) => intelConfidence.find(level => level.id === id)?.label
 const roomPlace = (room: Room) => room.placeName ? [room.placeName, room.areaName !== room.placeName && room.areaName].filter(Boolean).join(', ') : 'Place not reported'
-// A Reported room under a better-sourced key says so.
-const roomDoubt = (key: Key, room: Room) => room.confidence === 'reported' && key.confidence !== 'reported'
+const roomLink = (room: Room) => room.region === 'x01'
+  ? { path: '/dmz/x01', query: { area: room.x01Area }, hash: '#areas' }
+  : placeLink(room.report)
 const markLabel = (value: Mark) => value === 'held' ? 'Held' : 'Used'
 
-function toggleLevel(id: string) {
-  levels.value = levels.value.includes(id) ? levels.value.filter(level => level !== id) : intelConfidence.map(level => level.id).filter(level => level === id || levels.value.includes(level))
-}
 function clearFilters() {
   query.value = ''
-  levels.value = intelConfidence.map(level => level.id)
   mark.value = 'all'
   place.value = 'all'
 }
@@ -96,14 +90,14 @@ watch(() => route.hash, revealHash)
 <template>
   <div class="dmz-page">
     <DmzPageHead title="Key tracker" :icon="icon" :checked="DMZ_KEYS_CHECKED" :status="`${dmzKeys.length} keys · ${tally.held} held · ${tally.used} used`">
-      <p class="ks-lede">Find the door for a key, or search a room to see what opens it. Mark a key Held in your Stash or Used after opening the room.</p>
+      <p class="ks-lede">Search by key, room or grid square to find a door and what opens it. Mark a key Held in your Stash or Used after opening the room.</p>
     </DmzPageHead>
 
     <div class="ks-controls" aria-label="Key search and filters">
       <label class="ks-search">
         <span class="sr-only">Search keys</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-        <input v-model="query" type="search" placeholder="Key, room, or grid square" autocomplete="off" spellcheck="false" @keydown.enter.prevent="openSearchMatch">
+        <input v-model="query" type="search" placeholder="Key or room" autocomplete="off" spellcheck="false" @keydown.enter.prevent="openSearchMatch">
       </label>
 
       <details class="ks-filter-fold">
@@ -123,12 +117,6 @@ watch(() => route.hash, revealHash)
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </span>
           </label>
-          <fieldset class="ks-field">
-            <legend>Source confidence</legend>
-            <div class="ks-levels">
-              <button v-for="level in intelConfidence" :key="level.id" type="button" class="ks-level" :class="`is-${level.id}`" :aria-pressed="levels.includes(level.id)" :title="level.desc" @click="toggleLevel(level.id)">{{ level.label }}</button>
-            </div>
-          </fieldset>
         </div>
       </details>
       <div class="ks-seg" role="group" aria-label="Show keys by mark">
@@ -161,13 +149,12 @@ watch(() => route.hash, revealHash)
                 <h3>{{ key.name }}</h3>
                 <div class="ks-key-meta">
                   <span>{{ key.type }}<template v-if="key.rarity"> · {{ key.rarity }}</template></span>
-                  <span class="ks-badge" :class="`is-${key.confidence}`">{{ confidenceLabel(key.confidence) }}</span>
                   <span v-if="keyHaul(key)" class="ks-haul" :class="[`is-${keyHaul(key)?.haul}`, { 'is-unopened': !keyHaul(key)?.openings }]">{{ haulLabel(key) }}</span>
                 </div>
               </header>
               <ul v-if="key.rooms.length" :id="`ks-rooms-${key.id}`" class="ks-rooms">
                 <li v-for="(room, index) in key.rooms" v-show="index === 0 || showAllRooms(key)" :key="room.report">
-                  <NuxtLink :to="placeLink(room.report)" class="ks-room">
+                  <NuxtLink :to="roomLink(room)" class="ks-room">
                     <span class="ks-room-top">
                       <span class="ks-room-place w-semi"><template v-if="room.name">{{ room.name }} · </template>{{ roomPlace(room) }}</span>
                       <span class="ks-squares dmz-mono">
@@ -175,8 +162,8 @@ watch(() => route.hash, revealHash)
                       </span>
                       <svg class="ks-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" /></svg>
                     </span>
-                    <span class="ks-room-where"><span v-if="roomDoubt(key, room)" class="ks-doubt dmz-mono">Room reported</span>{{ room.where }}</span>
-                    <span class="sr-only">Show on the Tac-Map</span>
+                    <span class="ks-room-where">{{ room.where }}</span>
+                    <span class="sr-only">{{ room.region === 'x01' ? 'Show on the X01 floor diagram' : 'Show on the Tac-Map' }}</span>
                   </NuxtLink>
                 </li>
               </ul>
@@ -221,12 +208,12 @@ watch(() => route.hash, revealHash)
 
       <div class="ks-side">
         <details class="ks-help">
-          <summary>How keys and locations work</summary>
+          <summary>Sources and location notes</summary>
           <div class="ks-help-body">
           <p>Ordered by what openings have shown. Top hauls come first, followed by steady, starter and unrated keys.</p>
-          <p>Keys open locked loot rooms around Hajin. An in-game key description may name a grid square. You can keep keys in your Stash between deployments.</p>
+          <p>Keys and keycards open rooms on Hajin and X01. An in-game key description may name a grid square. You can keep keys in your Stash between deployments.</p>
           <p>Some keys are spent after one use, such as the Gun Store Weapons Locker key. Lieutenants can drop a key to their own loot room.</p>
-          <p>Labels follow Intel: Official comes from Activision, Confirmed has two independent sources or in-game proof, and Reported has one source so far.</p>
+          <p>Open a room for the mapped area. The Intel entry lists sources. Reported loot varies between matches, and a grid can cover several buildings.</p>
           <span class="dmz-label dmz-mono ks-more-label">More on keys and doors</span>
           <ul class="ks-guides">
             <li v-for="entry in dmzKeyGuides" :key="entry.id"><DmzIntelLink :id="entry.id" anchor>{{ entry.name }}</DmzIntelLink></li>
@@ -251,18 +238,19 @@ watch(() => route.hash, revealHash)
 <style scoped>
 .ks-lede { max-width: 46rem; margin: 1rem 0 0; color: #dcd9cb; font-size: 1.0625rem; }
 
-.ks-controls { position: relative; display: grid; margin-top: 1.125rem; padding: 0.625rem; background: #151a18; border: 1px solid var(--dz-line); border-radius: 12px; }
-.ks-search { grid-row: 1; margin-right: 5.35rem; display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #101412; }
+.ks-controls { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1.125rem; padding: 0.625rem; background: #151a18; border: 1px solid var(--dz-line); border-radius: 12px; }
+.ks-search { min-width: 0; grid-row: 1; margin-right: 5.85rem; display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #101412; }
+.ks-controls:has(.ks-filter-count) .ks-search { margin-right: 7.5rem; }
 .ks-search:focus-within, .ks-place:focus-within { border-color: var(--dz-accent); }
 .ks-search svg, .ks-filter-fold summary svg, .ks-place svg { flex: none; width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--dz-muted); stroke-width: 2; stroke-linecap: round; }
 .ks-search input { flex: 1; min-width: 0; height: 2.75rem; border: 0; background: transparent; color: var(--dz-ink); font: inherit; outline: none; }
 .ks-search input::placeholder { color: var(--dz-muted); }
 .ks-seg { grid-row: 2; display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.45rem; }
-.ks-seg button, .ks-level { min-height: 2.75rem; padding: 0 0.65rem; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--dz-ink-2); font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.ks-seg button { min-height: 2.75rem; padding: 0 0.65rem; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--dz-ink-2); font-size: 0.875rem; font-weight: 650; cursor: pointer; }
 .ks-seg button span { margin-left: 0.35rem; font-size: 0.75rem; color: var(--dz-muted); font-variant-numeric: tabular-nums; }
-.ks-seg button:hover, .ks-level:hover { background: rgba(233, 230, 214, 0.07); }
+.ks-seg button:hover { background: rgba(233, 230, 214, 0.07); }
 .ks-seg button[aria-pressed='true'] { border-color: var(--dz-line-strong); background: rgba(233, 230, 214, 0.08); color: var(--dz-ink); }
-.ks-filter-fold { grid-row: 3; }
+.ks-filter-fold { min-width: 0; grid-row: 3; }
 .ks-filter-fold:not([open]) { height: 0; }
 .ks-filter-fold summary { position: absolute; top: 0.625rem; right: 0.625rem; display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.65rem; list-style: none; color: var(--dz-ink); cursor: pointer; }
 .ks-filter-fold summary::-webkit-details-marker { display: none; }
@@ -271,10 +259,7 @@ watch(() => route.hash, revealHash)
 .ks-filters { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.65rem 1.1rem; max-width: 100%; padding: 0.65rem 0.25rem 0.25rem; border-top: 1px solid var(--dz-line); }
 .ks-field { min-width: 0; display: grid; align-content: start; gap: 0.2rem; padding: 0; border: 0; color: var(--dz-muted); font-size: 0.8rem; font-weight: 650; }
 .ks-field legend { margin-bottom: 0.2rem; }
-.ks-levels { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.ks-level { border-color: var(--dz-line-strong); }
-.ks-level[aria-pressed='true'] { color: var(--dz-ink); background: rgba(130, 201, 187, 0.13); border-color: var(--dz-teal); }
-.ks-place { position: relative; display: flex; align-items: center; min-height: 2.75rem; border: 1px solid var(--dz-line-strong); border-radius: 7px; background: #101412; }
+.ks-place { min-width: 0; position: relative; display: flex; align-items: center; min-height: 2.75rem; border: 1px solid var(--dz-line-strong); border-radius: 7px; background: #101412; }
 .ks-place select { appearance: none; width: 100%; min-width: 0; min-height: 2.625rem; padding: 0 2rem 0 0.55rem; border: 0; border-radius: inherit; background: transparent; color: var(--dz-ink); font: inherit; font-size: 0.9rem; cursor: pointer; }
 .ks-place select:focus-visible { outline: none; }
 .ks-place option { background: #161a19; color: var(--dz-ink); }
@@ -299,10 +284,6 @@ watch(() => route.hash, revealHash)
 .ks-key.is-target { border-color: var(--dz-accent); box-shadow: 0 0 0 1px var(--dz-accent), 0 0 24px rgba(221, 179, 99, 0.18); }
 .ks-key-head { display: grid; gap: 0.38rem; }
 .ks-key-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.65rem; color: var(--dz-muted); font-size: 0.78rem; }
-.ks-badge { flex: none; font-weight: 650; }
-.ks-badge.is-official { color: var(--dz-accent); }
-.ks-badge.is-confirmed { color: var(--dz-green); }
-.ks-badge.is-reported { color: var(--dz-teal); }
 .ks-key h3 { margin: 0; font-size: 1.13rem; font-weight: 750; line-height: 1.25; color: var(--dz-ink); }
 .ks-haul { color: var(--dz-ink-2); }
 .ks-haul.is-top { color: var(--dz-accent); }
@@ -319,7 +300,6 @@ watch(() => route.hash, revealHash)
 .ks-pin { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--dz-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ks-room:hover .ks-pin { stroke: var(--dz-ink); }
 .ks-room-where { font-size: 0.9rem; line-height: 1.45; color: #cfccbd; }
-.ks-doubt { display: inline-block; margin-right: 0.5rem; padding: 0 0.4rem; border: 1px dashed var(--dz-teal); border-radius: 4px; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-teal); vertical-align: 0.1em; }
 .ks-summary { margin: 0; color: #dcd9cb; font-size: 0.95rem; }
 .ks-none { margin: 0; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-muted); }
 .ks-key-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.625rem; border-top: 1px solid var(--dz-line); }

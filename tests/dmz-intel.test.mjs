@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { dmzIntel, intelCategories, intelConfidence, intelSources, intelSourceSite, intelFresh, intelLatest, intelDateLabel, filterIntel, groupIntel } from '../shared/dmz-intel.mjs'
 import { dmzOrders } from '../shared/dmz.mjs'
-import { intelHome } from '../shared/dmz-stations.mjs'
+import { bossGroups, intelDetail, intelEntry, intelHome, intelTimeline, issueState } from '../shared/dmz-stations.mjs'
 
 const search = JSON.parse(fs.readFileSync(new URL('../app/data/searchIndex.json', import.meta.url)))
 const levels = new Set(intelConfidence.map(level => level.id))
@@ -80,6 +80,21 @@ test('research rounds stamp ISO dates and the latest filter shows only that roun
   assert.ok(fresh.every(entry => [entry.added, entry.updated].includes(intelLatest)))
   if (intelLatest) assert.ok(fresh.length)
   assert.equal(intelDateLabel('2026-10-02'), '2 Oct')
+})
+
+test('Season 1 X01 encounters and Reloaded event dates resolve to Intel', () => {
+  const x01 = bossGroups().flatMap(group => group.entries).filter(entry => intelDetail(entry, 'Zone') === 'X01')
+  assert.deepEqual(x01.map(entry => entry.id).sort(), [
+    'commander-the-captain', 'lieutenant-blix', 'lieutenant-chol-min', 'lieutenant-tae-hyun', 'wheelson-commander',
+  ])
+  assert.equal(intelHome(intelEntry('xl1')), '/dmz/x01#intel-xl1')
+  const events = intelTimeline().filter(row => row.entry.type === 'Event')
+  assert.deepEqual(events.map(({ entry, iso }) => [entry.id, iso, intelDetail(entry, 'Ends')]), [
+    ['threat-briefing-deathstalker', '2026-12-03', '2026-12-15'],
+    ['x01-resupply-run', '2026-12-15', '2027-01-05'],
+  ])
+  assert.equal(issueState(intelEntry('survival-kits-cant-be-claimed')), 'fixed')
+  assert.equal(issueState(intelEntry('reloaded-order-progress-reset')), 'fixed')
 })
 
 test('tracked Orders appear in the database and search opens real cards', () => {

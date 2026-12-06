@@ -18,6 +18,18 @@ test('six reviewed fire stations retain the published IDs and gameplay squares',
   assert.equal(squareOf(cheongun.at), 'F4')
   assert.equal(hajinReport('fire-station-storage-cheongun-village').square, 'E4')
   assert.equal(hajinReport('fire-station-storage-southern-imjin-farmland').from, 'fire-d8')
+  assert.equal(hajinReport('fire-station-storage-nurigo-east').from, 'fire-h6')
+})
+
+test('B0 search opens the existing elevator pin and links underground reports to that access point', () => {
+  const elevator = hajinReport('x01-elevator-entrance')
+  assert.equal(elevator.square, 'B0')
+  assert.equal(squareOf(elevator.at), 'B0')
+  assert.equal(elevator.tier, 'approx')
+  assert.ok(searchMap('b-0').sourced.includes(elevator))
+  const captain = hajinReport('the-captain-x01')
+  assert.deepEqual(captain.at, elevator.at)
+  assert.equal(captain.below, 'X01')
 })
 
 test('the bank filter surfaces five distinct branches and the existing HQ', () => {

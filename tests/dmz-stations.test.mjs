@@ -8,7 +8,7 @@ import { traitRule } from '../shared/dmz-traits.mjs'
 import { resolvePageSeo, sitemapUrls, DEFAULT_SITE_URL } from '../shared/seo.mjs'
 import {
   intelStations, intelHandoffs, intelEverything, intelHome, intelHomeLabel, categoryHome, stationOf, bossGroups,
-  printerRecipes, recipeMaterials, sumMaterials, normalizePrinterPlan, readPrinterPlan, PRINT_MAX,
+  printerRecipes, recipeCategory, recipeName, recipeStation, recipeMaterials, sumMaterials, normalizePrinterPlan, readPrinterPlan, PRINT_MAX,
   traitPlace, intelNeeds, intelEntry, orderIntel, rankIntel,
 } from '../shared/dmz-stations.mjs'
 
@@ -79,7 +79,11 @@ test('the Boss Board shows every enemy and traits sort into three trees', () => 
 })
 
 test('every recipe parses into materials, and plans add up and survive bad data', () => {
-  for (const entry of printerRecipes) assert.ok(recipeMaterials(entry).every(item => item.amount > 0 && item.name), entry.id)
+  for (const entry of printerRecipes) {
+    const materials = recipeMaterials(entry)
+    assert.ok(materials.length > 0 && materials.every(item => item.amount > 0 && item.name), entry.id)
+    assert.ok(recipeCategory(entry), entry.id)
+  }
   const [first, second] = printerRecipes
   const one = sumMaterials({ [first.id]: 1 })
   const three = sumMaterials({ [first.id]: 3 })
@@ -91,6 +95,23 @@ test('every recipe parses into materials, and plans add up and survive bad data'
   assert.deepEqual(readPrinterPlan('not json'), { plan: {} })
   assert.deepEqual(readPrinterPlan(JSON.stringify({ version: 2, plan: { [first.id]: 1 } })), { plan: {} })
   assert.deepEqual(readPrinterPlan(JSON.stringify({ version: 1, plan: { [first.id]: 2 } })), { plan: { [first.id]: 2 } })
+})
+
+test('FOB and X01 cards for the same item use separate costs and saved counts', () => {
+  const fob = 'staff-emergency-exfil-keycard-recipe'
+  const x01 = 'x01-staff-emergency-exfil-keycard-recipe'
+  const plan = { [fob]: 1, [x01]: 2, 'medkit-recipe': 1 }
+  assert.deepEqual(readPrinterPlan(JSON.stringify({ version: 1, plan })), { plan })
+  assert.equal(recipeName(intelEntry(fob)), recipeName(intelEntry(x01)))
+  assert.equal(recipeStation(intelEntry(fob)), 'fob')
+  assert.equal(recipeStation(intelEntry(x01)), 'x01')
+  assert.equal(printerRecipes.filter(entry => recipeStation(entry) === 'x01').length, 9)
+  const costs = station => Object.fromEntries(sumMaterials(plan, station).map(item => [item.name, item.amount]))
+  assert.deepEqual(costs('fob'), {
+    Electronics: 80, 'Printed Circuit Board': 6, 'Control Unit': 10,
+    Chemicals: 30, 'Binding Catalyst': 1, Biomaterials: 5,
+  })
+  assert.deepEqual(costs('x01'), { CPU: 4, 'Printed Circuit Board': 8, 'Control Unit': 16 })
 })
 
 test('Ask-first answers open real stations, sections and entries', () => {

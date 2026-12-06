@@ -20,14 +20,14 @@ const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWea
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="Meta weapons" :icon="icon" :checked="WEAPONS_CHECKED" :status="`${dmzWeapons.length} launch weapons · ${siteTierLists.length} site lists · ${REDDIT_META.threadsRead} Reddit threads read`">
-      <p class="dz-lede">What players on r/DMZ recommend, read from threads since early access opened on 20 Oct. Guide-site tier lists sit beside them for comparison. DMZ has its own damage tuning, so Multiplayer lists do not carry over.</p>
+    <DmzPageHead title="Launch rankings" :icon="icon" :checked="WEAPONS_CHECKED" :status="`${dmzWeapons.length} launch weapons · ${siteTierLists.length} site lists · ${REDDIT_META.threadsRead} Reddit threads read`">
+      <p class="dz-lede">These October rankings predate Season 1 balance changes. Treat them as a launch snapshot. See the <a href="https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes" style="text-decoration: underline">December DMZ patch notes</a> for subsequent changes.</p>
     </DmzPageHead>
 
     <section id="reddit" class="dz-group" aria-labelledby="reddit-title">
       <header class="dz-group-head">
-        <h2 id="reddit-title" class="dz-h2">What players use <span class="dmz-mono">r/DMZ</span></h2>
-        <p v-if="redditMeta.length">We read {{ REDDIT_META.threadsRead }} threads, about {{ REDDIT_META.comments.toLocaleString('en-GB') }} posts and comments, from {{ Number(REDDIT_META.from.slice(8)) }} to {{ Number(REDDIT_META.to.slice(8)) }} Oct. No meta has formed yet: players mostly asked how to unlock guns, and only these guns got a recommendation. The number is how many separate comments recommend it.</p>
+        <h2 id="reddit-title" class="dz-h2">Launch picks <span class="dmz-mono">r/DMZ</span></h2>
+        <p v-if="redditMeta.length">We read {{ REDDIT_META.threadsRead }} threads, about {{ REDDIT_META.comments.toLocaleString('en-GB') }} posts and comments, from {{ Number(REDDIT_META.from.slice(8)) }} to {{ Number(REDDIT_META.to.slice(8)) }} Oct. At launch, players mostly asked how to unlock guns, and only these guns got a recommendation. The number is how many separate comments recommend it.</p>
       </header>
       <ol v-if="redditMeta.length" class="gs-meta">
         <li v-for="row in redditMeta" :key="row.weapon">

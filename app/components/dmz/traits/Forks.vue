@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { traitTrees, majorPair, traitsIn, tipsFor, traitIcon } from '#shared/dmz-traits.mjs'
-import { intelConfidenceLabel } from '#shared/dmz-intel.mjs'
 
 // Each tree as its three Major forks, A against B, with what players say about
 // each side, then the Minors players have seen in that tree.
@@ -34,7 +33,7 @@ const trees = computed(() => traitTrees.filter(tree => !props.only || tree.id ==
       </ol>
       <details class="tf-minors">
         <summary class="dmz-mono">Minors seen in {{ tree.name }} · {{ tree.minors.length }}</summary>
-        <ul><li v-for="item in tree.minors" :key="item.id"><strong>{{ item.name }}.</strong> {{ item.effect }} <span class="dz-badge" :class="`is-${item.confidence}`">{{ intelConfidenceLabel(item.confidence) }}</span></li></ul>
+        <ul><li v-for="item in tree.minors" :key="item.id"><strong>{{ item.name }}.</strong> {{ item.effect }} </li></ul>
       </details>
     </section>
   </div>
