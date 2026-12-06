@@ -1162,7 +1162,7 @@ const PRECISION_HELP = [
         <label class="tm-search">
           <span class="sr-only">Search the Tac-Map</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-          <input ref="searchRef" v-model="query" type="search" placeholder="Search banks, keys, exfils or a square (H6)" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
+          <input ref="searchRef" v-model="query" type="search" placeholder="Place, key or grid" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
         </label>
         <div v-if="!roomFocus && (!workspace || panelTab === 'filters')" class="tm-quick" role="group" aria-label="Quick finds">
           <button v-for="find in quickFinds" :key="find.id" type="button" class="tm-q" :data-find="find.id" :disabled="view === 'threat'" :style="{ '--tm-c': layerColor(find.layers[0]!) }" :aria-pressed="focus === find.id" :title="find.id === 'mine' ? 'Rooms for the keys you marked held' : `Show only ${find.label.toLowerCase()} for now`" @click="toggleFocus(find.id)">
@@ -1678,7 +1678,7 @@ span.tm-group-btn { cursor: default; }
 .tm--workspace .tm-only { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 .tm--workspace .tm-error { z-index: 770; }
 .tm-back { text-decoration: none; }
-.tm--workspace .tm-panel { height: 100%; max-height: none; border: 0; border-left: 1px solid var(--dz-line); border-radius: 0; background: #151a18; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+.tm--workspace .tm-panel { font-family: system-ui, sans-serif; height: 100%; max-height: none; border: 0; border-left: 1px solid var(--dz-line); border-radius: 0; background: #151a18; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
 .tm-workspace-head { position: sticky; top: 0; z-index: 2; display: grid; gap: 0.625rem; padding: max(0.875rem, env(safe-area-inset-top)) 0.875rem 0.875rem; border-bottom: 1px solid var(--dz-line); background: #191f1c; }
 .tm-workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .tm-workspace-heading p { color: var(--dz-teal); font-size: 0.65rem; letter-spacing: 0.1em; }
@@ -1697,7 +1697,7 @@ span.tm-group-btn { cursor: default; }
 .tm--workspace.tm--narrow .tm-panel { position: absolute; z-index: 905; inset-block: 0; right: 0; width: min(22rem, calc(100% - 3rem)); padding-right: env(safe-area-inset-right); box-shadow: -8px 0 28px #0009; }
 .tm--workspace.tm--narrow .tm-hud-btn { min-height: 2.75rem; padding-inline: 0.625rem; }
 .tm--workspace.tm--narrow .tm-view button { padding-inline: 0.625rem; }
-@media (max-height: 28rem) { .tm-workspace-head { position: relative; } }
+@media (max-height: 28rem), (max-width: 360px) { .tm-workspace-head { position: relative; } }
 /* A picked location opens a compact bottom card instead, keeping the spot visible. */
 .tm--workspace.tm--sheet .tm-panel { inset: auto 0 0; width: 100%; height: auto; max-height: min(19rem, 46dvh); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); border: 0; border-top: 1px solid var(--dz-line-strong); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px #0009; }
 .tm--sheet .tm-controls { top: auto; bottom: calc(var(--tm-sheet-h, 0px) + 0.75rem); flex-direction: row; }

@@ -72,7 +72,7 @@ defineExpose({ focus: () => headRef.value?.focus() })
           <li v-for="row in section.rows" :key="row.id" :style="{ '--tm-c': layerColor(row.id) }">
             <button type="button" class="tl-row" :aria-pressed="shown.includes(row.id)" @click="emit('toggle', row.id)">
               <span class="tl-glyph" :class="{ 'is-reported': row.group === 'Reported' }"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[row.id]" /></svg></span>
-              <span class="tl-text">{{ row.label }}<template v-if="row.group === 'Reported'"><span class="tl-tag dmz-mono">reported</span></template><small>{{ row.desc }}</small></span>
+              <span class="tl-text">{{ row.label }}<small>{{ row.desc }}</small></span>
               <span class="tl-count dmz-mono">{{ counts[row.id] ?? 0 }}</span>
             </button>
             <button type="button" class="tl-list" :aria-label="`List ${row.label.toLowerCase()}`" title="List them" @click="emit('list', row.id)">
@@ -91,7 +91,7 @@ defineExpose({ focus: () => headRef.value?.focus() })
 </template>
 
 <style scoped>
-.tl { display: grid; gap: 0.25rem; color: var(--dz-ink); }
+.tl { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.25rem; color: var(--dz-ink); }
 .tl svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.875rem 0.5rem; background: rgba(20, 24, 23, 0.98); }
 .tl--embedded .tl-head { position: static; background: none; }
@@ -115,8 +115,7 @@ defineExpose({ focus: () => headRef.value?.focus() })
 .tl-glyph.is-reported { border-radius: 7px; border-style: dashed; }
 .tl-glyph svg { width: 1rem; height: 1rem; }
 .tl-text { flex: 1; min-width: 0; line-height: 1.25; }
-.tl-text small { display: block; margin-top: 0.1rem; font-size: 0.78rem; color: var(--dz-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tl-tag { margin-left: 0.4rem; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dz-accent); }
+.tl-text small { display: block; margin-top: 0.1rem; font-size: 0.875rem; line-height: 1.4; color: var(--dz-muted); overflow-wrap: anywhere; }
 .tl-count { flex: none; min-width: 1.75rem; text-align: right; font-size: 0.75rem; color: var(--dz-muted); }
 .tl-row[aria-pressed='true'] .tl-count { color: var(--dz-ink); }
 .tl-list { flex: none; display: grid; place-items: center; width: 2.75rem; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--dz-muted); cursor: pointer; }
@@ -130,5 +129,9 @@ defineExpose({ focus: () => headRef.value?.focus() })
 .tl-check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; font-size: 0.9rem; cursor: pointer; }
 .tl-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--dz-teal); }
 .tl :is(button, input):focus-visible { outline: 2px solid var(--dz-ink); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .tl-fold { display: grid; grid-template-columns: 1rem minmax(0, 1fr); row-gap: 0.125rem; padding-block: 0.4rem; }
+  .tl-fold small { grid-column: 2; margin-left: 0; }
+}
 @media (pointer: coarse) { .tl-row { min-height: 3.25rem; } .tl-list { width: 3rem; } }
 </style>

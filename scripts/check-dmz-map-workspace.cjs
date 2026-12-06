@@ -138,11 +138,11 @@ async function run() {
     await desktop.close()
     console.log('Desktop: separate tab, dock and map fill, state, search, Back, Banks, Fire stations, Clinics, preserved vault links, and source credits passed.')
 
-    for (const landscape of [false, true]) {
+    for (const viewport of [{ width: 320, height: 740 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
       const mobile = await browser.newContext({
         ...devices['iPhone 13'],
         defaultBrowserType: 'chromium',
-        viewport: landscape ? { width: 844, height: 390 } : { width: 390, height: 844 },
+        viewport,
         reducedMotion: 'reduce',
       })
       watch(mobile)
@@ -156,6 +156,8 @@ async function run() {
       await filters(tab).tap()
       const panel = workspacePanel(tab)
       await panel.getByRole('heading', { name: 'Layers' }).waitFor()
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Map drawer fits without sideways scrolling')
+      assert.equal(await panel.locator('.tl-rows').getByText(/^(reported|confirmed|official|verified)$/i).count(), 0)
       const drawer = await panel.boundingBox()
       assert.ok(drawer.x > 0 && drawer.width > 240, JSON.stringify(drawer))
       await mapGeometry(tab, false)
@@ -178,7 +180,7 @@ async function run() {
       await ready(tab)
       await card.getByRole('heading', { name: /secondary control room/i }).waitFor()
       await mobile.close()
-      console.log(`Mobile ${landscape ? 'landscape' : 'portrait'}: new tab, full canvas, drawer, pin preview, and direct reload passed.`)
+      console.log(`Mobile ${viewport.width}×${viewport.height}: new tab, full canvas, drawer, pin preview, and direct reload passed.`)
     }
     assert.deepEqual(errors, [])
     console.log('No browser page errors.')
