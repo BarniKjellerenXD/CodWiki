@@ -8,9 +8,13 @@ const station = intelStation('armory')!
 <template>
   <div class="dmz-page">
     <DmzPageHead title="Armory" :icon="station.icon" :checked="DMZ_INTEL_CHECKED" :status="`Intel · ${stationEntries(station).length} entries`">
-      <p class="dz-lede">{{ station.desc }}</p>
+      <NuxtLink class="dmz-pill dmz-pill--ghost armory-lookup" :to="{ path: '/dmz/stash', query: { view: 'items' } }">Find item drops and uses</NuxtLink>
     </DmzPageHead>
     <DmzIntelNav />
     <DmzIntelShelf station="armory" />
   </div>
 </template>
+
+<style scoped>
+.armory-lookup { display: inline-flex; margin-top: 0.7rem; }
+</style>

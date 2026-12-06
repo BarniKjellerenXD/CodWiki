@@ -3,7 +3,8 @@
 // marks stay on the device, apart from Zombies progress and the Orders tracker.
 
 import { dmzIntel } from './dmz-intel.mjs'
-import { hajinPins, hajinPin, hajinReports } from './dmz-map.mjs'
+import { hajinPins, hajinPin, hajinReport, hajinReports } from './dmz-map.mjs'
+import { locationSearch, normalizeLookup, rankLookup } from './dmz-lookup-search.mjs'
 
 export const DMZ_KEYS_CHECKED = '6 Dec 2026'
 
@@ -83,6 +84,119 @@ export const dmzKeyPlaces = [...new Set(dmzKeys.flatMap(key => key.rooms.length 
 export const keyPlaceIds = key => key.rooms.length ? key.rooms.map(room => room.area).filter(Boolean) : key.place ? [key.place] : []
 export const keySquares = key => [...new Set(key.rooms.flatMap(room => room.squares))]
 
+const intelById = new Map(dmzIntel.map(entry => [entry.id, entry]))
+const keyDetail = (key, label) => intelById.get(key.intel)?.details?.find(([name]) => name === label)?.[1]
+
+// Short forms of the acquisition evidence preserved in the Intel entries and
+// map reports. Generic loot, competing reports and named rewards stay distinct.
+const pickups = {
+  'k9-core-terminal-room-citadel-east-wing': 'Loot robot dogs in the Citadel East Wing. The final terminal needs four cores.',
+  'kangs-arms-incinerator': 'Reported drop from The Warden.',
+  'prison-encampment-storage': 'Loot containers. No fixed pickup is known.',
+  'silo-01-bunker-room-north-of-14th-political-prison': 'The sources disagree on how to open this bunker.',
+  'south-block-armory-the-citadel': 'Reported on the counter by the computer in the Main Control Room.',
+  'the-citadel-main-control-room': 'Reported by the monitor beyond the East Wing K9 Core Terminal.',
+  'the-citadel-secondary-control-room': 'Restore South Wing power and check the side room by the two monitors.',
+  'citadel-south-wing-supply-room': 'Loot containers or a reported drop from prison guards.',
+  'air-base-access-card-multi-use': 'Search the marked areas in Operation Iron Citadel.',
+  'air-base-drc-weapons-locker': 'Random loot; no fixed pickup is known.',
+  'airbase-armory-keycard': 'Upgrade the multi-use card at the Server Room terminal in Operation Iron Citadel.',
+  'commandant-office': 'Field loot. One turned up in a jacket in Cheongun Outskirts.',
+  'field-depot': 'Field loot. One was found in a bunk-side duffel in the North Korean Wilderness.',
+  'supreme-leader-access-card': 'Reported from Operation Iron Citadel or a drop from Lt. Bale.',
+  'weapons-mod-workshop': 'Random loot; no fixed pickup is known.',
+  'haksan-school-armory': 'Random loot; no fixed pickup is known.',
+  're-education-center-annex': 'Random loot, including reported finds on the moving train.',
+  'underground-equipment-storage-deadtown': 'Reported in containers in the Re-Education Center.',
+  'underground-propaganda-store-room': 'Random loot, including reported finds on the moving train.',
+  'goranis-scout-overlook-key-room': 'Gorani can drop the key.',
+  'hoesik-supply-room-key': 'Field loot. One was filmed in a kitchen duffel at Namjin Riverside.',
+  'imjin-mill-foremans-office': 'Reported drop from AI enemies in Imjin Farmland.',
+  'mill-explosives-lab': 'Reported on an upper mill control-room desk. Sources disagree on the room.',
+  'rice-mill-bunker': 'Reported in industrial lockers around Imjin Farmland.',
+  'counting-room-vault-key': 'Finish Operation Silent Ledger. Field loot has also been reported.',
+  'fire-station-storage': 'Reported in downstairs briefing or utility rooms at fire stations.',
+  'gun-store-weapons-locker-key': 'Explosives Equipment Kit (Lv. 16) or Trap Equipment Kit (Lv. 42).',
+  'jin-taes-private-lounge': 'Reported drop from Lt. Jin-Tae.',
+  'mechanics-shack': 'Random loot. A military locker on the passenger train is one reported find.',
+  'train-depot-storageroom': 'Random loot; no fixed pickup is known.',
+  'vault-armory': 'Field loot. Reported finds include a duffel at Songdo Wharf and the casino floor.',
+  'hazard-storehouse': 'Field loot. One was found in a Field Depot military locker.',
+  'reactor-drc-locker': 'Reported from Operation Fallen Ember. One also turned up in an air base bag.',
+  'reactor-02-control-room': 'Random loot; no fixed pickup is known.',
+  'the-chemists-secure-armory': 'Can drop from The Chemist at Haneul Nuclear Reactor.',
+  'knrp-reactor-01': 'Field loot, with no fixed pickup reported.',
+  'hospital-chemical-lab-mirae-general-hospital': 'Reported on floor 7, in rooms 701–703 or the small conference room.',
+  'hospital-chemical-lockers-mirae-general-hospital': 'Search surfaces around the underground lab and morgue.',
+  'the-doctors-command-office': 'Can drop from The Doctor at Mirae General Hospital.',
+  'design-center-directors-office-hanwoori-design-complex': 'Filmed near the roof of Minsok Art School. The pickup can vary.',
+  'executive-arms-auction': 'Random loot; no fixed pickup is known.',
+  'gas-station-electrical-room': 'Random loot; no fixed pickup is known.',
+  'hanex-guard-station': 'Random loot; no fixed pickup is known.',
+  'hanwoori-art-records-room': 'Random loot. One turned up in a jacket in Admin Complex No. 2.',
+  'hotel-lucera-lobby': 'The lock prompt is documented. Reports disagree whether its key exists.',
+  'lucera-suite-703-bedroom-key': 'Random loot; no fixed pickup is known.',
+  'nenshin-it-room': 'One player found it in an apartment locker. No fixed pickup is known.',
+  'netshin-security-office': 'Reported in rooms at Hotel Lucera.',
+  'the-grid-side-access': 'Random container loot, including a reported find in X01.',
+  'old-barber-shop': 'Random loot. One reported find was in the Imjin Mill Foreman’s Office.',
+  'rozes-high-rise-armory': 'Reported in Roze’s cache. Some guides also list Operation Grid Assault.',
+  'bank-branch-vault-access': 'Reported on a teller counter at a Songdo Wharf bank and at Wolves Stadium.',
+  'shop-records-room': 'One find in a military bag in a Compound Charlie bunkhouse.',
+  'militia-arms-depot-key': 'Reported in a duffel bag in the Citadel East Wing (B3).',
+  'police-weapon-depository': 'Random loot; no fixed pickup is known.',
+  'gangbyeon-apartment-a-compound-echo': 'Key pickup disputed. Players enter through the car park.',
+  'gangbyeon-apartment-b-stronghold-compound-echo': 'Reported in a desk drawer in Apartment A. Also turns up as field loot.',
+  'haejeok-radio-station-imjin-suburb': 'Random loot; no fixed pickup is known.',
+  'black-market-weapons-locker-key': 'Recon Equipment Kit (Lv. 46).',
+  'police-station-armory': 'Search desks, shelves and containers inside the police station.',
+  'police-station-key': 'Recon Equipment Kit (Lv. 19).',
+  'x01-deep-vault-106': 'Reported drop from Tae-Hyun in the Data Center.',
+  'x01-deep-vault-301': 'Can drop from The Captain.',
+  'x01-deep-vault-406': 'Look on the Executive Room desk.',
+  'x01-executive-room': 'Encode a blank keycard for Executive Access at the Supply Depot.',
+  'x01-maintenance-room': 'Encode for Maintenance Access at the Supply Depot. Also reported as field loot.',
+  'x01-small-test-chamber': 'Encode a blank keycard for Engineering Access at the Data Center.',
+  'x01-audit-room': 'Encode for Audit Officer Access at the Data Center. Also reported as field loot.',
+  'x01-superintendents-office': 'Random X01 loot. One turned up in a jacket in the Motor Pool.',
+  'x01-chol-mins-stash-room': 'Reported drop from Tae-Hyun in the Data Center.',
+  'x01-vault-drc-locker-key': 'Random X01 field loot; no fixed pickup is known.',
+  'x01-staff-emergency-exfil-keycard': 'X01 loot or craft at the X01 field printer.',
+  'x01-encodable-blank-keycard': 'X01 Orders or craft at the X01 field printer.',
+  'x01-super-user-data-access-keycard': 'Reported in the flooded barracks under the Supply Depot.',
+}
+
+export const keyPickupEvidence = {
+  'air-base-drc-weapons-locker': ['dmzmap-keys'],
+  'field-depot': ['codcentral-mw4-dmz-keys'],
+  'weapons-mod-workshop': ['codcentral-mw4-dmz-keys'],
+  'hoesik-supply-room-key': ['codcentral-mw4-dmz-keys'],
+  'mechanics-shack': ['dmzmap-keys'],
+  'train-depot-storageroom': ['dmzmap-keys'],
+  'vault-armory': ['codcentral-mw4-dmz-keys'],
+  'hazard-storehouse': ['codcentral-mw4-dmz-keys'],
+  'hanex-guard-station': ['codcentral-mw4-dmz-keys'],
+  'hotel-lucera-lobby': ['codcentral-mw4-dmz-keys'],
+  'lucera-suite-703-bedroom-key': ['codcentral-mw4-dmz-keys'],
+  'gangbyeon-apartment-a-compound-echo': ['codcentral-mw4-dmz-keys'],
+  'nenshin-it-room': ['pcgamer-call-of-duty-modern-warfare'],
+  'bank-branch-vault-access': ['dmzmap-keys', 'ivanwarx-hajin-bank-vaults'],
+  'x01-superintendents-office': ['x01-central-superintendent'],
+  'x01-vault-drc-locker-key': ['x01-central-drc'],
+}
+
+export function keyPickup(key) {
+  return pickups[key.id] || ['Obtain', 'Reward', 'Key from', 'Pickup', 'Found in']
+    .map(label => keyDetail(key, label)).find(Boolean) || key.rooms[0]?.guide?.access.pickup
+}
+
+export function keyUse(key) {
+  if (key.id === 'x01-encodable-blank-keycard') return 'Makes a specific access card at an encoder.'
+  if (key.id === 'x01-super-user-data-access-keycard') return 'Extract with it for the Water Wading Order.'
+  if (key.id === 'police-station-key') return keyDetail(key, 'Opens')
+  return undefined
+}
+
 // What published openings have shown inside each key's rooms, as a haul tier: an editorial
 // call, never a rank or a drop rate. openings counts the published openings (a write-up or
 // video that opens the room and shows what was inside). sources are the pages behind them,
@@ -140,35 +254,68 @@ export function keyVideos(key) {
   })
 }
 
-export function keySearchText(key) {
-  return normalizeKeySearch([key.name, key.type, key.rarity, key.placeName, key.summary, ...key.rooms.flatMap(room =>
-    [room.name, room.where, room.placeName, room.areaName, ...room.squares, ...roomSearchNames(room)])].filter(Boolean).join(' '))
-}
-
 // The tracker, global search and Tac-Map all recognize the same door and item names.
 export function roomSearchNames(room) {
-  if (room.report === 'nenshin-it-room') return ['Nenshin IT Room']
-  return room.guide ? [room.guide.name, room.guide.key, ...room.guide.access.aliases].filter(Boolean) : []
+  const report = hajinReport(room.report)
+  const aliases = room.guide?.access.aliases || []
+  const extra = {
+    'nenshin-it-room': ['Nenshin IT Room', 'Netshin Server Room', 'Nenshin Server Room'],
+    'counting-room-vault-heavenly-luck-casino': ['Counting Room', 'Casino Vault'],
+    'train-depot-storageroom-cheongun-village': ['Rail Depot Storage', 'Train Depot Storage Room'],
+    'knrp-reactor-01': ['KNRP Reactor 01'],
+    'x01-deep-vault-301-site-1': ['X01 Vault Access Keycard', 'Room 301'],
+    'x01-deep-vault-106-site-1': ['Room 106'],
+    'x01-deep-vault-406-site-1': ['Room 406'],
+    'x01-executive-room-site-1': ['Executive Access'],
+    'x01-maintenance-room-site-1': ['Maintenance Access'],
+    'x01-small-test-chamber-site-1': ['Engineering Access'],
+    'x01-audit-room-site-1': ['Audit Officer Access'],
+  }
+  return [report?.name, report?.name && bare(report.name), report?.key, ...aliases, ...(extra[room.report] || [])].filter(Boolean)
 }
-const normalizeKeySearch = text => text.toLowerCase().replace(/['’]/g, '').replace(/[-‐‑]/g, ' ')
 
-// A grid square such as "F5" lists every key with a room in it; other text must
-// match every word. mark: all | held | used | none. place: a place id, 'all', or
+const roomPlaces = room => [
+  room.placeName, room.areaName, ...room.squares,
+  ...(room.place ? hajinPin(room.place)?.aliases || [] : []),
+  ...(room.area ? hajinPin(room.area)?.aliases || [] : []),
+]
+const gridQuery = query => query.trim().match(/^([a-j])[\s-]*([1-9]|10)$/i)?.slice(1).join('').toUpperCase()
+
+export function rankKey(key, query) {
+  const square = gridQuery(query)
+  if (square) return keySquares(key).includes(square) ? 100 : 0
+  const names = [key.name, `${key.name} ${key.type}`, key.id, keyDetail(key, 'Door label'),
+    ...key.rooms.flatMap(room => [room.name, ...roomSearchNames(room)])]
+  const locations = [key.placeName, ...key.rooms.flatMap(roomPlaces)]
+  const context = [keyPickup(key), key.type, key.rarity, key.summary, ...key.rooms.map(room => room.where)]
+  const text = normalizeLookup(query)
+  const shorter = text.replace(/ (?:key|keycard|key card)$/, '')
+  const score = rankLookup(text, names, locations, context)
+  if (text === shorter) return score
+  return Math.max(score, rankLookup(shorter, names, locations, context) - 5)
+}
+
+// Choose the door in the requested location first when a key opens several.
+export function orderedKeyRooms(key, query, place = 'all') {
+  const text = gridQuery(query) || query
+  const placeQuery = locationSearch(text, [key.name])
+  const score = room => (place !== 'all' && [room.place, room.area].includes(place) ? 1000 : 0)
+    + Math.max(rankLookup(text, [room.name, ...roomSearchNames(room)], roomPlaces(room), [room.where]),
+      rankLookup(placeQuery, [], roomPlaces(room), [room.where]))
+  return [...key.rooms].sort((a, b) => score(b) - score(a))
+}
+
+// mark: all | held | used | none. place: a place id, 'all', or
 // 'none' for keys with no place on the map yet.
 export function filterKeys(keys, { query = '', mark = 'all', place = 'all', confidence = null, marks = {} } = {}) {
-  const text = query.trim().toLowerCase()
-  const square = text.match(/^([a-j])\s*-?\s*([1-9])$/)
-  const words = normalizeKeySearch(text).split(/\s+/).filter(Boolean)
   const found = keys.filter(key =>
     (mark === 'all' || (mark === 'none' ? !marks[key.id] : marks[key.id] === mark))
     && (place === 'all' || (place === 'none' ? !keyPlaceIds(key).length : keyPlaceIds(key).includes(place)))
-    && (!confidence || confidence.includes(key.confidence))
-    && (square ? keySquares(key).includes(`${square[1].toUpperCase()}${square[2]}`) : words.every(word => keySearchText(key).includes(word))))
-  if (!words.length || square) return found
-  // A key can be mentioned as loot in a different room. Put the named door first.
-  const named = key => [key.name, ...key.rooms.flatMap(room => [room.name, ...roomSearchNames(room)])]
-    .filter(Boolean).some(name => words.every(word => normalizeKeySearch(name).includes(word)))
-  return found.sort((a, b) => Number(named(b)) - Number(named(a)))
+    && (!confidence || confidence.includes(key.confidence)))
+  if (!query.trim()) return found
+  return found.map(key => ({ key, score: rankKey(key, query) }))
+    .filter(match => match.score)
+    .sort((a, b) => b.score - a.score).map(match => match.key)
 }
 
 export const DMZ_KEYS_KEY = 'codwiki-dmz-keys-v1'

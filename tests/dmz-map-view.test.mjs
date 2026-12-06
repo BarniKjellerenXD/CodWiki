@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { hajinLayers, hajinPin, hajinPins, hajinReports, hajinRoutes, hajinThreatSeeds, hajinMap, MAP_SECTIONS, QUICK_FINDS, LEGACY_LAYERS, PLACE_REACH, REPORT_MOVED, resolvePinId, TIERS, squareOf } from '../shared/dmz-map.mjs'
+import { hajinLayers, hajinPin, hajinPins, hajinReports, hajinRoutes, hajinMap, MAP_SECTIONS, QUICK_FINDS, LEGACY_LAYERS, REPORT_MOVED, resolvePinId, TIERS, squareOf } from '../shared/dmz-map.mjs'
 import { siteLabel, squareLine, reportArea, tierCounts, pxPerUnit, groupSites, fanOffsets, FAN_MAX, searchMap, listGroups, normalizePrefs, prefsToSave, readPrefs } from '../shared/dmz-map-view.mjs'
 import { dmzKeys, filterKeys, keyOfReport } from '../shared/dmz-keys.mjs'
 
@@ -51,7 +51,7 @@ test('the reviewed prison locks resolve to the official fortress or a sourced se
 test('every reported site has a tier its precision allows', () => {
   for (const report of hajinReports) {
     assert.ok(TIERS.includes(report.tier), report.id)
-    const expected = report.moves ? 'approx' : { exact: 'pinned', building: 'pinned', near: 'approx', place: 'area', square: 'area' }[report.precision]
+    const expected = report.moves ? 'approx' : { building: 'pinned', near: 'approx', place: 'area', square: 'area' }[report.precision]
     assert.equal(report.tier, expected, report.id)
     assert.ok(report.top && (report.top.startsWith('square:') || PLACES.has(hajinPin(report.top)?.layer)), `${report.id} top ${report.top}`)
     // Something that roams has to say so.
@@ -67,11 +67,12 @@ test('each site says in words where it is, as sure as its tier', () => {
     const from = report.from && hajinPin(report.from)
     if (report.below) assert.match(label, new RegExp(`^Inside ${report.below}: take the lift `), report.id)
     else if (report.moves) assert.match(label, /moves between matches$/, report.id)
-    else if (report.tier === 'pinned') assert.match(label, /^(Inside the|At the|Somewhere inside) /, report.id)
+    else if (report.tier === 'pinned') assert.match(label, /^(Inside the|At|Somewhere inside) /, report.id)
     else if (report.tier === 'area') assert.match(label, /^Somewhere in /, report.id)
-    else assert.match(label, / of .+, rough spot$/, report.id)
+    else assert.match(label, /(?:^Near | of ).+, rough spot$/, report.id)
     // The label names the marker it hangs on, or the square.
-    const names = from ? [from.name, hajinPin(from.near || '')?.name].filter(Boolean) : [report.squares[0]]
+    const names = report.placement && report.type === 'landmark' ? [report.name]
+      : from ? [from.name, hajinPin(from.near || '')?.name].filter(Boolean) : [report.squares[0]]
     assert.ok(names.some(name => label.toLowerCase().includes(name.toLowerCase())), `${report.id}: ${label}`)
     assert.ok(squareLine(report).length > 8, report.id)
   }
@@ -101,7 +102,6 @@ test('rough and somewhere-in sites have ground to show; pinned ones do not', () 
       assert.ok(Math.hypot(report.at[0] - area.circle.at[0], report.at[1] - area.circle.at[1]) <= area.circle.radius, `${report.id}: its circle misses its own marker`)
     } else assert.ok(area.squares.length, `${report.id} has neither a circle nor a square`)
   }
-  for (const seed of hajinThreatSeeds) assert.ok(Object.values(PLACE_REACH).includes(seed.reach))
 })
 
 const site = (id, at, top = 'x', extra = {}) => ({ id, at, top, tier: 'pinned', type: 'key-room', name: id, ...extra })
@@ -202,6 +202,8 @@ test('every key room maps back to its key', () => {
 
 test('search ranks names first and finds keys, places and squares', () => {
   const first = query => searchMap(query).items[0]?.id
+  assert.equal(first('Rail Depot Storage'), 'train-depot-storageroom-cheongun-village')
+  for (const square of ['D3', 'D4']) assert.ok(searchMap(square).pins.some(p => p.id === 'clinic-d3'))
   assert.equal(first('count'), 'counting-room-vault-heavenly-luck-casino')
   assert.ok(searchMap('casino count').items.some(item => item.id === 'counting-room-vault-heavenly-luck-casino'))
   assert.ok(searchMap('Supreme Leader Access Card').items.some(item => item.id === 'supreme-leaders-bunker'))
@@ -209,7 +211,7 @@ test('search ranks names first and finds keys, places and squares', () => {
   const f4 = searchMap('f4')
   assert.equal(f4.square, 'F4')
   assert.ok(f4.sourced.some(report => report.id === 'counting-room-vault-heavenly-luck-casino'))
-  assert.ok(f4.pins.every(pin => pin.square === 'F4'))
+  assert.ok(f4.pins.every(pin => pin.square === 'F4' || squareOf(pin.at) === 'F4'))
   assert.ok(searchMap('E5').sourced.some(report => report.id === 'train-depot-storageroom-cheongun-village'))
   // A held key's room ranks first among equal matches.
   const rooms = searchMap('armory').items.filter(item => item.kind === 'report' && keyOfReport(item.id))

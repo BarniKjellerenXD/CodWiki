@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { hajinMap, hajinLayers, hajinLayer, hajinPins, hajinReports, hajinRoutes, hajinThreatParts, hajinThreatSeeds, threatLevels, toArt, squareOf, squareCentre, HAJIN_MAP_CHECKED, MAP_SECTIONS, QUICK_FINDS, resolvePinId, pinHasLayer } from '#shared/dmz-map.mjs'
+import { hajinMap, hajinLayers, hajinLayer, hajinPins, hajinReports, hajinRoutes, hajinThreatParts, threatMarkers, threatLevels, toArt, squareOf, squareCentre, HAJIN_MAP_CHECKED, MAP_SECTIONS, QUICK_FINDS, resolvePinId, pinHasLayer } from '#shared/dmz-map.mjs'
 import { hajinMapLocation } from '#shared/dmz.mjs'
 import { distinctBankMarkers, hajinBuildingSources } from '#shared/dmz-map-buildings.mjs'
 import { siteLabel, reportArea, tierCounts, pxPerUnit, groupSites, fanOffsets, searchMap, listGroups, readPrefs, prefsToSave, TACMAP_PREFS } from '#shared/dmz-map-view.mjs'
 import { keyOfReport } from '#shared/dmz-keys.mjs'
-import { zoneField, traceRegions } from '#shared/dmz-zones.mjs'
 import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 
 // The Hajin Tac-Map. Official markers sit where Activision's map puts them.
@@ -14,15 +13,13 @@ import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 // is in a building the official map marks, dashed when the spot is rough or
 // stands for a whole place. Sites that would overlap join a gold chip that
 // spreads into a fan. ?pin= selects a place, service, report or route;
-// ?layer= shows one layer for the visit; ?view=threat swaps the markers for
-// approximate threat zones. The inline map and its map-only tab share that state.
-interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
+// ?layer= focuses a layer. ?view=threat adds named AI ratings. Both URLs work
+// in the inline guide and the separate map tab.
+interface Pin { precision?: string, note?: string, id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
 interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean, access?: object, gridOnly?: boolean, bank?: string }
 interface RouteStop { n: number, at: [number, number], square: string, place: string, dir?: string }
 interface MapRoute { id: string, name: string, summary: string, confidence: string, sources: string[], stops: RouteStop[], path: [number, number][], squares: string[] }
-interface ThreatPart { id: string, name: string, level: string, poi: string, pin: string | null, at: [number, number] | null, hotter?: boolean }
-interface Seed { at: [number, number], reach: number, part: string | null, poi: string | null, level: string | null }
-interface Zone { poi: string, level: string, rings: [number, number][][], parts: ThreatPart[] }
+interface ThreatPart { id: string, name: string, level: string, poi: string, pin: string | null, at: [number, number] | null }
 interface Group { key: string, top: string, anchor: [number, number], anchorPin?: string, members: string[] }
 type Row = { kind: 'pin', id: string, pin: Pin } | { kind: 'report', id: string, report: Report } | { kind: 'route', id: string, route: MapRoute }
 
@@ -35,10 +32,6 @@ const routeIndex = new Map(routes.map(item => [item.id, item]))
 const PLACES = ['poi', 'fortress', 'area', 'compound']
 const W = hajinMap.width, H = hajinMap.height
 const threatParts = hajinThreatParts as ThreatPart[]
-const threatSeeds = hajinThreatSeeds as Seed[]
-const threatPlaces = new Set([...pins.filter(pin => pin.layer === 'poi').map(pin => pin.id), ...threatParts.flatMap(part => part.pin ? [part.pin] : [])])
-const levelOf = (id: string) => threatParts.find(part => part.pin === id)?.level
-const hotterIn = (poi: string) => threatParts.filter(part => part.poi === poi && part.hotter)
 const allLayerIds = hajinLayers.map(layer => layer.id)
 const isReportedLayer = (id: string) => hajinLayer(id)?.group === 'Reported'
 const threatClass = (level?: string) => level ? level.toLowerCase() : undefined
@@ -67,6 +60,7 @@ const collapsed = ref<string[]>(MAP_SECTIONS.filter(section => !section.open).ma
 const hideUsed = ref(false)
 const showGrid = ref(true)
 const wheelZoom = ref(true)
+const scaleOpen = ref(true)
 const view = computed(() => route.query.view === 'threat' ? 'threat' : 'map')
 const linkedLayer = computed(() => hajinLayer(String(route.query.layer || '')) ? String(route.query.layer) : '')
 
@@ -131,7 +125,6 @@ const reportShown = (report: Report) => (focusFind.value ? inFocus(report) : sho
 const visibleReports = computed(() => {
   // A reviewed door is represented by its official building or the entire sourced square.
   if (roomFocus.value) return []
-  if (view.value === 'threat') return reports.filter(report => report.id === selected.value && !report.access)
   return distinctBankMarkers(reports.filter(report => reportShown(report) || report.id === selected.value),
     { banksVisible: banksVisible.value, selected: selected.value }) as Report[]
 })
@@ -196,9 +189,7 @@ let siteLayer: L.LayerGroup | undefined
 let gridLayer: L.LayerGroup | undefined
 let squareLayer: L.LayerGroup | undefined
 let areaLayer: L.LayerGroup | undefined
-let zoneLayer: L.LayerGroup | undefined
 let routeLayer: L.LayerGroup | undefined
-let zones: { areas: Zone[], edges: Zone[] } | undefined
 let observer: ResizeObserver | undefined
 let sizeObserver: ResizeObserver | undefined
 let sheetObserver: ResizeObserver | undefined
@@ -308,7 +299,7 @@ function renderAreas() {
     const area = reportArea(report)
     if (area?.circle) L.circle(point(area.circle.at), { radius: area.circle.radius * hajinMap.toArt.scale, pane: 'tmArea', className: 'tm-area', weight: 2, dashArray: '6 6', interactive: false }).addTo(areaLayer)
     const given = report.squares?.length ? report.squares : report.precision === 'square' ? [report.square] : []
-    const tag = report.access ? `${report.gridOnly ? 'Search square' : 'Fortress square'} ${given[0]}` : report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Reported ${given[0]}` : `Sources: ${given[0]}`
+    const tag = report.access ? `${report.gridOnly ? 'Search square' : 'Fortress square'} ${given[0]}` : report.squaresDisagree && given.length > 1 ? `Sources disagree: ${given.join(' / ')}` : report.type === 'key-room' ? `Reported ${given[0]}` : `Search ${given[0]}`
     given.forEach((item, index) => squares.set(item, index ? '' : tag))
   }
   for (const [item, tag] of squares) {
@@ -332,58 +323,6 @@ function areaBounds(report: Report) {
   return bounds
 }
 
-// Threat zones, traced the first time the view opens.
-function traceZones() {
-  const field = zoneField(threatSeeds, 4)
-  const areas = [...traceRegions(field, (k: number) => threatSeeds[k]!.level ? `${threatSeeds[k]!.poi}|${threatSeeds[k]!.level}` : null)].map(([key, rings]) => {
-    const [poi, level] = (key as string).split('|') as [string, string]
-    return { poi, level, rings, parts: threatParts.filter(part => part.poi === poi && part.level === level) }
-  })
-  const hotPois = new Set(threatParts.filter(part => part.hotter).map(part => part.poi))
-  const edges = [...traceRegions(field, (k: number) => hotPois.has(threatSeeds[k]!.poi || '') ? threatSeeds[k]!.poi : null)].flatMap(([poi, rings]) =>
-    [...new Set(hotterIn(poi as string).map(part => part.level))].map(level => ({ poi, level, rings, parts: hotterIn(poi as string).filter(part => part.level === level) })))
-  return { areas: areas as Zone[], edges: edges as Zone[] }
-}
-function zoneTip(zone: Zone) {
-  const tip = document.createElement('span')
-  tip.className = 'tm-zone-tip'
-  const head = document.createElement('b')
-  head.textContent = `${placeName(zone.poi)} · ${zone.level}`
-  tip.append(head)
-  const name = (part: ThreatPart) => part.at ? part.name : `${part.name} (spot not mapped)`
-  const own = zone.parts.length > 1 || zone.parts[0]?.name !== placeName(zone.poi) ? zone.parts.map(name).join(', ') : ''
-  for (const text of [own, ...hotterIn(zone.poi).map(part => `Also inside: ${name(part)}, ${part.level}`)].filter(Boolean)) {
-    const line = document.createElement('small')
-    line.textContent = text
-    tip.append(line)
-  }
-  return tip
-}
-function renderZones() {
-  zoneLayer?.clearLayers()
-  if (!map || view.value !== 'threat') return
-  zoneLayer ||= L.layerGroup().addTo(map)
-  zones ||= traceZones()
-  const on = new Set(levelsOn.value)
-  const current = selectedPin.value
-  const focusPoi = current ? (current.layer === 'poi' ? current.id : current.parent) : undefined
-  const latLngs = (zone: Zone) => zone.rings.map(ring => ring.map(at => point(at)))
-  for (const zone of zones.areas) {
-    if (!on.has(zone.level)) continue
-    const shape = L.polygon(latLngs(zone), { pane: 'tmZones', className: `tm-zone${zone.poi === focusPoi ? ' is-on' : ''}`, weight: 1.5, smoothFactor: 0.5 })
-    shape.bindTooltip(zoneTip(zone), { sticky: true, direction: 'top', offset: [0, -10], className: 'tm-tip' })
-    shape.on('click', () => { fromMap = true; select(zone.poi) })
-    shape.addTo(zoneLayer)
-    shape.getElement()?.setAttribute('data-threat', threatClass(zone.level)!)
-  }
-  for (const zone of zones.edges) {
-    if (!on.has(zone.level)) continue
-    const edge = L.polygon(latLngs(zone), { pane: 'tmZones', className: 'tm-zone-edge', weight: 2.5, dashArray: '7 6', fill: false, interactive: false, smoothFactor: 0.5 })
-    edge.addTo(zoneLayer)
-    edge.getElement()?.setAttribute('data-threat', threatClass(zone.level)!)
-  }
-}
-
 // Markers are buttons: Enter and Space pick them, as a click does.
 function asButton(marker: L.Marker, id: string, label: string, pressed: boolean | null, activate: () => void) {
   const element = marker.getElement()
@@ -398,60 +337,96 @@ function asButton(marker: L.Marker, id: string, label: string, pressed: boolean 
   elements.set(id, element)
 }
 
-// Places and services. Place names follow the zoom; in the threat view a place
-// carries the level of the part it stands for.
-function placeIcon(pin: Pin, selectedHere: boolean, dim: boolean, levels: { level: string, inside?: boolean }[]) {
+// Keep the number centered on the source point even when a label moves.
+type Rating = { level: string, major: boolean }
+function placeIcon(pin: Pin, selectedHere: boolean, dim: boolean, rating?: Rating) {
   const root = document.createElement('span')
-  const iconLayer = pinHasLayer(pin, 'bank') && banksVisible.value && view.value === 'map' ? 'bank' : pin.layer
-  root.className = `tm-pin tm-pin--${iconLayer}${selectedHere ? ' is-on' : ''}${dim ? ' is-dim' : ''}${pin.same ? ' is-twin' : ''}${pin.review ? ' is-reviewed' : ''}`
-  if (pin.threat) root.dataset.threat = threatClass(pin.threat)
+  const iconLayer = pinHasLayer(pin, 'bank') && banksVisible.value ? 'bank' : pin.layer
+  root.className = `tm-pin tm-pin--${iconLayer}${selectedHere ? ' is-on' : ''}${dim ? ' is-dim' : ''}${pin.same ? ' is-twin' : ''}`
+  if (pin.precision) root.dataset.precision = pin.precision
+  if (pin.layer === 'clinic' || pin.layer === 'fire' || iconLayer === 'bank') root.classList.add('tm-building')
+  if (rating) {
+    root.classList.add('tm-rating', rating.major ? 'is-major' : 'is-part')
+    root.dataset.threat = threatClass(rating.level)!
+  }
   const glyph = document.createElement('span')
   glyph.className = 'tm-glyph'
-  if (pin.layer === 'compound') glyph.textContent = pin.name.split(' ').at(-1)![0]!
+  if (rating) glyph.textContent = String(threatLevels.indexOf(rating.level) + 1)
+  else if (pin.layer === 'compound') glyph.textContent = pin.name.split(' ').at(-1)![0]!
   else if (iconLayer !== 'poi' && iconLayer !== 'area') glyph.innerHTML = svg(iconLayer)
   root.append(glyph)
-  if (PLACES.includes(pin.layer) && !pin.same) {
+  if ((PLACES.includes(pin.layer) && !pin.same) || pin.layer === 'clinic') {
     const label = document.createElement('span')
     label.className = 'tm-label'
-    label.textContent = pin.name
-    for (const { level, inside } of levels) {
-      const tag = document.createElement('i')
-      tag.className = `tm-level${inside ? ' is-inside' : ''}`
-      tag.dataset.threat = threatClass(level)
-      tag.textContent = inside ? `+ ${level}` : level
-      label.append(tag)
-    }
+    label.textContent = pin.layer === 'clinic' ? pin.square : pin.name
     root.append(label)
   }
   return root
 }
+// Keep labels clear of other symbols. Only the text moves. The marker always
+// stays on its registered point, including when a neighboring label is hidden.
+let labelFrame = 0
+function queueLabels() {
+  if (labelFrame) return
+  labelFrame = requestAnimationFrame(() => {
+    labelFrame = 0
+    const canvas = canvasRef.value
+    if (!canvas || !map) return
+    const bounds = canvas.getBoundingClientRect()
+    const occupied = [...canvas.querySelectorAll<HTMLElement>('.tm-glyph, .tm-tag-box, .tm-chip-in, .tm-stop'),
+      ...canvas.parentElement!.querySelectorAll<HTMLElement>('.tm-hud > *, .tm-controls, .tm-rating-key, .tm-only')]
+      .filter(el => el.offsetWidth).map(el => el.getBoundingClientRect())
+    const labels = [...canvas.querySelectorAll<HTMLElement>('.tm-pin .tm-label')]
+    const priority = (el: HTMLElement) => el.closest('.is-on, .tm-pin--clinic') ? 0 : el.closest('.tm-pin--poi') ? 1 : 2
+    labels.sort((a, b) => priority(a) - priority(b))
+    // Read sizes together so the placement pass does not force a layout per pin.
+    const sizes = labels.map(label => ({ label, box: label.parentElement!.getBoundingClientRect(), w: label.offsetWidth, h: label.offsetHeight }))
+    for (const { label, box, w, h } of sizes) {
+      if (!w || !h) continue
+      const cx = box.x + box.width / 2, cy = box.y + box.height / 2
+      const spots = [[-w / 2, 17], [-w / 2, -17 - h], [17, -h / 2], [-17 - w, -h / 2]]
+      const spot = spots.find(([dx, dy]) => {
+        const x = cx + dx!, y = cy + dy!
+        return x >= bounds.left + 2 && x + w <= bounds.right - 2 && y >= bounds.top + 2 && y + h <= bounds.bottom - 2
+          && !occupied.some(r => x < r.right + 2 && x + w > r.left - 2 && y < r.bottom + 2 && y + h > r.top - 2)
+      })
+      label.classList.toggle('is-crowded', !spot)
+      const [dx, dy] = spot || spots[0]!
+      label.style.left = `${box.width / 2 + dx!}px`
+      label.style.top = `${box.height / 2 + dy!}px`
+      label.style.transform = 'none'
+      if (spot) occupied.push(new DOMRect(cx + dx!, cy + dy!, w, h))
+    }
+  })
+}
 function renderPlaces() {
+  queueLabels()
   if (!map || !placeLayer) return
   const focused = (document.activeElement as HTMLElement | null)?.dataset?.pin
   placeLayer.clearLayers()
   for (const id of [...elements.keys()]) if (pinIndex.has(id)) elements.delete(id)
   const on = new Set(shown.value)
   const threat = view.value === 'threat'
-  const levels = new Set(levelsOn.value)
+  const ratings = threat ? threatMarkers(levelsOn.value, detail() !== 'far') as Map<string, Rating> : new Map<string, Rating>()
   const current = selectedPin.value?.id || (roomFocus.value?.gridOnly ? undefined : roomFocus.value?.anchor)
   const hits = matchIds.value
-  const z = { poi: 10000, fortress: 8000, compound: 6000, area: 4000 } as Record<string, number>
+  const z = { clinic: 11500, fire: 11500, bank: 11500, poi: 10000, fortress: 8000, compound: 6000, area: 4000 } as Record<string, number>
   for (const pin of pins) {
     if (roomFocus.value && (roomFocus.value.gridOnly || pin.id !== roomFocus.value.anchor)) continue
     const isSelected = pin.id === current || (!!pin.same && pin.same === current)
     // A bank and its open vault share a building marker, not two stacked pins.
-    if (!threat && selectedReport.value?.bank === pin.id) continue
+    if (selectedReport.value?.bank === pin.id) continue
     const find = focusFind.value
     const inQuickFind = find?.pins && find.layers.some(id => pinHasLayer(pin, id))
-    const visible = threat ? threatPlaces.has(pin.id)
-      : inQuickFind || (!find && banksVisible.value && pinHasLayer(pin, 'bank')) || (on.has(pin.layer) && (!find || PLACES.includes(pin.layer)))
+    const rating = ratings.get(pin.id)
+    // Threat adds ratings to the user's layers. Filtered-out major markers
+    // disappear, while explicitly enabled services and quick finds stay put.
+    const ordinary = on.has(pin.layer) && (!find || pin.layer === 'poi') && !(threat && pin.layer === 'poi')
+    const visible = rating || inQuickFind || (!find && banksVisible.value && pinHasLayer(pin, 'bank')) || ordinary
     if (!visible && !isSelected) continue
-    const level = threat ? levelOf(pin.id) : undefined
-    const tags = threat ? [...(level ? [{ level }] : []), ...[...new Set(hotterIn(pin.id).map(part => part.level))].map(item => ({ level: item, inside: true }))] : []
-    const off = threat && !(pin.layer === 'poi' ? threatParts.some(part => part.poi === pin.id && levels.has(part.level)) : !!level && levels.has(level))
-    const dim = (!roomFocus.value && !!hits && !hits.has(pin.id) && !(pin.same && hits.has(pin.same))) || off
+    const dim = !roomFocus.value && !!hits && !hits.has(pin.id) && !(pin.same && hits.has(pin.same))
     const marker = L.marker(point(pin.at), {
-      icon: L.divIcon({ html: placeIcon(pin, isSelected, dim, tags), className: 'tm-marker', iconSize: [22, 22], iconAnchor: [11, 11] }),
+      icon: L.divIcon({ html: placeIcon(pin, isSelected, dim, rating), className: 'tm-marker', iconSize: [22, 22], iconAnchor: [11, 11] }),
       keyboard: true, riseOnHover: true, zIndexOffset: (z[pin.layer] || 0) + (isSelected ? 20000 : 0) + (dim ? -20000 : 0),
     })
     if (!PLACES.includes(pin.layer) || pin.same) {
@@ -463,7 +438,7 @@ function renderPlaces() {
     marker.on('click', activate)
     marker.addTo(placeLayer)
     const own = reports.filter(report => report.from === pin.id || report.anchor === pin.id).length
-    const label = [pin.same ? `${pin.name} fortress` : pinTitle(pin), PLACES.includes(pin.layer) ? hajinLayer(pin.layer)!.one : '', `square ${pin.square}`, pin.threat ? `${pin.threat} threat` : '', pin.near ? `near ${placeName(pin.near)}` : '', own ? `${own} reported ${own === 1 ? 'site' : 'sites'}` : ''].filter(Boolean).join(', ')
+    const label = [pin.same ? `${pin.name} fortress` : pinTitle(pin), PLACES.includes(pin.layer) ? hajinLayer(pin.layer)!.one : '', `square ${pin.square}`, pin.precision === 'building' ? 'building location' : pin.precision === 'near' ? 'approximate area' : '', rating ? `${rating.major ? 'Highest selected' : 'Local'} AI threat ${rating.level}` : '', pin.near ? `near ${placeName(pin.near)}` : '', own ? `${own} reported ${own === 1 ? 'site' : 'sites'}` : ''].filter(Boolean).join(', ')
     asButton(marker, pin.id, label, isSelected, activate)
     if (focused === pin.id) elements.get(pin.id)?.focus({ preventScroll: true })
   }
@@ -508,6 +483,7 @@ function chipCounts(members: Report[]) {
 }
 const groupName = (group: Group) => placeName(group.anchorPin) || placeName(group.top) || `square ${reportIndex.get(group.members[0]!)?.square}`
 function renderSites() {
+  queueLabels()
   if (!map || !siteLayer) return
   const focused = (document.activeElement as HTMLElement | null)?.dataset?.pin
   siteLayer.clearLayers()
@@ -649,13 +625,12 @@ function renderRoutes() {
   routeLayer?.clearLayers()
   if (!map || roomFocus.value) return
   routeLayer ||= L.layerGroup().addTo(map)
-  const threat = view.value === 'threat'
   const on = shown.value.includes('route') && !focusFind.value
   const chosen = selectedRoute.value?.id
   const hits = searching.value ? new Set(searchRows.value.filter(item => item.kind === 'route').map(item => item.id)) : null
   for (const item of routes) {
     const isSelected = item.id === chosen
-    if ((threat || !on) && !isSelected) continue
+    if (!on && !isSelected) continue
     const dim = !!hits && !hits.has(item.id)
     const line = item.path.map(at => point(at))
     const state = `${isSelected ? ' is-on' : ''}${dim ? ' is-dim' : ''}`
@@ -694,7 +669,6 @@ function renderAll() {
   renderPlaces()
   renderSites()
   renderAreas()
-  renderZones()
   renderRoutes()
 }
 
@@ -714,11 +688,14 @@ function frameSelection() {
   const at = selectedReport.value?.at || selectedPin.value?.at
   if (!at) return
   if (fromMap) {
-    if (inSheet.value) showAt(at, map.getZoom())
+    if (selectedPin.value && ['clinic', 'fire', 'bank'].includes(selectedPin.value.layer)) showAt(at, Math.max(map.getZoom(), fitZoom + 2.5))
+    else if (inSheet.value) showAt(at, map.getZoom())
     else if (!map.getBounds().pad(-0.12).contains(point(at))) map.panTo(point(at), animate())
     return
   }
-  showAt(at, Math.max(map.getZoom(), fitZoom + 1.25))
+  // At overview zoom several roofs can fit beneath a single service symbol.
+  const building = selectedPin.value && ['clinic', 'fire', 'bank'].includes(selectedPin.value.layer)
+  showAt(at, Math.max(map.getZoom(), fitZoom + (building ? 2.5 : 1.25)))
 }
 function showArea() {
   const report = selectedReport.value
@@ -801,7 +778,8 @@ function toggleFocus(id: string) {
   panelGroup.value = null
   listLayer.value = ''
   fanMember.value = ''
-  announce(focus.value ? `Showing only ${focusFind.value!.label.toLowerCase()}: ${quickFinds.value.find(find => find.id === id)?.count} on the map` : 'Showing your layers again')
+  if (workspace && narrow.value && focus.value && panelOpen.value) hideWorkspacePanel()
+  announce(focus.value ? `Showing ${focusFind.value!.label.toLowerCase()}: ${quickFinds.value.find(find => find.id === id)?.count} on the map` : 'Showing your layers again')
 }
 // The Only pill goes away when pressed, so focus moves to the quick find it stood for.
 function clearFocusFromPill(id: string) {
@@ -991,6 +969,8 @@ function trackCursor(event: L.LeafletMouseEvent) {
 }
 function onZoomEnd() {
   updateZoom()
+  if (view.value === 'threat') renderPlaces()
+  else queueLabels()
   // Groups change with the zoom; an open fan's legs do too.
   if (regroup() || fanKey()) renderSites()
 }
@@ -1043,7 +1023,7 @@ watch(linkedLayer, (now, before) => {
 watch([enabled, collapsed, hideUsed], save, { deep: true })
 watch([shown, focus, hideUsed, marks], () => renderAll(), { deep: true })
 watch(view, () => { layersOpen.value = false; renderAll() })
-watch(levelsOn, () => { renderZones(); renderPlaces(); save() })
+watch(levelsOn, () => { renderPlaces(); save() })
 watch(query, () => {
   if (roomFocus.value && query.value.trim()) select('')
   clearTimeout(queryTimer)
@@ -1098,8 +1078,6 @@ onMounted(async () => {
     // As in InteractiveMap: no zoom animation, so a route change cannot leave
     // Leaflet's transition timer running against a removed pane.
     map = L.map(canvasRef.value, { crs: L.CRS.Simple, zoomSnap: 0.25, zoomDelta: 0.5, zoomControl: false, attributionControl: false, scrollWheelZoom: wheelZoom.value, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: !reducedMotion, maxBounds: imageBounds().pad(0.15), maxBoundsViscosity: 0.8, bounceAtZoomLimits: false })
-    // Zones over the art, then the grid, areas, routes and markers.
-    map.createPane('tmZones').style.zIndex = '410'
     map.createPane('tmGrid').style.zIndex = '420'
     map.createPane('tmArea').style.zIndex = '425'
     map.createPane('tmRoutes').style.zIndex = '430'
@@ -1107,6 +1085,8 @@ onMounted(async () => {
     placeLayer = L.layerGroup().addTo(map)
     siteLayer = L.layerGroup().addTo(map)
     map.on('zoomend', onZoomEnd)
+    map.on('moveend resize', queueLabels)
+    document.fonts.ready.then(() => { if (!disposed) queueLabels() })
     map.on('mousemove', trackCursor)
     map.on('mouseout', () => { cursor.value = '' })
     map.on('click', onMapClick)
@@ -1138,7 +1118,8 @@ onBeforeUnmount(() => {
   canvasRef.value?.removeEventListener('wheel', preserveBrowserZoom, true)
   map?.stop()
   overlay?.off('load error')
-  for (const layer of [placeLayer, siteLayer, gridLayer, squareLayer, areaLayer, zoneLayer, routeLayer]) layer?.clearLayers()
+  cancelAnimationFrame(labelFrame)
+  for (const layer of [placeLayer, siteLayer, gridLayer, squareLayer, areaLayer, routeLayer]) layer?.clearLayers()
   map?.remove()
   map = undefined
 })
@@ -1165,7 +1146,7 @@ const PRECISION_HELP = [
           <input ref="searchRef" v-model="query" type="search" placeholder="Place, key or grid" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
         </label>
         <div v-if="!roomFocus && (!workspace || panelTab === 'filters')" class="tm-quick" role="group" aria-label="Quick finds">
-          <button v-for="find in quickFinds" :key="find.id" type="button" class="tm-q" :data-find="find.id" :disabled="view === 'threat'" :style="{ '--tm-c': layerColor(find.layers[0]!) }" :aria-pressed="focus === find.id" :title="find.id === 'mine' ? 'Rooms for the keys you marked held' : `Show only ${find.label.toLowerCase()} for now`" @click="toggleFocus(find.id)">
+          <button v-for="find in quickFinds" :key="find.id" type="button" class="tm-q" :data-find="find.id" :style="{ '--tm-c': layerColor(find.layers[0]!) }" :aria-pressed="focus === find.id" :title="find.id === 'mine' ? 'Rooms for the keys you marked held' : `Show only ${find.label.toLowerCase()} for now`" @click="toggleFocus(find.id)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[find.id === 'mine' ? 'held' : find.layers[0]!]" /></svg>{{ find.label }}<span class="dmz-mono">{{ find.count }}</span>
           </button>
           <button v-if="!workspace" ref="layersButtonRef" type="button" class="tm-q tm-q--layers" aria-controls="tm-layers" :aria-expanded="layersOpen" @click="toggleLayers">
@@ -1192,21 +1173,29 @@ const PRECISION_HELP = [
             <NuxtLink v-if="workspace" :to="guideLocation" class="tm-hud-btn tm-back" aria-label="Back to the Hajin guide">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7l-7 7 7 7" /></svg><span>Back</span>
             </NuxtLink>
-            <div class="tm-view" role="group" aria-label="Map view">
+            <div class="tm-view" role="group" aria-label="AI threat overlay">
               <button type="button" :aria-pressed="view === 'map'" @click="setView('map')">Map</button>
-              <button type="button" :aria-pressed="view === 'threat'" @click="setView('threat')">Threat</button>
+              <button type="button" :aria-pressed="view === 'threat'" @click="setView(view === 'threat' ? 'map' : 'threat')">Threat</button>
             </div>
             <button v-if="workspace" ref="workspaceFiltersRef" type="button" class="tm-hud-btn tm-workspace-filters" aria-controls="tm-workspace-layers" :aria-expanded="panelOpen && panelTab === 'filters'" @click="toggleWorkspaceFilters">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" /></svg><span>Filters</span>
             </button>
             <span v-if="cursor && !touch" class="tm-cursor dmz-mono" aria-hidden="true">Square {{ cursor }}</span>
           </div>
+          <div v-if="view === 'threat' && !inSheet" class="tm-rating-key" :class="{ folded: !scaleOpen }">
+            <button type="button" :aria-expanded="scaleOpen" @click="scaleOpen = !scaleOpen; nextTick(queueLabels)">
+              <strong>AI threat</strong><span v-if="scaleOpen"> · Can change in play. Check your HUD.</span><span v-else> · Scale</span>
+              <b aria-hidden="true">{{ scaleOpen ? '−' : '+' }}</b>
+            </button>
+            <ol v-if="scaleOpen"><li v-for="(level, index) in threatLevels" :key="level" :data-threat="threatClass(level)" :class="{ muted: !levelsOn.includes(level) }"><b>{{ index + 1 }}</b>{{ level }}</li></ol>
+            <span v-if="scaleOpen">Squares show the highest selected rating per location. Zoom for local ratings in circles.</span>
+          </div>
           <div v-if="roomFocus" class="tm-only">
             <span>{{ roomFocus.gridOnly ? `Approximate · square ${roomFocus.squares?.join(' / ')}` : 'The Citadel · building only' }}</span>
             <button type="button" aria-label="Close room focus and show other sites" @click="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           </div>
-          <div v-else-if="focusFind && view === 'map'" class="tm-only">
-            <span>Only: {{ focusFind.id === 'mine' ? 'My keys' : focusFind.label }}</span>
+          <div v-else-if="focusFind" class="tm-only">
+            <span>{{ focusFind.id === 'mine' ? 'My keys' : focusFind.label }}</span>
             <button type="button" :aria-label="`Stop showing only ${focusFind.label.toLowerCase()}`" @click="clearFocusFromPill(focusFind.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           </div>
           <div class="tm-controls" role="group" aria-label="Map controls">
@@ -1236,18 +1225,11 @@ const PRECISION_HELP = [
           </div>
           <p v-else-if="imageLoading" class="tm-loading dmz-mono" role="status">Loading Tac-Map…</p>
         </div>
-        <div v-if="!workspace && !roomFocus" class="tm-legend">
-          <template v-if="view === 'threat'">
-            <span class="tm-legend-edge"><i aria-hidden="true" />Rated higher inside, spot not mapped</span>
-            <span class="tm-legend-none"><i aria-hidden="true" />No official rating</span>
-          </template>
-          <template v-else>
+        <div v-if="!workspace && !roomFocus && view === 'map'" class="tm-legend">
             <span v-for="item in PRECISION_HELP" :key="item.tier" class="tm-legend-tier"><i :class="`is-${item.tier}`" aria-hidden="true" />{{ item.text }}</span>
             <span class="tm-legend-tier"><i class="tm-legend-chip" aria-hidden="true">3</i>Several sites: tap to spread them</span>
             <span v-if="shown.includes('route')" class="tm-legend-route"><i aria-hidden="true" />Route from a video</span>
-          </template>
         </div>
-        <p v-if="view === 'threat' && !workspace" class="tm-legend-note">Zones are approximate. Activision rates each part of a location but draws no borders, so the ground near each rated place takes its rating, and the nearer place wins where two meet.</p>
       </div>
 
       <aside id="tm-panel" v-show="!workspace || panelOpen" ref="panelRef" class="tm-panel" :aria-label="workspace ? 'Tac-Map filters and results' : 'Tac-Map list and details'" tabindex="-1">
@@ -1274,8 +1256,8 @@ const PRECISION_HELP = [
             @close="close" @select="pick" @zoom="zoomTo" @area="showArea" @copy="copyLink" @more="showMore" @stop="focusStop"
           />
           <template v-if="!roomFocus && !inSheet">
-            <template v-if="view === 'threat' && !searching">
-              <div class="tm-results-head"><h3 class="dmz-mono">Threat by part</h3><span class="dmz-mono">{{ threatGroups.reduce((sum, group) => sum + group.parts.length, 0) }}</span></div>
+            <template v-if="view === 'threat' && !searching && !focusFind && !linkedLayer">
+              <div class="tm-results-head"><h3 class="dmz-mono">AI threat by area</h3><span class="dmz-mono">{{ threatGroups.reduce((sum, group) => sum + group.parts.length, 0) }}</span></div>
               <p v-if="!threatGroups.length" class="tm-empty">Every threat level is switched off. Turn one on under Levels.</p>
               <div v-for="group in threatGroups" :key="group.level" class="tm-tier" :data-threat="threatClass(group.level)">
                 <h4 class="dmz-mono">{{ group.level }} · {{ group.parts.length }}</h4>
@@ -1408,9 +1390,10 @@ const PRECISION_HELP = [
       <details class="tm-credits">
         <summary>Map sources and credits</summary>
         <ul>
-          <li v-for="source in [...hajinMap.sources, ...Object.values(hajinBuildingSources)]" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a> · {{ source.note }}</li>
+          <li v-for="source in [...hajinMap.sources, ...Object.values(hajinBuildingSources)]" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a><template v-if="source.note"> · {{ source.note }}</template></li>
         </ul>
-        <p>Publisher markers were last checked {{ HAJIN_MAP_CHECKED }}. Open a site for its sources. Building markers identify the structure only. Close to a grid line, the map's approximate grid can differ from the in-game square. {{ reportSourceCount }} guide, video and player sources are credited on individual sites: {{ tiers.pinned }} sit in named buildings, {{ tiers.approx }} are rough spots, and {{ tiers.area }} stand for a place or square.</p>
+        <p>Reviewed {{ HAJIN_MAP_CHECKED }}. Buildings use the roof or footprint. The fitted grid can differ from the game near a line. AI ratings come from Activision’s Deep Dive.</p>
+        <p>Site cards credit {{ reportSourceCount }} sources. Of the reports, {{ tiers.pinned }} identify buildings or compounds, {{ tiers.approx }} give approximate spots and {{ tiers.area }} cover a place or square.</p>
         <p>Viewer by CodWiki, built with <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>.</p>
       </details>
     </Teleport>
@@ -1494,11 +1477,6 @@ const PRECISION_HELP = [
 .tm-legend-tier .tm-legend-chip { width: auto; min-width: 1.4rem; height: 1.1rem; padding: 0 0.3rem; border: 0; background: var(--tm-report); color: #15120a; font: 800 0.7rem/1 system-ui, sans-serif; }
 .tm-legend-route { display: inline-flex; align-items: center; gap: 0.4rem; }
 .tm-legend-route i { width: 1.4rem; height: 4px; border-radius: 2px; background: var(--tm-route); box-shadow: 0 0 0 1.5px #0b0d0c; }
-.tm-legend-edge, .tm-legend-none { display: inline-flex; align-items: center; gap: 0.45rem; }
-.tm-legend-edge i, .tm-legend-none i { display: inline-block; width: 1.4rem; height: 0.8rem; border-radius: 3px; }
-.tm-legend-edge i { border: 2px dashed var(--tm-extreme); }
-.tm-legend-none i { border: 1px solid var(--dz-line-strong); background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(233, 230, 214, 0.12) 3px 4px); }
-.tm-legend-note { margin-top: 0.25rem !important; max-width: 48rem !important; font-size: 0.85rem !important; color: var(--dz-muted) !important; }
 
 /* Panel: the card on top, then the list. */
 .tm-panel { min-width: 0; max-height: calc(clamp(26rem, 72svh, 44rem) + 0.5rem); overflow: auto; border: 1px solid var(--dz-line); border-radius: 18px; background: rgba(20, 24, 23, 0.82); outline: none; scrollbar-width: thin; scrollbar-color: var(--dz-line-strong) transparent; }
@@ -1551,16 +1529,6 @@ span.tm-group-btn { cursor: default; }
 .tm :deep(.tm-square-tag) { pointer-events: none; }
 .tm :deep(.tm-square-tag span) { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--dz-accent); color: #15120a; font: 700 11px/1.5 system-ui, sans-serif; white-space: nowrap; }
 .tm :deep(.tm-area) { stroke: var(--dz-accent); stroke-opacity: 0.95; fill: var(--dz-accent); fill-opacity: 0.1; }
-.tm--threat :deep(.leaflet-image-layer) { filter: saturate(0.45) brightness(0.78); }
-.tm :deep(.tm-zone) { fill: var(--tm-t); fill-opacity: 0.26; stroke: var(--tm-t); stroke-opacity: 0.85; cursor: pointer; }
-.tm :deep(.tm-zone[data-threat='critical']), .tm :deep(.tm-zone[data-threat='extreme']) { fill-opacity: 0.32; }
-.tm :deep(.tm-zone:hover) { fill-opacity: 0.42; }
-.tm :deep(.tm-zone.is-on) { fill-opacity: 0.42; stroke: #f7f5ea; stroke-opacity: 1; stroke-width: 2.5; }
-.tm :deep(.tm-zone-edge) { stroke: var(--tm-t); stroke-opacity: 1; filter: drop-shadow(0 0 2px #000); }
-.tm :deep(.tm-zone-tip b) { display: block; font-weight: 700; }
-.tm :deep(.tm-zone-tip small) { display: block; width: max-content; max-width: 17rem; white-space: normal; font-size: 12px; color: var(--dz-muted); }
-.tm :deep(.tm-level) { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 3px; background: var(--tm-t); color: #15120a; font: normal 800 9.5px/14px system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: none; vertical-align: 1px; }
-.tm :deep(.tm-level.is-inside) { background: rgba(11, 13, 12, 0.9); color: var(--tm-t); outline: 1.5px dashed var(--tm-t); outline-offset: -1.5px; }
 .tm :deep(.tm-route) { stroke: var(--tm-route); stroke-linecap: round; stroke-linejoin: round; }
 .tm :deep(.tm-route.is-on) { filter: drop-shadow(0 0 4px rgba(255, 122, 198, 0.6)); }
 .tm :deep(.tm-route-casing) { stroke: #0b0d0c; stroke-opacity: 0.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -1632,10 +1600,8 @@ span.tm-group-btn { cursor: default; }
 .tm :deep(.tm-fan-dot) { stroke: #0b0d0c; fill: #e9e6d6; fill-opacity: 1; }
 .tm :deep(.tm-tip) { padding: 0.3rem 0.55rem; border: 1px solid var(--dz-line-strong); border-radius: 6px; background: rgba(11, 13, 12, 0.94); box-shadow: 0 2px 6px #0007; color: var(--dz-ink); font-size: 12.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
 .tm :deep(.tm-tip::before) { display: none; }
-.tm :deep(.tm-pin.is-reviewed .tm-glyph) { border-style: dashed; }
 .tm :deep(.tm-pin--bank .tm-glyph) { color: #75d2ac; background: #12251f; }
 .tm :deep([data-detail='far'] .tm-pin--bank .tm-glyph), .tm :deep([data-detail='far'] .tm-pin--fire .tm-glyph) { width: 20px; height: 20px; border: 1.5px solid currentColor; background: #111916; }
-.tm :deep([data-detail='far'] .tm-pin--bank.is-reviewed .tm-glyph), .tm :deep([data-detail='far'] .tm-pin--fire.is-reviewed .tm-glyph) { border-style: dashed; }
 .tm :deep([data-detail='far'] .tm-pin--bank .tm-glyph svg), .tm :deep([data-detail='far'] .tm-pin--fire .tm-glyph svg) { display: block; }
 /* Zoomed out, only major locations keep their names and most services shrink to dots. */
 .tm :deep([data-detail='far'] .tm-pin--area .tm-label), .tm :deep([data-detail='far'] .tm-pin--compound .tm-label), .tm :deep([data-detail='far'] .tm-pin--fortress .tm-label) { display: none; }
@@ -1662,7 +1628,6 @@ span.tm-group-btn { cursor: default; }
   .tm-search input { font-size: 1rem; }
   .tm-layers-panel { inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; }
   .tm-legend { font-size: 0.8rem; gap: 0.375rem 1rem; }
-  .tm :deep([data-detail='far'] .tm-level:not(.is-inside)) { display: none; }
 }
 /* Inline touch scrolling never takes map drags; the map-only tab does. */
 .tm--touch.tm--narrow:not(.tm--workspace) .tm-canvas { touch-action: pan-y; }
@@ -1704,6 +1669,64 @@ span.tm-group-btn { cursor: default; }
 .tm--sheet .tm-hud { right: max(0.625rem, env(safe-area-inset-right)); }
 .tm--workspace.tm--sheet .tm-only { top: calc(max(0.625rem, env(safe-area-inset-top)) + 3.75rem); bottom: auto; }
 
+/* Keep the selected roof visible beneath a short leader. The ring ends at
+   the registered point. A dashed outline indicates an approximate area. */
+.tm :deep([data-detail] .tm-pin.tm-building:not(.tm-rating) .tm-glyph) {
+  width: 25px; height: 25px; border: 2px solid currentColor; background: #101613;
+}
+.tm :deep([data-detail] .tm-pin.tm-building:not(.tm-rating) .tm-glyph svg) { display: block; width: 15px; height: 15px; }
+.tm :deep([data-detail] .tm-pin[data-precision='near'] .tm-glyph) { border-style: dashed; }
+.tm :deep(.tm-pin--clinic .tm-label) { color: #d4ffbc; }
+.tm :deep(.tm-building.is-on:not(.tm-rating) .tm-glyph) { transform: translateY(-32px); }
+.tm :deep(.tm-building.is-on:not(.tm-rating)::before) {
+  content: ''; position: absolute; bottom: 50%; width: 2px; height: 20px;
+  background: #fff; box-shadow: 0 0 2px #000;
+}
+.tm :deep(.tm-building.is-on:not(.tm-rating)::after) {
+  content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #091610;
+}
+.tm :deep(.tm-building.is-on[data-precision='near']::after) { width: 28px; height: 28px; border-style: dashed; }
+/* Number and shape carry the rating even without colour. */
+.tm .tm-hud, .tm .tm-only { font-family: system-ui, sans-serif; }
+.tm :deep(.tm-pin .tm-label) { font: 650 12px/1.4 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+.tm :deep(.tm-marker:not(:hover, :focus-visible) .tm-label.is-crowded) { visibility: hidden; pointer-events: none; }
+.tm :deep(.tm-pin.tm-rating .tm-glyph) {
+  width: 26px; height: 26px; border: 2px solid #101514; border-radius: 6px;
+  transform: none; background: var(--tm-t); color: #101514; font: 800 15px/1 system-ui, sans-serif;
+  box-shadow: 0 0 0 1px #fff9, 0 2px 5px #000c;
+}
+.tm :deep(.tm-pin.tm-rating.is-part .tm-glyph) { width: 22px; height: 22px; border-radius: 50%; font-size: 13px; }
+.tm :deep(.tm-pin.tm-rating.is-on .tm-glyph) { outline: 3px solid white; outline-offset: 1px; }
+.tm :deep(.tm-pin.tm-rating .tm-label) { display: block; color: #fff; background: #0b100feb; border: 0; }
+.tm-rating-key {
+  position: absolute; z-index: 780; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: 0.75rem;
+  width: min(24rem, calc(100% - 1.5rem)); padding: 0.65rem 0.8rem; background: #0b100ff2;
+  color: #f7f5ea; border: 1px solid #ffffff38; border-radius: 10px; pointer-events: none;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+.tm-rating-key.folded { width: auto; padding-block: 0; }
+.tm-rating-key button {
+  pointer-events: auto; display: block; width: 100%; min-height: 44px; text-align: left;
+  color: inherit; background: transparent; border: 0; padding: 0 1.4rem 0 0; position: relative; font: inherit;
+}
+.tm-rating-key button b { position: absolute; top: 50%; right: 0; transform: translateY(-50%); font-size: 18px; }
+.tm-rating-key ol { display: flex; justify-content: space-between; gap: 0.125rem; margin: 0.45rem 0; padding: 0; list-style: none; }
+.tm-rating-key li { display: grid; justify-items: center; gap: 2px; font-size: 12px; }
+.tm-rating-key li b { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 4px; background: var(--tm-t); color: #101514; }
+.tm-rating-key .muted { opacity: 0.45; text-decoration: line-through; }
+.tm-rating-key > span { color: #c8d1cb; font-size: 12px; }
+.tm-rating-key:has(~ .tm-only) { bottom: 4.75rem; }
+@media (max-height: 32rem) {
+  .tm-rating-key { width: auto; max-width: calc(100% - 5rem); padding: 0.35rem 0.65rem; font-size: 12px; }
+  .tm-rating-key ol { gap: 0.5rem; margin: 0.2rem 0 0; }
+  .tm-rating-key li { display: flex; gap: 3px; }
+  .tm-rating-key > span { display: none; }
+}
+@media (max-width: 420px) {
+  .tm .tm-hud-btn, .tm .tm-view button { letter-spacing: 0; font-size: 0.75rem; text-transform: none; }
+  .tm-rating-key { padding: 0.5rem 0.625rem; }
+}
 /* Touch: every control is at least 44px tall. */
 @media (pointer: coarse) {
   .tm-text, .tm-seg button, .tm-group-btn, .tm-check { min-height: 2.75rem; }

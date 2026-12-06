@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import { dmzKeys, keyHaul, keyOfReport, keyPickup, keyPickupEvidence, keyUse, keyVideos, orderedKeyRooms, KEY_MARKS } from '#shared/dmz-keys.mjs'
+import { hajinReport } from '#shared/dmz-map.mjs'
+import { intelEntry, placeLink } from '#shared/dmz-stations.mjs'
+import { x01Approaches } from '#shared/dmz-x01.mjs'
+
+type Key = (typeof dmzKeys)[number]
+type Room = Key['rooms'][number]
+const props = defineProps<{ item: Key, query: string, place: string, target: string }>()
+const { state, setMark } = useDmzKeys()
+const mark = computed(() => state.value.marks[props.item.id])
+const entry = computed(() => props.item.intel && intelEntry(props.item.intel))
+const rooms = computed(() => orderedKeyRooms(props.item, props.query, props.place))
+const room = computed(() => rooms.value[0])
+const report = computed(() => room.value && hajinReport(room.value.report))
+const prerequisite = computed(() => keyOfReport(room.value?.guide?.access.prerequisite))
+const haul = computed(() => keyHaul(props.item))
+const videos = computed(() => keyVideos(props.item))
+const sources = computed(() => [...new Set([
+  ...(keyPickupEvidence[props.item.id as keyof typeof keyPickupEvidence] || []),
+  ...(entry.value ? entry.value.sources : []),
+  ...rooms.value.flatMap((room: Room) => hajinReport(room.report)?.sources || []),
+  ...(haul.value?.sources || []),
+])])
+
+function roomLink(room: Room) {
+  return room.region === 'x01'
+    ? { path: '/dmz/x01', query: { area: room.x01Area, site: room.report }, hash: '#areas' }
+    : placeLink(room.report)
+}
+function roomLabel(room: Room) {
+  const x01Room = props.item.name.match(/^Deep Vault (\d+)$/)?.[1]
+  const door = room.name || hajinReport(room.report)?.name.replace(/\s*\([^)]*\)$/, '')
+    || (x01Room ? `Room ${x01Room}` : props.item.id === 'x01-staff-emergency-exfil-keycard' ? 'Emergency egress shaft' : props.item.name)
+  const parts = [door, room.placeName, room.squares.join(' / ')].filter(Boolean)
+  return parts.length ? parts.join(' · ') : 'See location notes'
+}
+const map = computed(() => {
+  if (room.value) return {
+    href: roomLink(room.value), label: roomLabel(room.value),
+    action: room.value.region === 'x01'
+      ? (Object.hasOwn(x01Approaches, room.value.report) ? 'Find approach on X01' : 'Find area on X01')
+      : report.value?.tier === 'pinned' ? 'Show site on map' : 'Show area on map',
+  }
+  if (props.item.place) return { href: placeLink(props.item.place), label: props.item.placeName, action: 'Show area' }
+  return undefined
+})
+const alternate = computed(() => keyUse(props.item))
+const use = computed(() => alternate.value || (room.value ? roomLabel(room.value)
+  : props.item.placeName ? `Door unknown · ${props.item.placeName}` : 'Door unknown'))
+</script>
+
+<template>
+  <DmzLookupResult
+    :id="`key-${item.id}`" :class="{ 'is-held': mark === 'held', 'is-used': mark === 'used', 'is-target': target === `#key-${item.id}` }"
+    :name="item.name" :kind="[item.rarity, item.type].filter(Boolean).join(' · ')" :get="keyPickup(item) || 'Pickup unknown'"
+    :use="use" :use-label="alternate ? 'Use' : 'Opens'" :map="map"
+  >
+    <template #actions>
+      <button v-for="value in KEY_MARKS" :key="value" type="button" :aria-pressed="mark === value" @click="setMark(item.id, value)">
+        {{ value === 'held' ? 'Held' : 'Used' }}
+      </button>
+    </template>
+    <details class="lookup-details">
+      <summary>{{ rooms.length > 1 ? `Details & ${rooms.length - 1} more ${rooms.length === 2 ? 'location' : 'locations'}` : 'Details & sources' }}</summary>
+      <p v-if="report?.tier === 'approx' || report?.gridOnly">The map marks the reported area. Use the door description below.</p>
+      <p v-if="room?.where">{{ room.where }}</p>
+      <p v-if="room?.guide?.access.pickup && room.guide.access.pickup !== keyPickup(item)">{{ room.guide.access.pickup }}</p>
+      <p v-if="prerequisite"><NuxtLink :to="`/dmz/stash#key-${prerequisite.id}`">Requires {{ prerequisite.name }}</NuxtLink></p>
+      <ul v-if="rooms.length > 1">
+        <li v-for="other in rooms.slice(1)" :key="other.report">
+          <NuxtLink :to="roomLink(other)">{{ roomLabel(other) }}</NuxtLink>
+          <p v-if="other.where">{{ other.where }}</p>
+        </li>
+      </ul>
+      <p v-if="report?.note">{{ report.note }}</p>
+      <p v-if="entry && entry.note && entry.note !== report?.note">{{ entry.note }}</p>
+      <p v-if="item.intel && entry"><DmzIntelLink :id="item.intel">Read Intel entry</DmzIntelLink></p>
+      <DmzVideoGuides v-if="videos.length" :refs="videos" title="Watch it done" variant="fold" />
+      <DmzGuideSources v-if="sources.length" :ids="sources" />
+    </details>
+  </DmzLookupResult>
+</template>

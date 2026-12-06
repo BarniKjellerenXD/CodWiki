@@ -4,6 +4,31 @@ import { hajinMap, hajinPin, hajinPins, hajinReport, pinHasLayer, resolvePinId, 
 import { distinctBankMarkers, hajinBankBranches, hajinBuildingSources, reviewedFireStations } from '../shared/dmz-map-buildings.mjs'
 import { searchMap } from '../shared/dmz-map-view.mjs'
 
+test('clinic pins sit on the surveyed building footprints and keep their links', () => {
+  const clinics = hajinPins.filter(pin => pin.layer === 'clinic')
+  assert.equal(clinics.length, 9)
+  assert.deepEqual(
+    ['clinic-c4', 'clinic-f4', 'clinic-f7', 'clinic-b7', 'clinic-h5'].map(id => toArt(hajinPin(resolvePinId(id)).at).map(Math.round)),
+    [[370, 517], [628, 538], [696, 857], [218, 829], [863, 640]],
+  )
+  assert.ok(clinics.every(pin => pin.precision === 'building' && pin.review.sources.every(id => hajinBuildingSources[id]?.url)))
+  assert.ok(searchMap('Pyonghwa clinic').items.some(({ id }) => id === 'clinic-c4'))
+  const chemicalStorage = hajinReport('chemical-storage-chang-san-clinic')
+  assert.equal(chemicalStorage.precision, 'building')
+  assert.deepEqual(chemicalStorage.at, hajinPin('clinic-b5').at)
+})
+
+test('Deadtown UAV and registered service landmarks remain distinct', () => {
+  const fixed = hajinPin('uav-c7')
+  assert.equal(fixed.square, 'C7')
+  assert.deepEqual(toArt(fixed.at).map(Math.round), [292, 838])
+  assert.notDeepEqual(fixed.at, hajinPin('uav-b6').at)
+  const armory = hajinReport('police-station-armory-pyonghwa-village')
+  assert.deepEqual(toArt(hajinPin('police-c4').at).map(Math.round), [344, 546])
+  assert.equal(armory.square, 'C5')
+  assert.deepEqual(armory.at, hajinPin('police-c4').at)
+})
+
 test('six reviewed fire stations retain the published IDs and gameplay squares', () => {
   assert.deepEqual(hajinPins.filter(pin => pin.layer === 'fire').map(pin => pin.id).sort(), Object.keys(reviewedFireStations).sort())
   for (const [id, evidence] of Object.entries(reviewedFireStations)) {

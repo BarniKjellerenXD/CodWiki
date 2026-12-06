@@ -19,15 +19,15 @@ export const dmzStations = [
   {
     id: 'deploy', label: 'Hajin', short: 'Map', title: 'Hajin Exclusion Zone', route: HAJIN_PAGE,
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
-    desc: 'The Hajin Tac-Map: 13 major locations rated Low to Extreme, the official service markers, and the key rooms, bosses, exfils and mission spots players report, each drawn where sources put it.',
+    desc: 'Find buildings, keys, mission starts and exits. Turn on AI threat ratings by location.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
-    facts: ['13 major locations · 137 publisher markers', '257 reported sites with location evidence'],
+    facts: ['13 major locations · 137 publisher markers', '269 reported sites with location evidence'],
   },
   {
     id: 'x01', label: 'X01', title: 'X01 Black Site', route: '/dmz/x01',
     icon: 'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
     desc: 'Switch floors, find a room by name or grid, and check what you need to extract.',
-    facts: ['Always Contested · Free Roam', 'Two floors · approximate area diagram'],
+    facts: ['Always Contested · Free Roam', 'Two floor maps · stairs and key locations'],
   },
   {
     id: 'stash', label: 'Stash', short: 'Keys', title: 'Key tracker', route: '/dmz/stash',

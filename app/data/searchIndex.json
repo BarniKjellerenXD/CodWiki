@@ -18329,7 +18329,7 @@
     "kind": "Location",
     "context": "Modern Warfare 4 · DMZ · Hajin compound",
     "route": "/dmz/hajin?pin=compound-alpha#map",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map E7"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map E8"
   },
   {
     "id": "dmz-hajin:compound-bravo",
@@ -18365,7 +18365,7 @@
     "kind": "Location",
     "context": "Modern Warfare 4 · DMZ · Hajin compound",
     "route": "/dmz/hajin?pin=compound-echo#map",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G7"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction map G8"
   },
   {
     "id": "dmz-hajin:route-delta-to-dbn",
@@ -18374,11 +18374,11 @@
     "kind": "Location",
     "context": "Modern Warfare 4 · DMZ · Hajin route",
     "route": "/dmz/hajin?pin=route-delta-to-dbn#map",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction route path run video stops Compound Delta East of Songdo Wharf Hajin River Heights Compound Echo Wolves Stadium South of Wolves Stadium Compound Bravo Compound Alpha North of Compound Alpha Cheonwang Peak Array South-east of Compound Charlie Compound Charlie Cheongun Village NuriGO Mall DBN Headquarters H5 I7 H7 G7 F7 G8 F8 E7 E5 D5 E4 F4 G6"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction route path run video stops Compound Delta East of Songdo Wharf Compound Echo East of Wolves Stadium Wolves Stadium South of Wolves Stadium Compound Bravo Compound Alpha West of Daesong Ridge Cheonwang Peak Array South-east of Compound Charlie Compound Charlie Cheongun Village NuriGO Mall DBN Headquarters H5 I7 H7 G7 F7 G8 F8 E7 E5 D5 E4 F4 G6"
   },
   {
     "id": "dmz-hajin:threat-zones",
-    "name": "Hajin threat zones",
+    "name": "Hajin AI threat ratings",
     "map": "",
     "kind": "Section",
     "context": "Modern Warfare 4 · DMZ · Hajin Tac-Map",
@@ -18501,6 +18501,15 @@
     "context": "Modern Warfare 4 · DMZ · X01 · G3–H3",
     "route": "/dmz/x01?area=power-generators#areas",
     "keywords": "mw4 dmz x01 black site G3–H3 Both floors The generator complex spans floors on the east side. The emergency gate uses Wheelson’s Remote Module and a power sequence. Check the active objective before relying on this exit."
+  },
+  {
+    "id": "dmz-x01:logistics-tunnel",
+    "name": "Logistics Tunnel",
+    "map": "",
+    "kind": "Location",
+    "context": "Modern Warfare 4 · DMZ · X01 · Lower loop",
+    "route": "/dmz/x01?area=logistics-tunnel#areas",
+    "keywords": "mw4 dmz x01 black site Lower loop Transport road The road circles the labs and Production Assembly. Wheelson moves along this route."
   },
   {
     "id": "dmz-x01:motor-pool",

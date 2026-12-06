@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { hajinPins, hajinReport, hajinReports, hajinRoutes, hajinPublisherMarkerCount, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
+import { hajinPins, hajinReport, hajinReports, hajinRoutes, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
 import { anySource, videoUrl } from '#shared/dmz-sightings.mjs'
 const route = useRoute()
 const icon = dmzStations.find(station => station.id === 'deploy')!.icon
@@ -12,7 +12,7 @@ const focusedRoom = computed(() => {
 const pad = (n: number) => String(n).padStart(2, '0')
 const pois = hajinPins.filter(pin => pin.layer === 'poi')
 const count = (layers: string[]) => hajinPins.filter(pin => layers.includes(pin.layer)).length
-const status = `${pois.length} major locations · ${hajinPublisherMarkerCount} publisher markers · ${hajinPins.length - hajinPublisherMarkerCount} additional buildings · ${hajinReports.length} reported sites · ${hajinRoutes.length} ${hajinRoutes.length === 1 ? 'route' : 'routes'}`
+const status = `${pois.length} major locations · ${hajinPins.length} map sites · ${hajinReports.length} reports`
 const runs = hajinRoutes.map(run => ({ ...run, from: run.stops[0]!.square, to: run.stops.at(-1)!.square, videos: (run.videos || []).map(video => ({ label: anySource(video.id)?.label as string, href: videoUrl(video.id, video.at) as string })).filter(video => video.href) }))
 
 // A pin link on this page keeps the #map hash, so the router does not scroll; do it here.
@@ -25,28 +25,26 @@ function revealMap() {
   <div class="dmz-page">
     <DmzPageHead title="Hajin Exclusion Zone" :icon="icon" :status="status" :checked="HAJIN_MAP_CHECKED" />
 
-    <section class="dmz-section">
-      <p class="hz-lede">Choose Neutral for Story Missions. Dynamic Ops, Free Roam, Orders and Side Ops are available in both Neutral and Contested Hajin. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> always allows combat between squads.</p>
-    </section>
-
     <section id="map" class="dmz-section" aria-labelledby="map-title">
       <h2 id="map-title" :class="{ 'hz-room-title': focusedRoom }">{{ focusedRoom ? focusedRoom.name.split(' (')[0] : 'Tac-Map' }}</h2>
-      <NuxtLink v-if="!focusedRoom" class="hz-prison-link" :to="prisonKeys">Browse 14th Political Prison keys and rooms →</NuxtLink>
-      <p v-if="!focusedRoom">Select a marker for the search area and directions. Tap a gold group to separate nearby sites.</p>
-      <details v-if="!focusedRoom" class="hz-how">
-        <summary>How to read the map</summary>
-        <ul>
-          <li>Diamonds and most round markers come from Activision’s map. Dashed service icons flag buildings checked against gameplay. A bank icon locates the building, not a vault door.</li>
-          <li>Rounded squares are sites that guides and players report: key rooms, bosses, exfils, SAM sites, loot and more. Each card says in words where the site is and how sure that spot is.</li>
-          <li>Quick finds temporarily show one category, including banks, fire stations or clinics. Layers sets what the map shows every time.</li>
-          <li>Search a key card's square, such as H6, to list everything sources put in it. Mark keys held on a key room's card and My keys shows their rooms.</li>
-          <li>Switch to Threat to see how dangerous each part of a location is. On a phone, open the full map to pan and zoom.</li>
-        </ul>
-      </details>
       <ClientOnly>
         <DmzTacMap />
         <template #fallback><div class="hz-map-wait dmz-mono">Loading the Tac-Map…</div></template>
       </ClientOnly>
+      <details class="hz-how">
+        <summary>Reading markers and search areas</summary>
+        <ul>
+          <li>Select a building to see the marked spot below its icon. Check the card for roof, area or entrance detail.</li>
+          <li>Gold groups expand on tap. A shaded square or circle gives a search area.</li>
+          <li>Quick finds isolate one category temporarily. Layers remembers your choices.</li>
+          <li>Search a grid square such as H6, or use My keys to see rooms for keys marked Held.</li>
+        </ul>
+      </details>
+      <NuxtLink v-if="!focusedRoom" class="hz-prison-link" :to="prisonKeys">Browse 14th Political Prison keys and rooms →</NuxtLink>
+    </section>
+
+    <section class="dmz-section">
+      <p class="hz-lede">Choose Neutral for <NuxtLink to="/dmz/hajin/map?layer=infil">Story Mission starts</NuxtLink>. Dynamic Ops, Free Roam, Orders and Side Ops are available in both Neutral and Contested Hajin. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> always allows combat between squads.</p>
     </section>
 
     <section id="pois" class="dmz-section" aria-labelledby="pois-title">
@@ -81,8 +79,8 @@ function revealMap() {
     <section id="threat" class="dmz-section" aria-labelledby="threat-title">
       <h2 id="threat-title">Threat ratings</h2>
       <div class="hz-threat" aria-hidden="true"><span class="dmz-mono">Low</span><span class="hz-threat-bar" /><span class="dmz-mono">Extreme</span></div>
-      <p>Every area is rated from Low to Extreme. The AI also escalates as your own threat level rises, bringing in heavier units such as Juggernauts, tanks, drone swarms, Elite Strike Teams and Deathstalker drones.</p>
-      <p><NuxtLink class="hz-threat-link" :to="{ query: { ...route.query, view: 'threat' }, hash: '#map' }" @click="revealMap">See the ratings as zones on the Tac-Map →</NuxtLink></p>
+      <p>These are starting AI threat ratings. A location can contain several ratings, and danger can change during a match. Check the HUD for your current area.</p>
+      <p><NuxtLink class="hz-threat-link" :to="{ query: { ...route.query, view: 'threat' }, hash: '#map' }" @click="revealMap">Show AI ratings on the Tac-Map →</NuxtLink></p>
     </section>
 
     <section id="ground" class="dmz-section" aria-labelledby="ground-title">
@@ -106,7 +104,7 @@ function revealMap() {
 @media (max-width: 600px) { .hz-room-title { padding-inline-end: 5rem; } }
 .hz-lede { font-size: 1.1875rem !important; color: var(--dz-ink) !important; }
 .hz-lede a { color: var(--dz-accent); text-decoration: underline; }
-.hz-how { margin: 0 0 1rem; max-width: 46rem; color: var(--dz-muted); }
+.hz-how { margin: 0.75rem 0 0; max-width: 46rem; color: var(--dz-muted); }
 .hz-how summary { min-height: 2.5rem; display: flex; align-items: center; color: var(--dz-ink); font-weight: 600; cursor: pointer; }
 .hz-how ul { margin: 0.25rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
 .hz-how li { font-size: 0.95rem; }

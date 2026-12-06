@@ -15,6 +15,7 @@ export const GLYPHS: Record<string, string> = {
   'lt-tower': 'M8 21l2-11h4l2 11M7 10h10M9 10V6h6v4M12 3v3M9.5 16h5',
   'key-room': 'M3.5 15.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10.5 12.5L20 3M16 7l3 3M13.5 9.5l2 2',
   boss: 'M12 3a8 8 0 0 0-8 8c0 2.5 1.2 4.3 3 5.5V21h10v-4.5c1.8-1.2 3-3 3-5.5a8 8 0 0 0-8-8zM8 11.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M13 11.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M10.5 21v-2.5M13.5 21v-2.5',
+  infil: 'M12 3v12M7 10l5 5 5-5M4 20h16',
   exfil: 'M12 21V9M7 14l5-5l5 5M4 4h16',
   sam: 'M12 3l3 5v8l2 3v2l-5-2l-5 2v-2l2-3V8z',
   loot: 'M9 3h6l-2 4h-2zM11 7c-4 1.5-6.5 5-6.5 8.5A5.5 5.5 0 0 0 10 21h4a5.5 5.5 0 0 0 5.5-5.5C19.5 12 17 8.5 13 7',
@@ -39,7 +40,7 @@ const REPORT = 'var(--dz-accent)'
 export const LAYER_COLOR: Record<string, string> = {
   poi: 'var(--dz-ink)', fortress: 'var(--dz-ink)', area: 'var(--dz-ink)', compound: '#b9c77e',
   bank: '#75d2ac', police: '#93bdf0', clinic: '#a9d98a', fire: '#f08b6c', gas: '#d8c47c', 'marine-gas': '#8fd3e3', ammo: '#cdbb98', uav: '#9fd8cf', 'lt-tower': '#e8a04f',
-  'key-room': REPORT, boss: REPORT, exfil: REPORT, sam: REPORT, 'mission-exit': REPORT, bounty: REPORT, station: REPORT, landmark: REPORT,
+  'key-room': REPORT, boss: REPORT, infil: '#a8d7ff', exfil: REPORT, sam: REPORT, 'mission-exit': REPORT, bounty: REPORT, station: REPORT, landmark: REPORT,
   loot: '#d79cff', route: '#ff7ac6', mission: '#f7f5ea', op: '#f0a35e', 'supply-drop': '#c7d98a', x01: '#ff7a8a',
 }
 export const layerColor = (id: string) => LAYER_COLOR[id] || REPORT

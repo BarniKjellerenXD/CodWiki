@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { hajinLayer, hajinPins, hajinReports, hajinRoutes, mapSources, precisionOf, routeStopLabel } from '#shared/dmz-map.mjs'
+import { hajinLayer, hajinPins, hajinReports, hajinRoutes, mapSources, precisionOf, squareOf, routeStopLabel } from '#shared/dmz-map.mjs'
 import { siteLabel, squareLine } from '#shared/dmz-map-view.mjs'
 import { keyOfReport } from '#shared/dmz-keys.mjs'
 import { dmzIntel, intelSourceSite } from '#shared/dmz-intel.mjs'
@@ -9,7 +9,7 @@ import { GLYPHS, layerColor } from './glyphs'
 // The selected place, reported site or route on the Hajin Tac-Map. A reported
 // site says in words where it is and how sure that spot is; a key room can be
 // marked held or used for the key tracker. `compact` is the phone sheet's peek.
-interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
+interface Pin { precision?: string, note?: string, id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
 interface Source { label: string, url?: string, type?: string }
 interface VideoRef { id: string, at?: string, why: string }
 
@@ -110,11 +110,12 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <span class="tc-threat" :data-threat="threatClass(report.threat)">{{ report.threat }} threat</span>
       </p>
       <div class="tc-where">
-        <p class="tc-label"><strong>{{ siteLabel(report) }}</strong></p>
-        <p class="tc-square dmz-mono">{{ squareLine(report) }}</p>
+        <p v-if="report.precision === 'square' && !report.moves" class="tc-label"><strong>{{ report.squaresDisagree ? squareLine(report) : 'Search square ' + report.squares.join(' / ') }}</strong></p>
+        <p v-else class="tc-label"><strong>{{ siteLabel(report) }}</strong></p>
+        <p v-if="report.precision !== 'square' || report.moves" class="tc-square dmz-mono">{{ squareLine(report) }}</p>
         <p v-if="report.below" class="tc-hint">Underground in {{ report.below }}. The marker shows the lift down.</p>
         <p v-else-if="report.moves" class="tc-hint">Moves around this area or changes location between matches.</p>
-        <p v-else-if="report.precision !== 'exact'" class="tc-hint">{{ compact ? precisionOf(report.precision).label : precisionOf(report.precision).desc }}</p>
+        <p v-else-if="report.precision !== 'square'" class="tc-hint">{{ compact ? precisionOf(report.precision).label : precisionOf(report.precision).desc }}</p>
         <p v-if="compact" class="tc-clamp">{{ report.where }}</p>
       </div>
       <div v-if="key" class="tc-key">
@@ -142,7 +143,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <p v-if="report.season" class="tc-hint">{{ report.season }}</p>
       </div>
       <DmzVideoGuides v-if="report.videos?.length" :refs="report.videos" />
-      <p v-if="sourcesOf(report).length" class="tc-src"><span class="dmz-mono">Sources</span> <template v-for="(source, index) in sourcesOf(report)" :key="source.url || source.label"><template v-if="index">, </template><a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a><span v-else>{{ source.site }}</span></template></p>
+      <details v-if="sourcesOf(report).length" class="tc-src"><summary>Sources</summary> <template v-for="(source, index) in sourcesOf(report)" :key="source.url || source.label"><template v-if="index">, </template><a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a><span v-else>{{ source.site }}</span></template></details>
       <DmzIntelLink v-if="report.intel" :id="report.intel" class="tc-intel-link">Intel card: {{ intelIndex.get(report.intel)?.name }} →</DmzIntelLink>
       <div v-if="alsoHere.length" class="tc-block">
         <h4 class="dmz-mono">Also here · {{ alsoHere.length }}</h4>
@@ -166,14 +167,18 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
     </div>
     <h3 ref="headingRef" tabindex="-1">{{ PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${layer.one} near ${placeName(pin.near)}` }}</h3>
     <p class="tc-meta dmz-mono">
-      <span>Square {{ pin.square }}</span>
-      <span v-if="pin.threat" class="tc-threat" :data-threat="threatClass(pin.threat)">{{ pin.threat }} threat</span>
+      <span v-if="pin.square !== squareOf(pin.at)">Reported {{ pin.square }} · map grid {{ squareOf(pin.at) }}</span>
+      <span v-else>Square {{ pin.square }}</span>
+      <span v-if="pin.threat" class="tc-threat" :data-threat="threatClass(pin.threat)">{{ pin.parts?.length ? 'Peak AI threat' : 'AI threat' }} · {{ pin.threat }}</span>
       <span v-if="place?.count" class="tc-count">{{ place.count }} reported {{ place.count === 1 ? 'site' : 'sites' }}</span>
     </p>
+    <p v-if="compact && view === 'threat' && pin.parts?.length" class="tc-line">{{ pin.parts.map(([name, level]) => `${name} · ${level}`).join(' / ') }}</p>
     <p v-if="pin.parent && pin.parent !== pin.id" class="tc-line">In <button type="button" class="tc-link" @click="emit('select', pin.parent)">{{ placeName(pin.parent) }}</button></p>
-    <p v-if="pin.near" class="tc-line">Near <button type="button" class="tc-link" @click="emit('select', pin.near)">{{ placeName(pin.near) }}</button></p>
-    <p v-if="!compact" class="tc-desc">{{ pin.desc || (pin.layer === 'bank' ? 'Branch building, not the vault door. The high-rise Hanex Bank headquarters is a separate location.' : layer.desc) }}</p>
-    <p v-if="!compact && pin.review" class="tc-src"><span class="dmz-mono">Sources</span> <template v-for="(source, index) in sourcesOf(pin.review)" :key="source.url || source.label"><template v-if="index">, </template><a :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a></template></p>
+    <p v-if="pin.note" class="tc-line">{{ pin.note }}</p>
+    <p v-else-if="pin.precision === 'near'" class="tc-line">Approximate area. Check nearby buildings.</p>
+    <p v-if="pin.near && pin.layer === 'bank'" class="tc-line">Near <button type="button" class="tc-link" @click="emit('select', pin.near)">{{ placeName(pin.near) }}</button></p>
+    <p v-if="!compact && pin.layer !== 'clinic'" class="tc-desc">{{ pin.desc || (pin.layer === 'bank' ? 'The marker identifies the branch building. The vault entrance is unmarked. Hanex headquarters is a separate tower.' : layer.desc) }}</p>
+    <details v-if="!compact && pin.review" class="tc-src"><summary>Sources</summary> <template v-for="(source, index) in sourcesOf(pin.review)" :key="source.url || source.label"><template v-if="index">, </template><a :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a></template></details>
     <div class="tc-actions">
       <button v-if="compact" type="button" class="tc-action is-main" @click="emit('more')">More</button>
       <button type="button" class="tc-action" @click="emit('zoom')">Zoom to</button>
@@ -182,7 +187,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
     </div>
     <template v-if="!compact && place">
       <div v-if="place.parts.length" class="tc-block">
-        <h4 class="dmz-mono">Threat by area</h4>
+        <h4 class="dmz-mono">Starting AI threat by area</h4>
         <ul class="tc-parts">
           <li v-for="item in place.parts" :key="item.name" :data-threat="threatClass(item.level)">
             <button v-if="item.pin && item.pin !== pin.id" type="button" class="tc-link" @click="emit('select', item.pin)">{{ item.name }}</button>
@@ -256,7 +261,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         </ol>
       </div>
       <p class="tc-note">{{ route.traced }}</p>
-      <p v-if="sourcesOf(route).length" class="tc-src"><span class="dmz-mono">Sources</span> <template v-for="(source, index) in sourcesOf(route)" :key="source.url || source.label"><template v-if="index">, </template><a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a><span v-else>{{ source.site }}</span></template></p>
+      <details v-if="sourcesOf(route).length" class="tc-src"><summary>Sources</summary> <template v-for="(source, index) in sourcesOf(route)" :key="source.url || source.label"><template v-if="index">, </template><a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a><span v-else>{{ source.site }}</span></template></details>
     </template>
   </section>
 </template>
@@ -316,6 +321,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-nearby svg { width: 0.95rem; height: 0.95rem; color: var(--tm-c); }
 .tc-nearby .dmz-mono { font-size: 0.7rem; color: var(--dz-muted); }
 .tc-src { font-size: 0.825rem !important; color: var(--dz-muted) !important; overflow-wrap: anywhere; }
+.tc-src summary { cursor: pointer; min-height: 2.5rem; padding-block: 0.6rem; }
 .tc-src .dmz-mono { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .tc-src a, .tc-intel a, .tc-intel-link { color: var(--dz-ink); text-underline-offset: 0.2em; }
 .tc-intel-link { justify-self: start; font-size: 0.875rem; }

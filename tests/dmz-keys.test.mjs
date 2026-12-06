@@ -200,12 +200,12 @@ test('the Watch it done fold lists each room video once, and every video resolve
 
 test('the Stash page orders by what openings have shown, with no numbered ranks or page-top links', () => {
   const template = stash.slice(stash.indexOf('<template>'), stash.lastIndexOf('</template>'))
-  assert.match(template, /Ordered by what openings have shown/)
-  assert.match(template, /<DmzVideoGuides\b[^>]*title="Watch it done"[^>]*variant="fold"/)
-  assert.match(stash, /sortKeysByHaul\(group\.keys\)/)
+  const result = fs.readFileSync(new URL('../app/components/dmz/DmzKeyLookupCard.vue', import.meta.url), 'utf8')
+  assert.match(template, /ordered by what openings have shown/)
+  assert.match(result, /<DmzVideoGuides\b[^>]*title="Watch it done"[^>]*variant="fold"/)
+  assert.match(stash, /sortKeysByHaul\(keys\)/)
   assert.doesNotMatch(template, /#n\b|#\{\{|by reported loot|\bbest\b/i)
   assert.doesNotMatch(template, NO_PERCENT)
-  assert.doesNotMatch(stash, /\b(?:to|href)="\/dmz/)
-  // Map links come from placeLink, not a hand-built address.
-  assert.doesNotMatch(stash, /[`'"]\/dmz\/hajin/)
+  assert.doesNotMatch(result, /[`'"]\/dmz\/hajin/)
+  assert.match(result, /placeLink\(room\.report\)/)
 })

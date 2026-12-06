@@ -3,8 +3,8 @@
 // the fan that spreads a group, search, grouped lists and saved preferences.
 // DmzTacMap.client.vue draws from these; tests/dmz-map-view.test.mjs checks them.
 
-import { hajinMap, hajinLayers, hajinLayer, hajinPins, hajinPin, hajinReports, hajinRoutes, routeStopLabel, precisionOf, TIERS, NEAR_RADIUS, PLACE_REACH, ALIASES, LEGACY_LAYERS, MAP_SECTIONS, threatLevels } from './dmz-map.mjs'
-import { keyOfReport } from './dmz-keys.mjs'
+import { hajinMap, hajinLayers, hajinLayer, hajinPins, hajinPin, hajinReports, hajinRoutes, routeStopLabel, precisionOf, TIERS, NEAR_RADIUS, PLACE_REACH, ALIASES, LEGACY_LAYERS, MAP_SECTIONS, threatLevels, squareOf } from './dmz-map.mjs'
+import { keyOfReport, roomSearchNames } from './dmz-keys.mjs'
 import { dmzIntel } from './dmz-intel.mjs'
 
 const PLACES = ['poi', 'fortress', 'area', 'compound']
@@ -15,7 +15,6 @@ const capital = text => text ? `${text[0].toUpperCase()}${text.slice(1)}` : text
 
 // What each service marker is, in a sentence. Buildings take "Inside the".
 const SERVICE_KIND = { police: 'police station', clinic: 'clinic', fire: 'fire station', gas: 'gas station', 'marine-gas': 'marine gas station', ammo: 'ammo and armor cache', uav: 'UAV tower', 'lt-tower': 'Lieutenant tower' }
-const BUILDINGS = ['police', 'clinic', 'fire', 'gas', 'marine-gas']
 const serviceName = pin => `the ${SERVICE_KIND[pin.layer]} near ${placeName(pin.near)}`
 
 // "Inside the police station near Pyonghwa Village", "Somewhere in Cheongun Village".
@@ -27,9 +26,12 @@ export function siteLabel(report) {
   if (report.type === 'x01') return 'Far north of Jayon Warehouses, rough spot'
   if (report.moves) return from ? `Seen around ${PLACES.includes(from.layer) ? from.name : serviceName(from)}; moves between matches` : `Seen in square ${report.squares[0]}; moves between matches`
   switch (report.precision) {
-    case 'exact': return `${BUILDINGS.includes(from.layer) ? 'Inside' : 'At'} ${serviceName(from)}${side}`
-    case 'building': return `Somewhere inside ${from.name}${side}`
-    case 'near': return `${capital(report.side)} of ${PLACES.includes(from.layer) ? from.name : serviceName(from)}, rough spot`
+    case 'building':
+      if (report.placement && report.type === 'landmark') return `At ${report.name}`
+      return SERVICE_KIND[from.layer] ? `Inside ${serviceName(from)}${side}` : `Somewhere inside ${from.name}${side}`
+    case 'near': return report.side
+      ? `${capital(report.side)} of ${PLACES.includes(from.layer) ? from.name : serviceName(from)}, rough spot`
+      : `Near ${from?.name || `square ${report.square}`}, rough spot`
     case 'place': return `Somewhere in ${from.name}`
     default: return `Somewhere in square ${report.squares[0]}`
   }
@@ -152,16 +154,17 @@ export function squareOfQuery(query) {
 const aliasesOf = id => ALIASES[placeName(id)] || []
 const reportEntries = hajinReports.map(report => {
   const key = keyOfReport(report.id)
+  const room = key?.rooms.find(room => room.report === report.id)
   return {
     kind: 'report', id: report.id, item: report, name: norm(report.name), key: key?.id,
-    named: norm([key?.name, report.intel && intelName.get(report.intel), report.key, ...(report.access?.aliases || [])].filter(Boolean).join(' ')),
+    named: norm([key?.name, ...(room ? roomSearchNames(room) : []), report.intel && intelName.get(report.intel), report.key, ...(report.access?.aliases || [])].filter(Boolean).join(' ')),
     about: norm([hajinLayer(report.type)?.one, hajinLayer(report.type)?.label, placeName(report.from), placeName(report.anchor), placeName(report.top), ...aliasesOf(report.anchor), ...aliasesOf(report.top), ...(report.squares || []), report.square].join(' ')),
     where: norm([report.where, report.note].join(' ')),
   }
 })
 const pinEntries = hajinPins.filter(pin => !pin.same).map(pin => ({
   kind: 'pin', id: pin.id, item: pin, name: norm(PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${hajinLayer(pin.layer).one} ${placeName(pin.near)}`), named: '',
-  about: norm([hajinLayer(pin.layer).one, hajinLayer(pin.layer).label, pin.layer === 'bank' ? 'bank branch Hanex vault' : pin.id === 'hanex-bank' ? 'headquarters tower bank HQ' : '', pin.square, ...(pin.parts || []).map(([part]) => part), placeName(pin.near), placeName(pin.parent), ...aliasesOf(pin.id)].join(' ')), where: norm(pin.desc),
+  about: norm([hajinLayer(pin.layer).one, hajinLayer(pin.layer).label, pin.layer === 'bank' ? 'bank branch Hanex vault' : pin.id === 'hanex-bank' ? 'headquarters tower bank HQ' : '', pin.square, ...(pin.parts || []).map(([part]) => part), placeName(pin.near), placeName(pin.parent), ...aliasesOf(pin.id)].join(' ')), where: norm([pin.desc, pin.note].filter(Boolean).join(' ')),
 }))
 const routeEntries = hajinRoutes.map(route => ({
   kind: 'route', id: route.id, item: route, name: norm(route.name), named: '',
@@ -186,7 +189,7 @@ export function searchMap(query, { held = {} } = {}) {
   if (square) {
     const sourced = hajinReports.filter(report => report.squares?.includes(square) || (report.tier !== 'area' && report.square === square))
     const placeIn = hajinReports.filter(report => !report.squares?.length && !sourced.includes(report) && pinById.get(report.anchor)?.square === square)
-    return { square, sourced, placeIn, pins: hajinPins.filter(pin => !pin.same && pin.square === square), routes: hajinRoutes.filter(route => route.squares.includes(square)) }
+    return { square, sourced, placeIn, pins: hajinPins.filter(pin => !pin.same && (pin.square === square || squareOf(pin.at) === square)), routes: hajinRoutes.filter(route => route.squares.includes(square)) }
   }
   const text = norm(query).trim()
   if (!text) return { square: '', items: [] }

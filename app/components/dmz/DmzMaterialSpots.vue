@@ -17,7 +17,7 @@ const placeName = (id?: string) => (id && hajinPin(id)?.name) || ''
   <div v-if="spots" class="ms">
     <DmzMiniMap v-if="map && pins.length" :pins="pins" :label="`Where to find ${spots.name}`" />
     <section v-if="spots.spots?.length" class="ms-part">
-      <component :is="h" class="ms-label dmz-mono">Best spots</component>
+      <component :is="h" class="ms-label dmz-mono">Reported locations</component>
       <ul class="ms-spots">
         <li v-for="spot in spots.spots" :key="`${spot.pin}-${spot.where}`">
           <NuxtLink v-if="spot.pin && placeName(spot.pin)" :to="placeLink(spot.pin)" class="ms-place">{{ placeName(spot.pin) }}</NuxtLink>

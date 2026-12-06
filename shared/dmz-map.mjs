@@ -1,15 +1,14 @@
 // Hajin Tac-Map: the places, services and reported sites behind /dmz/hajin.
-// Marker names and positions come from Activision's interactive Hajin Tac Map
-// (checked 22 Oct 2026), which places markers on a 4096-unit square. The art is the
-// official Tactical Map from DMZ Deep Dive Part 1, cropped to the map. toArt maps
-// official units onto it; it was fitted on the seven fortress icons drawn in the art
-// and lands within about 10 px of each.
+// Publisher names and starting positions come from Activision's interactive map.
+// The cropped artwork is from DMZ Deep Dive Part 1. toArt maps its coordinates
+// to pixels. Registered services and independently located reports have a second
+// alignment based on building footprints and in-game captures.
 
 import { dmzIntel, intelSources } from './dmz-intel.mjs'
 import { guideSources } from './dmz-guide-sources.mjs'
 import { mapReports, mapReportSources } from './dmz-map-reports.mjs'
 import { mapRoutes, routeSources } from './dmz-routes.mjs'
-import { HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBuildingSources, hajinX01Entrance, reportedClinics, reviewedFireStations } from './dmz-map-buildings.mjs'
+import { deadtownUav, HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBankTower, hajinBuildingSources, hajinX01Entrance, registeredServiceArt, reviewedClinics, reviewedFireStations, reviewedFuelSites, reviewedPoliceStations } from './dmz-map-buildings.mjs'
 
 export const HAJIN_MAP_CHECKED = '6 Dec 2026'
 
@@ -30,24 +29,27 @@ export const hajinMap = {
 export const threatLevels = ['Low', 'Medium', 'High', 'Critical', 'Extreme']
 
 // desc paraphrases the Deep Dive's notes on each marker type.
+// Start with landmarks and the X01 transfer. Existing saved layer choices
+// take priority, and every layer remains searchable even when hidden.
 export const hajinLayers = [
   { id: 'poi', group: 'Places', label: 'Major locations', one: 'Major location', desc: 'One of Hajin\'s 13 points of interest. The Deep Dive rates each part from Low to Extreme threat.', on: true },
-  { id: 'fortress', group: 'Places', label: 'Fortresses', one: 'Fortress', desc: 'The hardest-held building inside a major location, marked with its own icon on the official map.', on: true },
-  { id: 'area', group: 'Places', label: 'Named areas', one: 'Named area', desc: 'A smaller place named on the Tac-Map.', on: true },
-  { id: 'compound', group: 'Places', label: 'Compounds', one: 'Compound', desc: 'A fortified military position with better loot and intel. Expect heavy resistance and armored vehicles such as the LTV.', on: true },
-  { id: 'police', group: 'Services', label: 'Police stations', one: 'Police station', desc: 'Blue buildings with several rooms to clear and sometimes roof access. Military gear and a locked armory.', on: true },
+  { id: 'fortress', group: 'Places', label: 'Fortresses', one: 'Fortress', desc: 'The hardest-held building inside a major location, marked with its own icon on the official map.', on: false },
+  { id: 'area', group: 'Places', label: 'Named areas', one: 'Named area', desc: 'A smaller place named on the Tac-Map.', on: false },
+  { id: 'compound', group: 'Places', label: 'Compounds', one: 'Compound', desc: 'A fortified military position with better loot and intel. Expect heavy resistance and armored vehicles such as the LTV.', on: false },
+  { id: 'police', group: 'Services', label: 'Police stations', one: 'Police station', desc: 'Blue buildings with several rooms to clear and sometimes roof access. Military gear and a locked armory.', on: false },
   { id: 'bank', group: 'Places', label: 'Banks', one: 'Bank branch', desc: 'Five Hanex branch buildings and the separate Hanex Bank tower. These markers locate buildings, not doors.', on: false },
-  { id: 'clinic', group: 'Services', label: 'Clinics', one: 'Clinic', desc: 'Green-fronted buildings with medical loot. Squads sometimes wait here for injured players.', on: true },
-  { id: 'fire', group: 'Services', label: 'Fire stations', one: 'Fire station', desc: 'Fixed fire service buildings. Placements are aligned to in-game observations; the marker is not a specific entrance.', on: true },
+  { id: 'clinic', group: 'Services', label: 'Clinics', one: 'Clinic', desc: 'Medical loot in green-fronted buildings. Pins point to the building footprint.', on: false },
+  { id: 'fire', group: 'Services', label: 'Fire stations', one: 'Fire station', desc: 'Fixed fire service buildings. Placements are aligned to in-game observations; the marker is not a specific entrance.', on: false },
   { id: 'gas', group: 'Services', label: 'Gas stations', one: 'Gas station', desc: 'Repairs and refuels ground vehicles and helicopters, and refills carried Gas Cans.', on: false },
   { id: 'marine-gas', group: 'Services', label: 'Marine gas', one: 'Marine gas station', desc: 'A small jetty with two pumps. Repairs and refuels boats first of all, and refills Gas Cans.', on: false },
   { id: 'ammo', group: 'Services', label: 'Ammo and armor caches', one: 'Ammo and armor cache', desc: 'Refills ammo and hands out armor plates, then cools down for a while. Often inside compounds.', on: false },
-  { id: 'uav', group: 'Services', label: 'UAV towers', one: 'UAV tower', desc: 'Possible tower site. Since November 2, locations vary between matches except in Deadtown. Activation counts as a Side Op.', on: true },
-  { id: 'lt-tower', group: 'Services', label: 'Lieutenant towers', one: 'Lieutenant tower', desc: 'Climb it and use the laptop at the top to locate a nearby Lieutenant. This also completes a Side Op.', on: true },
-  { id: 'key-room', group: 'Reported', label: 'Key rooms', one: 'Key room', desc: 'A locked room that guides tie to a key. The in-game key card names its grid square.', on: true },
-  { id: 'boss', group: 'Reported', label: 'Bosses', one: 'Boss', desc: 'Where guides have met a Lieutenant or Commander. Commanders roam, and some Lieutenants move between matches.', on: true },
-  { id: 'exfil', group: 'Reported', label: 'Exfil sites', one: 'Exfil site', desc: 'Exfils switch on from a pool each match and show green smoke. Call the helicopter, then hold the site until it lands.', on: true },
-  { id: 'sam', group: 'Reported', label: 'SAM sites', one: 'SAM site', desc: 'Hack the control computer and defend it. Once captured, it shoots down enemy aircraft, Deathstalkers included.', on: true },
+  { id: 'uav', group: 'Services', label: 'UAV towers', one: 'UAV tower', desc: 'Possible tower site. Since November 2, locations vary between matches except in Deadtown. Activation counts as a Side Op.', on: false },
+  { id: 'lt-tower', group: 'Services', label: 'Lieutenant towers', one: 'Lieutenant tower', desc: 'Climb it and use the laptop at the top to locate a nearby Lieutenant. This also completes a Side Op.', on: false },
+  { id: 'key-room', group: 'Reported', label: 'Key rooms', one: 'Key room', desc: 'A locked room that guides tie to a key. The in-game key card names its grid square.', on: false },
+  { id: 'boss', group: 'Reported', label: 'Bosses', one: 'Boss', desc: 'Where guides have met a Lieutenant or Commander. Commanders roam, and some Lieutenants move between matches.', on: false },
+  { id: 'infil', group: 'Reported', label: 'Story Mission starts', one: 'Story Mission start', desc: 'Starting squares for six Neutral missions. The marker centers the square.', on: false },
+  { id: 'exfil', group: 'Reported', label: 'Exfil sites', one: 'Exfil site', desc: 'Exfils switch on from a pool each match and show green smoke. Call the helicopter, then hold the site until it lands.', on: false },
+  { id: 'sam', group: 'Reported', label: 'SAM sites', one: 'SAM site', desc: 'Hack the control computer and defend it. Once captured, it shoots down enemy aircraft, Deathstalkers included.', on: false },
   { id: 'loot', group: 'Reported', label: 'Loot spots', one: 'Loot spot', desc: 'Places guides and players name for high-value loot. Nothing in them is guaranteed.', on: false },
   { id: 'mission-exit', group: 'Reported', label: 'Story Mission exits', one: 'Story Mission exit', desc: 'Where a Story Mission ends its run. Not a regular exfil.', on: false },
   { id: 'bounty', group: 'Reported', label: 'Bounty stations', one: 'Bounty station', desc: 'A laptop for reviewing bounties on other operators or paying off your own.', on: false },
@@ -57,20 +59,20 @@ export const hajinLayers = [
   { id: 'op', group: 'Reported', label: 'Side and Dynamic Ops', one: 'Op site', desc: 'Where a Side Op or Dynamic Op starts or needs you, such as a workbench or a radio tower.', on: false },
   { id: 'supply-drop', group: 'Reported', label: 'Supply drop spots', one: 'Supply drop spot', desc: 'A spot where a Lost Supply Drop has landed. Each match uses only some of them.', on: false },
   { id: 'x01', group: 'Reported', label: 'X01 entrance', one: 'X01 entrance', desc: 'The freight lift at Hajin’s northwestern edge. Stay inside the cage to transfer to X01.', on: true },
-  { id: 'route', group: 'Routes', label: 'Routes', one: 'Route', desc: 'The path a video takes across Hajin, stop by stop. Routes are traced by hand, so the line follows roads only roughly.', on: true },
+  { id: 'route', group: 'Routes', label: 'Routes', one: 'Route', desc: 'The path a video takes across Hajin, stop by stop. Routes are traced by hand, so the line follows roads only roughly.', on: false },
 ]
 // The Layers panel groups layers into sections, in this order; every layer sits in one.
 export const MAP_SECTIONS = [
   { id: 'keys', label: 'Keys and loot', layers: ['bank', 'key-room', 'loot', 'supply-drop'], open: true },
   { id: 'bosses', label: 'Bosses and objectives', layers: ['boss', 'sam', 'mission', 'op', 'uav', 'lt-tower', 'bounty'], open: true },
-  { id: 'out', label: 'Getting out', layers: ['exfil', 'mission-exit', 'x01', 'station', 'route'], open: true },
+  { id: 'out', label: 'Starts and exits', layers: ['infil', 'exfil', 'mission-exit', 'x01', 'station', 'route'], open: true },
   { id: 'supplies', label: 'Supplies', layers: ['ammo', 'gas', 'marine-gas', 'police', 'clinic', 'fire'], open: false },
   { id: 'places', label: 'Places', layers: ['poi', 'fortress', 'compound', 'area', 'landmark'], open: false },
 ]
 // Short names for chips and tight rows.
 const SHORT = {
   poi: 'Major', fortress: 'Fortresses', area: 'Areas', compound: 'Compounds', police: 'Police', clinic: 'Clinics', fire: 'Fire', gas: 'Gas',
-  'marine-gas': 'Marine gas', ammo: 'Ammo', uav: 'UAV', 'lt-tower': 'Lt. towers', 'key-room': 'Keys', boss: 'Bosses', exfil: 'Exfils',
+  'marine-gas': 'Marine gas', ammo: 'Ammo', uav: 'UAV', 'lt-tower': 'Lt. towers', 'key-room': 'Keys', boss: 'Bosses', infil: 'Story starts', exfil: 'Exfils',
   sam: 'SAM', loot: 'Loot', 'mission-exit': 'Mission exits', bounty: 'Bounty', station: 'Stations', landmark: 'Landmarks', route: 'Routes',
   bank: 'Banks', mission: 'Missions', op: 'Ops', 'supply-drop': 'Supply drops', x01: 'X01',
 }
@@ -114,7 +116,7 @@ const POI_PARTS = {
   'Chang-san Air Base': [['Air Base Exterior', 'Critical'], ['Air Base Bunker', 'Extreme']],
   'Deadtown': [['Deadtown Exterior', 'Low'], ['Re-Education Center', 'Medium']],
   'Imjin Farmland': [['Farmland Exterior', 'Low'], ['Jeong Loading Dock', 'Low'], ['Rice Mill', 'Medium']],
-  'Cheongun Village': [['Cheongun Village', 'Low'], ['Cheongun Outskirts', 'Low'], ['Russian Border Crossing', 'Low'], ['Heavenly Luck Casino', 'High']],
+  'Cheongun Village': [['Cheongun Village', 'Low'], ['Cheongun Outskirts', 'Low'], ['Russian Border Crossing', 'Low'], ['Heavenly Luck Casino', 'High'], ['Russian Border', 'Low']],
   'Mirae General Hospital': [['Mirae General Hospital', 'Low']],
   'Cheonwang Peak Array': [['Cheonwang Peak Array', 'Medium']],
   'Haneul Nuclear Reactor': [['Reactor', 'High'], ['South Korean Border Zone', 'Medium']],
@@ -189,9 +191,13 @@ for (const layer of ['poi', 'fortress', 'area', 'compound']) {
     const parts = layer === 'poi' ? POI_PARTS[name] : undefined
     const own = Object.values(POI_PARTS).flat().find(([part]) => part === name)?.[1]
     const parent = layer !== 'poi' ? PARENT[name] || (layer === 'fortress' ? name : undefined) : undefined
-    const threat = parts ? peak(parts.map(([, level]) => level)) : own || (layer === 'fortress' && parent ? peak(POI_PARTS[parent].map(([, level]) => level)) : undefined)
+    const threat = parts ? peak(parts.map(([, level]) => level)) : own
+    const id = `${layer === 'fortress' ? 'fortress-' : ''}${slug(name)}`
+    const review = id === HAJIN_BANK_HQ ? hajinBankTower : undefined
+    const at = review ? fromArt(review.art) : layer === 'compound' ? fromArt(registeredServiceArt(toArt([x, y]))) : [x, y]
     pins.push({
-      id: `${layer === 'fortress' ? 'fortress-' : ''}${slug(name)}`, layer, name, at: [x, y], square: squareOf([x, y]),
+      id, layer, name, at, square: review?.square || squareOf(at),
+      ...(review ? { review, precision: review.precision } : {}),
       ...(threat ? { threat } : {}), ...(parts ? { parts } : {}), ...(parent ? { parent: slug(parent) } : {}), ...(AREA_DESC[name] ? { desc: AREA_DESC[name] } : {}),
       // A fortress named like its location opens that location's card.
       ...(layer === 'fortress' && POI_PARTS[name] ? { same: slug(name) } : {}),
@@ -200,6 +206,12 @@ for (const layer of ['poi', 'fortress', 'area', 'compound']) {
 }
 const places = [...pins]
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const reviewedServices = { ...reviewedClinics, ...reviewedFireStations, ...reviewedFuelSites, ...reviewedPoliceStations }
+const serviceNotes = {
+  gas: 'Approximate station location. Look for the pump canopy.',
+  'marine-gas': 'Approximate dock location. Look for the pumps along the jetty.',
+  uav: 'Possible site. Check the active towers on your Tac-Map.',
+}
 for (const layer of ['police', 'clinic', 'fire', 'gas', 'marine-gas', 'ammo', 'uav', 'lt-tower']) {
   const taken = new Map()
   for (const at of [...OFFICIAL[layer]].sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
@@ -210,16 +222,26 @@ for (const layer of ['police', 'clinic', 'fire', 'gas', 'marine-gas', 'ammo', 'u
     // Decide the ID before applying newer gameplay evidence, preserving bookmarks
     // and storage-room bindings even when a marker moves across a drawn grid line.
     const id = `${layer}-${square.toLowerCase()}${count > 1 ? `-${count}` : ''}`
-    const review = reviewedFireStations[id]
-    pins.push({ id, layer, name: hajinLayer(layer).one, at: review ? fromArt(review.art) : at,
-      square: review?.square || square, near: review?.near || near.id, ...(review ? { review } : {}) })
+    const review = reviewedServices[id]
+    const position = fromArt(review?.art || registeredServiceArt(toArt(at)))
+    const precision = review?.precision || 'near'
+    const note = review?.note || (precision === 'near' ? serviceNotes[layer] : undefined)
+    pins.push({ id, layer, name: hajinLayer(layer).one, at: position,
+      square: review?.square || squareOf(position), near: review?.near || near.id, precision,
+      ...(note ? { note } : {}),
+      ...(review ? { review } : {}) })
   }
 }
-for (const [id, review] of Object.entries({ ...reportedClinics, ...hajinBankBranches })) {
-  const { layer, name, art, square, near } = review
-  pins.push({ id, layer, name, at: fromArt(art), square, near, review, ...(layer === 'bank' ? { intel: ['bank-branch-vault-access'] } : {}) })
+for (const [id, review] of Object.entries({ ...reviewedClinics, 'uav-c7': deadtownUav })) {
+  if (review.kind !== 'reported') continue
+  const { layer, art, square, near, precision } = review
+  pins.push({ id, layer, name: hajinLayer(layer).one, at: fromArt(art), square, near, ...(precision ? { precision } : {}), review })
 }
-// The overall number of publisher markers does not include buildings added by review.
+for (const [id, review] of Object.entries(hajinBankBranches)) {
+  const { layer, name, art, square, near, precision } = review
+  pins.push({ id, layer, name, at: fromArt(art), square, near, precision, review, intel: ['bank-branch-vault-access'] })
+}
+// Count the original publisher markers separately from new surveyed sites.
 export const hajinPublisherMarkerCount = pins.filter(pin => pin.review?.kind !== 'reported').length
 
 
@@ -250,7 +272,6 @@ const REPORT_INTEL = {
 // pinned (solid), approx (dashed, with a circle of where it could be) and area
 // (dashed, standing for a whole place or square).
 export const PRECISIONS = [
-  { id: 'exact', tier: 'pinned', label: 'Marked building', desc: 'The marker identifies the building. Check the room directions for the entrance.' },
   { id: 'building', tier: 'pinned', label: 'Building or compound', desc: 'The marker covers the building or compound. The exact entrance may be elsewhere within it.' },
   { id: 'near', tier: 'approx', label: 'Rough spot', desc: 'Sources give a side and rough distance from a marked place, so the spot is approximate.' },
   { id: 'place', tier: 'area', label: 'Somewhere in a place', desc: 'Sources name the place but not the spot, so the marker stands for the whole place.' },
@@ -278,7 +299,8 @@ function siteOf(report) {
     return { at: fromArt(hajinX01Entrance.art), precision: 'near', from: report.anchor }
   }
   const bank = pinById.get(hajinBankForReport[report.id])
-  if (bank?.layer === 'bank') return { at: bank.at, precision: 'building', from: bank.id }
+  if (bank) return { at: bank.at, precision: 'building', from: bank.id }
+  if (report.placement) return { at: fromArt(report.placement.art), precision: report.placement.precision, from: report.anchor }
   const service = report.service ? pinById.get(report.service) : undefined
   const anchor = report.anchor ? pinById.get(report.anchor) : undefined
   const base = service || anchor
@@ -297,7 +319,8 @@ function siteOf(report) {
       : given.map(square => intoSquare(beside, square, 12)).sort((a, b) => Math.hypot(a[0] - beside[0], a[1] - beside[1]) - Math.hypot(b[0] - beside[0], b[1] - beside[1]))[0]
     return { at, precision: 'near', from: base.id }
   }
-  if (service) return { at: beside, precision: 'exact', from: service.id }
+  if (service) return { at: service.at, precision: 'building', from: service.id }
+  if (anchor.precision === 'building') return { at: anchor.at, precision: 'building', from: anchor.id }
   if (['fortress', 'compound'].includes(anchor.layer)) return { at: beside, precision: 'building', from: anchor.id }
   // A place's label can sit in the square next to the one sources give; move the
   // pin into that square when it touches the place's own.
@@ -321,8 +344,9 @@ export const hajinReports = mapReports.map(report => {
   // Something that roams, or moves between matches, is only ever a rough spot.
   const tier = report.moves ? 'approx' : precisionOf(site.precision).tier
   const bank = hajinBankForReport[report.id]
-  const serviceReview = site.precision === 'exact' ? reviewedFireStations[report.service] : null
-  const square = report.type === 'x01' || report.below === 'X01' ? hajinX01Entrance.square : serviceReview?.square || (bank && pinById.get(bank)?.square) || squareOf(site.at)
+  const building = site.precision === 'building' ? pinById.get(site.from) : null
+  const square = report.type === 'x01' || report.below === 'X01' ? hajinX01Entrance.square
+    : report.placement?.square || (building?.precision === 'building' && building.square) || squareOf(site.at)
   return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...site, tier, square, top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
 })
 const reportById = new Map(hajinReports.map(report => [report.id, report]))
@@ -356,38 +380,34 @@ for (const pin of places) {
   if (intel.length) pin.intel = intel
 }
 
-// Threat zones. The Deep Dive rates the parts of each location but draws no borders, so
-// the threat view colours the ground near each rated part's label on the official map:
-// a location's own label stands for its main part, and a fortress or named area for the
-// part it names. Other places in a location widen its main part. Places the Deep Dive
-// does not rate claim their own ground and stay uncoloured. A part with no label of its
-// own is listed but not drawn.
+// Activision lists named areas and starting AI ratings. Only assign a point
+// to a named subarea when it matches a known map label. Unlocated parts remain
+// in their parent location's breakdown, including the separate Russian Border.
 const LABEL_PART = { '14th Political Prison': 'Prison', 'Chang-san Air Base': 'Air Base Exterior', 'Deadtown': 'Deadtown Exterior', 'Imjin Farmland': 'Farmland Exterior', 'Haneul Nuclear Reactor': 'Reactor' }
-// How far a zone reaches from its label, in official units.
+// Search radii for approximate reports only. AI ratings have no inferred reach.
 export const PLACE_REACH = { poi: 200, area: 140, fortress: 90, compound: 90 }
-const REACH = PLACE_REACH
-const threatParts = []
-const threatSeeds = []
-for (const poi of places.filter(place => place.layer === 'poi')) {
-  const labelPart = LABEL_PART[poi.name] || (poi.parts.some(([part]) => part === poi.name) ? poi.name : null)
-  const own = []
-  for (const [name, level] of poi.parts) {
-    const place = name === labelPart ? poi : places.find(other => other.name === name && other.layer !== 'poi' && !other.same)
-    const part = { id: `${poi.id}--${slug(name)}`, name, level, poi: poi.id, pin: place?.id || null, at: place?.at || null }
-    own.push(part)
-    if (place) threatSeeds.push({ at: place.at, reach: REACH[place.layer], part: part.id, poi: poi.id, level })
-  }
-  const main = own.find(part => part.name === labelPart)
-  if (main) {
-    for (const place of places.filter(other => other.parent === poi.id && other.layer !== 'poi' && !own.some(part => part.pin === other.id))) {
-      threatSeeds.push({ at: place.at, reach: REACH[place.layer], part: main.id, poi: poi.id, level: main.level })
+export const hajinThreatParts = places.filter(poi => poi.layer === 'poi').flatMap(poi =>
+  poi.parts.map(([name, level]) => {
+    const place = name === (LABEL_PART[poi.name] || poi.name) ? poi
+      : places.find(other => other.parent === poi.id && other.name === name && !other.same)
+    return { id: `${poi.id}--${slug(name)}`, name, level, poi: poi.id, pin: place?.id || null, at: place?.at || null }
+  })
+)
+
+// A major marker summarizes the highest visible rating anywhere in that POI.
+// At closer zoom, separate round markers show named subareas with known labels.
+export function threatMarkers(enabled = threatLevels, detailed = false) {
+  const ratings = new Map()
+  for (const part of hajinThreatParts) {
+    if (!enabled.includes(part.level)) continue
+    const current = ratings.get(part.poi)
+    if (!current || threatLevels.indexOf(current.level) < threatLevels.indexOf(part.level)) {
+      ratings.set(part.poi, { level: part.level, major: true })
     }
+    if (detailed && part.pin && part.pin !== part.poi) ratings.set(part.pin, { level: part.level, major: false })
   }
-  // A part rated above everything drawn for its location still has to show somewhere.
-  const drawnPeak = Math.max(...own.filter(part => part.at).map(part => threatLevels.indexOf(part.level)))
-  for (const part of own) threatParts.push(!part.at && threatLevels.indexOf(part.level) > drawnPeak ? { ...part, hotter: true } : part)
+  return ratings
 }
-for (const place of places.filter(place => !place.parent && !place.threat)) threatSeeds.push({ at: place.at, reach: REACH[place.layer], part: null, poi: null, level: null })
 
 // Routes. Each stop names the nearest place; one further off than AT_PLACE also says
 // which side of it the stop lies. Official y grows southward.
@@ -410,8 +430,6 @@ export const routeStopLabel = stop => {
   return stop.dir ? `${stop.dir[0].toUpperCase()}${stop.dir.slice(1)} of ${name}` : name
 }
 
-export const hajinThreatParts = threatParts
-export const hajinThreatSeeds = threatSeeds
 export const hajinPins = pins
 export const hajinPin = id => pins.find(pin => pin.id === id)
 // Reports and routes may cite guide-only sources too, videos included.

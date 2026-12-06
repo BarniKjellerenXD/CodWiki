@@ -2,11 +2,12 @@
 // bosses, loot spots, mission objectives, ops, supply drops, stations and landmarks. Generated
 // 22 Oct 2026 from a research pass, updated 24 Oct 2026, and refreshed 8 Nov 2026 after Season 1
 // by a research round whose every finding was re-checked by an adversarial verifier. Official
-// markers carry exact positions; these do not. Each report names the official place it belongs
+// markers have publisher coordinates. Each report names the place it belongs
 // to (anchor), the official service building it is in when sources say so (service), a side and
 // rough distance when sources give one (side, dist: same-building | adjacent | short | long), and
 // any grid squares its sources give. shared/dmz-map.mjs works out the spot each is drawn at and
-// how sure that spot is. Confidence follows the Intel rules. A report may also carry videos:
+// how sure that spot is. An independently registered capture can supply a placement on
+// the base artwork. Confidence follows the Intel rules. A report may also carry videos:
 // [{ id, at?, why, shows? }], plain links to watch; added or checked dates from research rounds;
 // key, the key's name when no Intel card covers it; moves, for things that roam; below, for
 // sites under the map (X01), drawn at the way down; context, pages cited for a side fact that
@@ -16,7 +17,12 @@
 // gridOnly makes the square the search area even when the report belongs to a named place.
 
 // Sources not already listed in dmz-intel-data.mjs or dmz-guide-sources.mjs.
+import { startSources, startReports } from './dmz-infil.mjs'
+
 export const mapReportSources = {
+  'portalspin-songdo-sam': { label: 'PortalSpin: Songdo Wharf SAM Tac-Map capture', url: 'https://portalspin.com/mw4-dmz/locations/sam-site-east-of-songdo-wharf/', type: 'guide', date: '2026-10-20' },
+  'arekkz-airbase-clinic': { label: 'Arekkz Gaming: Chang-san Air Base clinic run', url: 'https://www.youtube.com/watch?v=LTQSGP1JGuI&t=377s', type: 'video', date: '2026-10-29' },
+  ...startSources,
   "reddit-hajin-loot-radio-towers": {"label":"Player reports: radio towers near Deadtown and the Rice Mill","url":"https://www.reddit.com/r/DMZ/comments/1xogf6v/loot_radio_tower_side_op_i_cant_find_any_can/","type":"reddit"},
   "reddit-grid-hanex-tower": {"label":"Player screenshot and reports from the Hanex tower","url":"https://www.reddit.com/r/DMZ/comments/1xur9jm/has_anyone_figured_out_how_to_open_the_huge_bank/","type":"reddit"},
   "portalspin-secondary-control-room": {"label": "PortalSpin: Secondary Control Room door and security desk", "url": "https://portalspin.com/mw4-dmz/keys/citadel-secondary-control-room-key/", "type": "guide"},
@@ -410,6 +416,45 @@ export const mapReportSources = {
 }
 
 export const mapReports = [
+  {
+    id: 'exfil-tong-il-west-bank', type: 'exfil', name: 'Exfil (Tong-il west bank)', anchor: 'tong-il-village',
+    where: 'On the west-bank road south of Tong-il Village, toward Pyonghwa.', squares: ['D4'],
+    placement: { art: [423, 465], precision: 'near' },
+    note: 'The helicopter site is active only in some deployments.', confidence: 'confirmed',
+    sources: ['missionkey-hajin', 'codcentral-mw4-dmz-loot-strategies', 'dmzmap-net-hajin'], added: '6 Dec 2026',
+  },
+  {
+    id: 'sam-site-songdo-wharf-east', type: 'sam', name: 'SAM Site (Songdo Wharf east)', anchor: 'songdo-wharf',
+    where: 'By the curved-roof building just east of La Grande Vie, next to the shoreline road.', squares: ['I7'],
+    placement: { art: [1004, 805], precision: 'near' }, confidence: 'confirmed',
+    sources: ['codcentral-mw4-dmz-orders', 'portalspin-songdo-sam'], added: '6 Dec 2026',
+  },
+  {
+    id: 'sam-site-hanex-bank-roof', type: 'sam', name: 'SAM Site (Hanex Bank roof)', anchor: 'hanex-bank',
+    where: 'On the main Hanex Bank tower roof in The Grid.', squares: ['G6'],
+    placement: { art: [838, 748], square: 'G6', precision: 'building' }, confidence: 'confirmed',
+    sources: ['central-hanex-sam', 'codcentral-mw4-dmz-orders', 'missionkey-hajin'], added: '6 Dec 2026',
+  },
+  {
+    id: 'bounty-station-imjin-rice-mill', type: 'bounty', name: 'Bounty Station (Rice Mill)', anchor: 'fortress-rice-mill',
+    where: 'On the south side of the Rice Mill near the Hoesik Supply Room office block.', squares: ['D8'],
+    placement: { art: [478, 955], precision: 'near' }, note: 'The exact terminal position is approximate.',
+    confidence: 'confirmed', sources: ['gamerant-mw4-dmz-hoesik-supply-room-location', 'central-hajin-services'], added: '6 Dec 2026',
+  },
+  {
+    id: 'chemical-storage-chang-san-clinic', type: 'loot', name: 'Chemical storage (Chang-san Air Base clinic)',
+    anchor: 'chang-san-air-base', service: 'clinic-b5',
+    where: 'Look for yellow chemical storage cabinets inside the air base clinic.', squares: ['B5'],
+    note: 'Contents vary by run.', confidence: 'confirmed',
+    sources: ['codcentral-mw4-dmz-loot-strategies', 'arekkz-airbase-clinic'], added: '6 Dec 2026',
+  },
+  {
+    id: 'dynamic-op-phone-heavenly-luck-casino', type: 'op', name: 'Dynamic Op phone (Heavenly Luck Casino)',
+    anchor: 'fortress-heavenly-luck-casino', where: 'A phone was found behind the casino bar for Operation Rewards.',
+    squares: ['F4'], moves: true, confidence: 'reported',
+    sources: ['codcentral-mw4-dmz-orders', 'codcentral-mw4-dmz-dynamic-ops'], added: '6 Dec 2026',
+  },
+  ...startReports,
   {"id":"exfil-songdo-pier","type":"exfil","name":"Exfil (Songdo Pier)","anchor":"songdo-pier","where":"Green-smoke helicopter exfil on the pier at Songdo Wharf, reachable by boat","threat":"Low","note":"Exfil sites are drawn from a pool each match, so this site is not active every deployment. Songdo Pier itself is an official label (DMZ Codex lists it at I7).","confidence":"reported","sources":["allthings-call-of-duty-modern-warfare-7"]},
   {"id":"exfil-deadtown-via-north-korean-wilderness","type":"exfil","name":"Exfil (Deadtown, via North Korean Wilderness)","anchor":"deadtown","where":"Green-smoke exfil next to Deadtown, approached through the North Korean Wilderness","threat":"Low","note":"Pool-based exfil; the source does not say which side of Deadtown.","confidence":"confirmed","sources":["allthings-call-of-duty-modern-warfare-8","hajindmzkeys-exfils"],"checked":"8 Nov 2026"},
   {"id":"exfil-cheongun-outskirts-gas-station","type":"exfil","name":"Exfil (Cheongun Outskirts gas station)","anchor":"cheongun-outskirts","where":"Exfil at a gas station in Cheongun Outskirts, west side of Cheongun Village","squares":["E4"],"threat":"Low","note":"One source places the exfil at a gas station in Cheongun Outskirts; three Silent Ledger walkthroughs only say the mission chopper and a later exfil were at Cheongun Outskirts. Merged on the assumption they are the same site; the gas station itself is an official marker.","confidence":"confirmed","sources":["allthings-how-to-get-weapon-manuals","dmztracker-story-missions-guide","allthings-mw4-dmz-operation-silent-ledger","codcentral-mw4-dmz-operation-silent-ledger","hajindmzkeys-exfils","dmzmap-cheongun-village"],"checked":"8 Nov 2026"},
@@ -565,7 +610,7 @@ export const mapReports = [
   {"id":"train-station-cheongun-village","type":"station","name":"Train station (Cheongun Village)","anchor":"cheongun-village","where":"Train station near the fire station in Cheongun Village; its basement holds the Train Depot Storageroom","threat":"Low","note":"The storeroom key lists E5.","confidence":"confirmed","sources":["dmzcodex-traindepot-storageroom","mw4map-keys"]},
   {"id":"monorail-station-nurigo-mall","type":"station","name":"Monorail station (NuriGO Mall)","anchor":"nurigo-mall","where":"Monorail station in the NuriGO Mall district; the elevated line loops around Hajin City","threat":"Medium","confidence":"reported","sources":["dmzcodex-nurigo-mall"]},
   {"id":"south-korean-checkpoint-cheongun-outskirts","type":"landmark","name":"South Korean checkpoint (Cheongun Outskirts)","anchor":"cheongun-outskirts","where":"South Korean border control near the river, in the thinly built, wooded Cheongun Outskirts on the west side of the village","threat":"Low","note":"Activision's guide rates both border posts Low. It puts the Russian border control on the village's eastern edge, while the site's official 'Russian Border Crossing' place sits north-west of the village marker; worth checking.","confidence":"official","sources":["dmzcodex-cheongun-village","dmzcodex-cheongun-outskirts","callofduty-call-of-duty-modern-warfare-2","mw4-mw4-dmz-hajin-tour"],"checked":"8 Nov 2026"},
-  {"id":"la-grande-vie","type":"landmark","name":"La Grande Vie","anchor":"songdo-wharf","side":"north","where":"Luxury apartment tower in the residential north of Songdo Wharf, the tallest building nearby; the Triangulation transmitter goes on its roof","squares":["H7"],"threat":"Low","note":"Activision's guide names it as the tallest building in the area. Guides disagree on whether the lift reaches the roof or stops a level below it.","confidence":"official","sources":["codcentral-mw4-dmz-orders","dmzcodex-la-grande-vie","dmzcodex-songdo-wharf","callofduty-call-of-duty-modern-warfare-2","mw4map-songdo-wharf","dmzmap-songdo-wharf"],"checked":"8 Nov 2026"},
+  {"id":"la-grande-vie","type":"landmark","name":"La Grande Vie","anchor":"songdo-wharf","where":"Tall apartment tower in north Songdo Wharf. Place the Triangulation transmitter on its roof.","squares":["I7"],"placement":{"art":[981,804],"precision":"building"},"threat":"Low","note":"Guides disagree on whether the lift reaches the roof or stops one floor below it.","confidence":"official","sources":["codcentral-mw4-dmz-orders","dmzcodex-la-grande-vie","dmzcodex-songdo-wharf","callofduty-call-of-duty-modern-warfare-2","mw4map-songdo-wharf","dmzmap-songdo-wharf"],"checked":"6 Dec 2026"},
   {"id":"city-hall","type":"landmark","name":"City Hall","anchor":"nurigo-mall","where":"Civic building next to Donpyeong Gate and the Hanex Bank tower, where The Grid meets the NuriGO Mall district","squares":["H6"],"note":"Activision's guide places it close to Donpyeong Gate and the Hanex Bank tower. DMZ Codex, PortalSpin and DMZ Tracker list it among NuriGO Mall's surface buildings, at roughly H6 (approximate), so it probably stands where The Grid meets the mall district. Hanex Bank's official marker is just west of the G/H line.","confidence":"official","sources":["dmzcodex-city-hall","dmzcodex-nurigo-mall","dmzcodex-donpyeong-gate","callofduty-call-of-duty-modern-warfare-2","portalspin-city-hall","dmztracker-hajin-city-hall"],"checked":"8 Nov 2026"},
   {"id":"han-go-korean-bbq","type":"landmark","name":"Han-Go Korean BBQ","anchor":"nurigo-mall","where":"Restaurant among the surface buildings of the NuriGO Mall district","note":"Not threat-rated. One guide lists it under Hajin River Heights instead.","confidence":"confirmed","sources":["dmzcodex-han-go-korean-bbq","dmzcodex-nurigo-mall","dmzcodex-locations","mw4-mw4-dmz-hajin-tour","dmztracker-han-go-korean-bbq"],"checked":"8 Nov 2026"},
   {"id":"donpyeong-gate","type":"landmark","name":"Donpyeong Gate","anchor":"the-grid","where":"Historic fortification at one end of The Grid, close to City Hall and the Hanex Bank tower","threat":"Critical","note":"Activision's guide describes The Grid as stretching from this gate to the DBN TV tower. One guide puts it south of NuriGO Mall, in G6.","confidence":"official","sources":["dmzcodex-donpyeong-gate","dmzcodex-the-grid","callofduty-call-of-duty-modern-warfare-2","portalspin-hanex-bank"],"checked":"8 Nov 2026"},
@@ -797,7 +842,7 @@ export const mapReports = [
   {"id":"signal-breaker-workbench-imjin-farmland-office","type":"op","name":"Signal Breaker workbench (Imjin Farmland office)","anchor":"imjin-farmland","where":"A low white office building with a blue roof in Imjin Farmland, used to build the bomb in Signal Breaker. The three radar trucks in that run were on rooftops around the farmland.","squares":["D7"],"note":"Seen in one run. DMZ Tracker says Dynamic Op locations are random and only the steps stay the same, so this workbench may not be used next time.","moves":true,"confidence":"confirmed","sources":["allthings-signal-breaker-dynamic-op-walkthrough","dmztracker-dynamic-ops-side-ops-guide"],"added":"8 Nov 2026"},
   {"id":"signal-breaker-workbench-namjin-riverside","type":"op","name":"Signal Breaker workbench (Namjin Riverside)","anchor":"namjin-riverside","where":"A workbench at Namjin Riverside, used to build the bomb in one CodCentral Signal Breaker run.","squares":["E9"],"note":"In that run the explosives came from a hidden cache in the North Korean Wilderness and the wiring from a house safe in Deadtown. Locations are random each run.","moves":true,"confidence":"reported","sources":["codcentral-mw4-dmz-dynamic-ops"],"added":"8 Nov 2026"},
   {"id":"loot-radio-tower-north-of-deadtown","type":"op","name":"Loot Radio Tower (north of Deadtown)","anchor":"deadtown","service":"fire-c6","side":"east","dist":"adjacent","where":"Check the radio tower just east of the fire station north of Deadtown. An active tower can show red smoke and trigger a nearby radio call.","squares":["C6"],"note":"This is a possible activation site. The C6 location is approximate and the Side Op can be inactive during your deployment.","confidence":"confirmed","sources":["esports-how-to-complete-a-loot-radio-tower-s","primagames-modern-warfare-4-dmz-loot-radio-towe","dmzcodex-dmz-loot-radio-tower-lost-supply-dro","reddit-hajin-loot-radio-towers"],"added":"8 Nov 2026","checked":"6 Dec 2026"},
-  {"id":"loot-radio-tower-imjin-farmland","type":"op","name":"Loot Radio Tower (Imjin Farmland)","anchor":"imjin-farmland","side":"south","where":"A red-and-white lattice tower in D8, south of the Imjin Farmland label between the river and the round storage tanks. Ladders run inside the frame; jump between beams to the crate under the red smoke.","squares":["D8"],"note":"From solo-run reports. The side op is not guaranteed at this tower.","confidence":"reported","sources":["dmzcodex-dmz-loot-radio-tower-lost-supply-dro"],"added":"8 Nov 2026"},
+  {"id":"loot-radio-tower-imjin-farmland","type":"op","name":"Loot Radio Tower (Imjin Farmland)","anchor":"imjin-farmland","side":"south","where":"Red-and-white tower south of Imjin Farmland, on the wooded block between the river and the mill tanks.","squares":["D8"],"placement":{"art":[409,921],"precision":"near"},"note":"Activation varies by deployment. Look for red smoke above the tower.","confidence":"confirmed","sources":["codcentral-mw4-dmz-orders","dmzcodex-dmz-loot-radio-tower-lost-supply-dro","reddit-hajin-loot-radio-towers"],"checked":"6 Dec 2026"},
   {"id":"lost-supply-drop-spot-cheongun-outskirts-burnt-out-tank","type":"supply-drop","name":"Lost Supply Drop spot (Cheongun Outskirts burnt-out tank)","anchor":"cheongun-outskirts","where":"By the burnt-out tank in Cheongun Outskirts. One guide says it is the dead tree beside the tank.","squares":["E4"],"note":"Lost Supply Drops land on fixed spots, but not every spot is used each match. Look for red smoke and an orange parachute. Getting close starts a Secure Lost Supply Drop side op, and some crates hang in trees and must be cut down. One player says these crates are not shared across the squad.","confidence":"confirmed","sources":["dmzradar-guide-lost-supply-drops-html","dmzcodex-dmz-loot-radio-tower-lost-supply-dro"],"added":"8 Nov 2026"},
   {"id":"lost-supply-drop-spot-mirae-hospital-grounds","type":"supply-drop","name":"Lost Supply Drop spot (Mirae hospital grounds)","anchor":"mirae-general-hospital","where":"On the grounds of Mirae General Hospital.","squares":["F5"],"note":"Players disagree on whether shooting or explosives frees a crate stuck here. One player got no credit after freeing a drop. Not active every match.","confidence":"confirmed","sources":["dmzradar-guide-lost-supply-drops-html","dmzcodex-dmz-loot-radio-tower-lost-supply-dro"],"added":"8 Nov 2026"},
   {"id":"lost-supply-drop-spot-south-of-chang-san-air-base","type":"supply-drop","name":"Lost Supply Drop spot (south of Chang-san Air Base)","anchor":"chang-san-air-base","side":"south","where":"South of the air base in B6. Another guide describes it more loosely as between the air base and Deadtown.","squares":["B6"],"note":"The guide found a drop here more than once. Not guaranteed.","confidence":"reported","sources":["dmzradar-guide-lost-supply-drops-html"],"added":"8 Nov 2026"},

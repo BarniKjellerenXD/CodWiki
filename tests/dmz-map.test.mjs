@@ -2,9 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { hajinMap, hajinLayers, hajinPublisherMarkerCount, hajinPins, hajinPin, hajinReports, hajinRoutes, hajinThreatParts, hajinThreatSeeds, mapSources, routeStopLabel, threatLevels, toArt, squareOf, squareCentre, PRECISIONS, precisionOf, REPORT_SIDES, SIDE_STEPS } from '../shared/dmz-map.mjs'
+import { hajinMap, hajinLayers, hajinPublisherMarkerCount, hajinPins, hajinPin, hajinReports, hajinRoutes, hajinThreatParts, threatMarkers, mapSources, routeStopLabel, threatLevels, toArt, squareOf, squareCentre, PRECISIONS, precisionOf, REPORT_SIDES, SIDE_STEPS } from '../shared/dmz-map.mjs'
 import { anySource, videoUrl } from '../shared/dmz-sightings.mjs'
-import { zoneField, ownerAt, traceRegions } from '../shared/dmz-zones.mjs'
 import { dmzIntel } from '../shared/dmz-intel.mjs'
 import { dmzStations } from '../shared/dmz.mjs'
 
@@ -82,38 +81,24 @@ test('the threat view lists every rated part, drawn at its own label or marked u
       const place = hajinPin(part.pin)
       assert.deepEqual(part.at, place.at, part.id)
       assert.ok(place.id === poi.id || place.parent === poi.id, `${part.id} lies outside ${poi.id}`)
-      assert.ok(hajinThreatSeeds.some(seed => seed.part === part.id && seed.at === place.at), part.id)
-    }
-  }
-  // Parts rated above anything drawn for their location get a dashed edge instead.
-  assert.deepEqual(hajinThreatParts.filter(part => part.hotter).map(part => part.name), ['Air Base Bunker', 'Nenshin Tech Complex'])
-})
-
-test('threat zones keep every label, and unrated places stay uncoloured', () => {
-  const field = zoneField(hajinThreatSeeds, 4)
-  // A zone that swallowed another label would hide that place's rating, or paint an unrated place.
-  hajinThreatSeeds.forEach((seed, k) => assert.equal(ownerAt(field, seed.at), k, seed.part || `unrated place at ${seed.at}`))
-  assert.ok(hajinThreatSeeds.some(seed => !seed.level))
-  const key = k => hajinThreatSeeds[k].level ? `${hajinThreatSeeds[k].poi}|${hajinThreatSeeds[k].level}` : null
-  const regions = traceRegions(field, key)
-  assert.deepEqual(new Set(regions.keys()), new Set(hajinThreatSeeds.map((seed, k) => key(k)).filter(Boolean)))
-  for (const rings of regions.values()) {
-    for (const ring of rings) {
-      assert.ok(ring.length >= 8)
-      for (const at of ring) {
-        const [u, v] = toArt(at)
-        assert.ok(u > -60 && u < hajinMap.width + 60 && v > -60 && v < hajinMap.height + 60, `${at}`)
-      }
     }
   }
 })
 
-test('zone outlines close, and an inner zone leaves a hole', () => {
-  const seeds = [{ at: [0, 0], reach: 100 }, { at: [10, 0], reach: 30 }, { at: [400, 0], reach: 50 }]
-  const regions = traceRegions(zoneField(seeds, 4), k => ['outer', 'inner', 'far'][k])
-  assert.deepEqual([...regions].map(([key, rings]) => [key, rings.length]).sort(), [['far', 1], ['inner', 1], ['outer', 2]])
-  const area = ring => Math.abs(ring.reduce((sum, [x, y], n) => { const [x2, y2] = ring[(n + 1) % ring.length]; return sum + x * y2 - x2 * y }, 0) / 2)
-  assert.ok(Math.abs(area(regions.get('far')[0]) - Math.PI * 50 ** 2) < 300)
+test('AI markers summarize only enabled ratings and never invent a subarea position', () => {
+  const overview = threatMarkers()
+  assert.equal(overview.size, 13)
+  for (const [id, rating] of overview) {
+    assert.equal(hajinPin(id).layer, 'poi')
+    assert.deepEqual(rating, { level: hajinPin(id).threat, major: true })
+  }
+  assert.equal(threatMarkers([]).size, 0)
+  assert.deepEqual([...threatMarkers(['Extreme'], true).keys()].sort(), ['chang-san-air-base', 'the-grid'])
+  assert.equal(threatMarkers(['Low']).get('cheongun-village').level, 'Low')
+  assert.deepEqual(threatMarkers(undefined, true).get('fortress-heavenly-luck-casino'), { level: 'High', major: false })
+  for (const name of ['Air Base Bunker', 'Nenshin Tech Complex', 'Russian Border']) {
+    assert.equal(hajinThreatParts.find(part => part.name === name).pin, null)
+  }
 })
 
 test('pins, reports and routes share one id space without clashes', () => {
@@ -240,7 +225,13 @@ test('every reported site gets a drawn spot on the art, as precise as its source
     }
     const service = report.service && hajinPin(report.service)
     const bank = report.bank && hajinPin(report.bank)
-    assert.equal(report.square, (report.precision === 'exact' && service?.review?.square) || bank?.square || squareOf(report.at), report.id)
+    const building = report.precision === 'building' && hajinPin(report.from)
+    assert.equal(report.square, report.placement?.square || (building?.precision === 'building' && building.square) || squareOf(report.at), report.id)
+    if (report.placement) {
+      assert.ok(hajinPin(report.anchor) && report.sources.length && report.precision === report.placement.precision, report.id)
+      assert.ok(Math.hypot(u - report.placement.art[0], v - report.placement.art[1]) < 0.5, report.id)
+      continue
+    }
     if (report.service) {
       assert.ok(service && !PLACES.has(service.layer), `${report.id} service ${report.service}`)
       // The building sits in or beside the place the report names.
@@ -255,20 +246,20 @@ test('every reported site gets a drawn spot on the art, as precise as its source
     if (report.side && report.precision === 'near' && report.squares?.length) assert.ok(report.squares.includes(report.square), `${report.id} is drawn outside its sourced squares`)
     if (report.side) assert.ok(Math.abs(off - SIDE_STEPS[report.dist || 'short']) < 1 || (report.precision === 'near' && report.squares?.includes(report.square) && off < SIDE_STEPS.long + hajinMap.grid.cell), report.id)
     if (report.side && report.dist !== 'same-building') assert.equal(report.precision, 'near', report.id)
-    else if (service) assert.deepEqual([report.precision, off < 30], ['exact', true], report.id)
+    else if (service) assert.deepEqual([report.precision, off], ['building', 0], report.id)
     else if (!report.anchor || report.gridOnly) {
       assert.equal(report.precision, 'square', report.id)
       assert.deepEqual(report.at, squareCentre(report.squares[0]).map(Math.round), report.id)
     }
-    else if (bank?.layer === 'bank') assert.deepEqual([report.precision, off], ['building', 0], report.id)
-    else if (['fortress', 'compound'].includes(hajinPin(report.anchor).layer)) assert.deepEqual([report.precision, off < 30], ['building', true], report.id)
+    else if (bank) assert.deepEqual([report.precision, off], ['building', 0], report.id)
+    else if (['fortress', 'compound'].includes(hajinPin(report.anchor).layer) || hajinPin(report.anchor).precision === 'building') assert.deepEqual([report.precision, off < 30], ['building', true], report.id)
     else {
       assert.equal(report.precision, 'place', report.id)
       // A place pin moves only into a square that sources give, next to the place's own.
       if (report.square !== hajinPin(report.anchor).square) assert.equal(report.square, report.squares?.[0], report.id)
     }
   }
-  assert.ok(precisionOf('exact').label && PRECISIONS.every(item => item.desc))
+  assert.ok(precisionOf('building').label && PRECISIONS.every(item => item.desc))
 })
 
 test('reported text reads as written for players', () => {
@@ -285,5 +276,16 @@ test('reported text reads as written for players', () => {
     for (const id of [...report.sources, ...(report.context || [])]) assert.doesNotMatch(mapSources[id].url, SELLER, `${report.id} cites a seller`)
     // A fortress or compound pin claims the site is inside it; the words must not put it outside.
     if (report.precision === 'building' && !report.bank) assert.doesNotMatch(report.where, new RegExp(`\\b(${REPORT_SIDES.join('|')}) of ${hajinPin(report.anchor).name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), report.id)
+  }
+})
+
+test('Story starts identify a deployment square without claiming a spawn coordinate', () => {
+  const starts = hajinReports.filter(r => r.type === 'infil')
+  assert.deepEqual(starts.map(r => r.square).sort(), ['B7', 'F5', 'G5', 'G6', 'H5', 'H6'])
+  for (const start of starts) {
+    assert.equal(start.precision, 'square')
+    assert.deepEqual(start.at, squareCentre(start.square).map(Math.round))
+    assert.equal(start.confidence, 'reported')
+    assert.ok(start.sources.includes('start-survey'))
   }
 })

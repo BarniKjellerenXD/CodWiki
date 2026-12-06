@@ -5,6 +5,7 @@ import { printerRecipes, recipeMaterials, recipeUnlock, recipeName, recipeStatio
 import { materialPlaybooks, materialSpots } from '#shared/dmz-playbooks.mjs'
 import { BARRACKS, containers, exfilRule, recipeHotspots, recipesNoPlace, runSamples, secureSlotTip } from '#shared/dmz-recipe-spots.mjs'
 import { countLabel } from '#shared/dmz-sightings.mjs'
+import { searchLookupItems } from '#shared/dmz-item-lookup.mjs'
 
 // 3D Printer station: every recipe with its materials and where world recipes
 // have been found, and a planner that adds up what to loot for the prints you
@@ -36,6 +37,9 @@ const shown = computed(() => {
     return words.every(word => searchable.includes(word))
   })
 })
+const materialResults = computed(() => query.value.trim() ? searchLookupItems(query.value, { materials: true }) : [])
+const moreMaterials = ref(false)
+watch(query, () => { moreMaterials.value = false })
 const planned = computed(() => Object.entries(state.value.plan).filter(([, count]) => count > 0))
 const plans = computed(() => locations.flatMap(location => {
   const entries = planned.value.filter(([id]) => recipeStation(intelEntry(id)) === location.id)
@@ -78,17 +82,22 @@ function showPlan() {
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="3D Printer" :icon="icon" :checked="DMZ_INTEL_CHECKED" :status="`${printerRecipes.length} recipes · plan saved on this device`">
-      <p class="dz-lede">Plan what to craft at base or bring ingredients to the <DmzIntelLink id="x01-field-printer">field Printer in X01</DmzIntelLink>.</p>
-    </DmzPageHead>
+    <DmzPageHead title="3D Printer" :icon="icon" :checked="DMZ_INTEL_CHECKED" />
 
     <div class="pr">
       <div class="pr-main">
         <label class="dz-search pr-search">
           <span class="sr-only">Filter recipes</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-          <input v-model="query" type="search" placeholder="Filter by recipe or material, such as Rigid Synthetics" autocomplete="off" spellcheck="false">
+          <input v-model="query" type="search" placeholder="Recipe, material or loot location" autocomplete="off" spellcheck="false">
         </label>
+        <section v-if="materialResults.length" class="pr-lookup" aria-labelledby="pr-material-results">
+          <h2 id="pr-material-results">Materials</h2>
+          <div class="pr-material-results">
+            <DmzItemLookupCard v-for="{ item } in materialResults.slice(0, moreMaterials ? undefined : 4)" :key="item.id" :item="item" :query="query" in-printer />
+          </div>
+          <button v-if="!moreMaterials && materialResults.length > 4" type="button" class="dmz-pill dmz-pill--ghost" @click="moreMaterials = true">Show {{ materialResults.length - 4 }} more</button>
+        </section>
         <div class="pr-filters">
           <label>
             <span>Printer</span>
@@ -126,7 +135,7 @@ function showPlan() {
             <DmzRecipeSpots :id="entry.id" class="pr-spots" />
           </li>
         </ul>
-        <p v-if="!shown.length" class="dz-empty">No recipes match these filters.</p>
+        <p v-if="!shown.length && !materialResults.length" class="dz-empty">No recipes or materials match.</p>
 
         <section id="where-recipes-drop" class="dz-group" aria-labelledby="pr-drop">
           <header class="dz-group-head">
@@ -250,8 +259,12 @@ function showPlan() {
 </template>
 
 <style scoped>
-.pr { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; gap: 1.5rem; margin-top: 1.5rem; }
+.pr { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; gap: 1.5rem; margin-top: 1rem; }
 .pr-search { max-width: 34rem; }
+.pr-lookup { margin: 0.85rem 0; }
+.pr-lookup h2 { margin: 0 0 0.45rem; font-size: 1.05rem; font-weight: 700; }
+.pr-material-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.75rem), 1fr)); align-items: start; gap: 0.6rem; }
+.pr-lookup button { margin-top: 0.55rem; }
 .pr-filters { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; }
 .pr-filters label { display: grid; flex: 1 1 8rem; gap: 0.125rem; max-width: 12rem; color: var(--dz-muted); font-size: 0.875rem; }
 .pr-filters select { min-height: 2.75rem; width: 100%; padding: 0.375rem 0.5rem; border: 1px solid var(--dz-line-strong); border-radius: 8px; background: #151b19; color: var(--dz-ink); font: inherit; }
