@@ -1,6 +1,6 @@
 import { seoOverrides } from './seo-overrides.mjs'
 import { retiredToolDestination } from './retired-tools.mjs'
-import { dmzPages, dmzLabPages } from './dmz.mjs'
+import { dmzPages, dmzLabPages, HAJIN_MAP_WORKSPACE } from './dmz.mjs'
 
 export const DEFAULT_SITE_URL = 'https://codzmwiki.com'
 export const SUPER_EASTER_EGG_PATH = '/guides/bo7-super-easter-egg'
@@ -77,6 +77,9 @@ export function createSeoPages(catalogue) {
     'Follow the Black Ops 7 toy quests and Rex Infernus Warden instructions, with map guide links and checklists saved on your device.', true, 'guide')
 
   for (const page of dmzPages) add(page.path, page.title, page.description, true, 'dmz')
+  // The map-only workspace is an alternate view, not a duplicate search destination.
+  add(HAJIN_MAP_WORKSPACE, 'Hajin Tac-Map Workspace — CodWiki',
+    'Open the Hajin Tac-Map in its own tab with filters, search, and site details.', false, 'workspace')
   // Concept drafts get real titles but stay noindex and out of the sitemap.
   for (const page of dmzLabPages) add(page.path, page.title, page.description, false, 'concept')
   return pages

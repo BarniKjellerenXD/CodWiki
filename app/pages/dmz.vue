@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { dmzStations, dmzDock, dmzRailBreaks, dmzIntelShelves } from '#shared/dmz.mjs'
 
-// Shell for every /dmz route: background, the station rail on wide screens
+// Shell for the DMZ pages: background, station rail on wide screens
 // (it opens in place over the page), and the dock plus station sheet on
 // phones. /dmz itself is the start screen.
 const route = useRoute()
 const path = computed(() => route.path.replace(/\/+$/, '') || '/')
 const isHub = computed(() => path.value === '/dmz')
+const isMapWorkspace = computed(() => route.meta.dmzMapWorkspace === true)
 // Intel's shelves (/dmz/intel/missions …) light up the Intel station.
 const current = computed(() => dmzStations.find(station => station.route === path.value)?.id || (path.value.startsWith('/dmz/intel/') ? 'intel' : ''))
 // 'page' on the station's own page; 'true' on Intel while on one of its shelves.
@@ -134,7 +135,7 @@ function revealCurrent() {
 // Esc opens the rail on wide screens and the sheet on phones, as the pause
 // menu does in the game. Typing in a field never triggers it.
 function onKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented || isHub.value || menuOpen.value) return
+  if (event.key !== 'Escape' || event.defaultPrevented || isHub.value || isMapWorkspace.value || menuOpen.value) return
   if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return
   if (narrow?.matches) return openMenu()
   if (railOpen.value) closeRail()
@@ -175,8 +176,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="dmz" :class="{ 'dmz--hub': isHub }">
-    <div class="dmz-bg" aria-hidden="true">
+  <div class="dmz" :class="{ 'dmz--hub': isHub, 'dmz--workspace': isMapWorkspace }">
+    <div v-if="!isMapWorkspace" class="dmz-bg" aria-hidden="true">
       <span class="dmz-blob dmz-blob--teal" />
       <span class="dmz-blob dmz-blob--olive" />
       <span class="dmz-blob dmz-blob--deep" />
@@ -185,7 +186,7 @@ onBeforeUnmount(() => {
       <svg class="dmz-grain" width="100%" height="100%"><filter id="dmz-grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#dmz-grain)" /></svg>
     </div>
 
-    <template v-if="!isHub">
+    <template v-if="!isHub && !isMapWorkspace">
       <nav id="dmz-rail" ref="rail" class="dmz-rail" :class="{ 'is-open': railOpen }" aria-label="DMZ stations" @keydown="onRailKey" @focusout="onRailFocusOut" @transitionend="updateRailMore">
         <div class="dmz-rail-head">
           <button ref="emblem" type="button" class="dmz-emblem" aria-label="Station menu" :aria-expanded="railOpen ? 'true' : 'false'" aria-controls="dmz-rail" @click="toggleRail"><span aria-hidden="true">CW</span></button>
@@ -243,7 +244,7 @@ onBeforeUnmount(() => {
 
     <!-- Teleported above the site's floating gear and search, so it carries the .dmz theme itself. -->
     <Teleport to="body">
-      <LazyDmzStationMenu v-if="menuOpen" class="dmz" overlay :start="menuStart" :current="current" @close="closeMenu" />
+      <LazyDmzStationMenu v-if="menuOpen && !isMapWorkspace" class="dmz" overlay :start="menuStart" :current="current" @close="closeMenu" />
     </Teleport>
     <LazyDmzIntelDrawer v-if="intelOpen" />
   </div>
@@ -373,11 +374,12 @@ onBeforeUnmount(() => {
 .dmz-dock { display: none; }
 
 .dmz-main { min-width: 0; }
-.dmz:not(.dmz--hub) .dmz-main { padding-left: var(--dz-rail); }
+.dmz--workspace, .dmz--workspace .dmz-main { height: 100%; min-height: 0; }
+.dmz:not(.dmz--hub, .dmz--workspace) .dmz-main { padding-left: var(--dz-rail); }
 
 @media (max-width: 899px) {
   .dmz-rail, .dmz-rail-scrim { display: none; }
-  .dmz:not(.dmz--hub) .dmz-main { padding-left: 0; padding-bottom: calc(var(--dz-dock) + 1.5rem + env(safe-area-inset-bottom)); }
+  .dmz:not(.dmz--hub, .dmz--workspace) .dmz-main { padding-left: 0; padding-bottom: calc(var(--dz-dock) + 1.5rem + env(safe-area-inset-bottom)); }
   .dmz-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 0.5rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); background: rgba(28, 32, 30, 0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--dz-line); border-radius: 1.75rem 1.75rem 0 0; }
   .dmz-dock-link { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: 14px; background: transparent; color: #d6d3c4 !important; text-decoration: none; font-family: inherit; font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; font-variation-settings: 'wdth' 75; cursor: pointer; }
   .dmz-dock-link svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

@@ -2,6 +2,7 @@
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { hajinMap, hajinLayers, hajinLayer, hajinPins, hajinReports, hajinRoutes, hajinThreatParts, hajinThreatSeeds, threatLevels, toArt, squareOf, squareCentre, HAJIN_MAP_CHECKED, MAP_SECTIONS, QUICK_FINDS, resolvePinId } from '#shared/dmz-map.mjs'
+import { hajinMapLocation } from '#shared/dmz.mjs'
 import { siteLabel, reportArea, tierCounts, pxPerUnit, groupSites, fanOffsets, searchMap, listGroups, readPrefs, prefsToSave, TACMAP_PREFS } from '#shared/dmz-map-view.mjs'
 import { keyOfReport } from '#shared/dmz-keys.mjs'
 import { zoneField, traceRegions } from '#shared/dmz-zones.mjs'
@@ -14,7 +15,7 @@ import { GLYPHS, svg, layerColor } from './tacmap/glyphs'
 // stands for a whole place. Sites that would overlap join a gold chip that
 // spreads into a fan. ?pin= selects a place, service, report or route;
 // ?layer= shows one layer for the visit; ?view=threat swaps the markers for
-// approximate threat zones; #full is the full-screen map.
+// approximate threat zones. The inline map and its map-only tab share that state.
 interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[] }
 interface Report { id: string, type: string, name: string, anchor: string | null, where: string, squares?: string[], threat?: string, note?: string, confidence: string, sources: string[], intel?: string, at: [number, number], precision: string, tier: string, from?: string, top: string, square: string, moves?: boolean, squaresDisagree?: boolean, access?: object, gridOnly?: boolean }
 interface RouteStop { n: number, at: [number, number], square: string, place: string, dir?: string }
@@ -46,8 +47,11 @@ const reportLabel = (type: string) => hajinLayer(type)?.one || type
 const tiers = tierCounts()
 const majors = pins.filter(pin => pin.layer === 'poi')
 
+const { workspace = false } = defineProps<{ workspace?: boolean }>()
 const route = useRoute()
 const router = useRouter()
+const workspaceLocation = computed(() => hajinMapLocation(route.query, { workspace: true }))
+const guideLocation = computed(() => hajinMapLocation(route.query))
 const { state: keyState } = useDmzKeys()
 const marks = computed(() => keyState.value.marks)
 const markOf = (report: Report) => { const key = keyOfReport(report.id); return key ? marks.value[key.id] : undefined }
@@ -76,12 +80,13 @@ const query = ref('')
 const listBy = ref<'place' | 'square'>('place')
 const hot = ref('')
 const layersOpen = ref(false)
-const full = ref(false)
-const sheet = ref<'peek' | 'full'>('peek')
+type PanelTab = 'filters' | 'results'
+const panelTab = ref<PanelTab>('filters')
+const panelOpen = ref(false)
+const compactResult = ref(false)
 const narrow = ref(false)
 const touch = ref(false)
-const inSheet = computed(() => full.value && narrow.value)
-const inlineTouch = computed(() => touch.value && narrow.value && !full.value)
+const inlineTouch = computed(() => touch.value && narrow.value && !workspace)
 
 const ready = ref(false)
 const imageLoading = ref(true)
@@ -99,10 +104,8 @@ const panelRef = ref<HTMLElement>()
 const cardRef = ref<{ focus: () => void }>()
 const layersRef = ref<{ focus: () => void }>()
 const layersButtonRef = ref<HTMLButtonElement>()
-const fullButtonRef = ref<HTMLButtonElement>()
-const closeFullRef = ref<HTMLButtonElement>()
 const searchRef = ref<HTMLInputElement>()
-const hudLayersRef = ref<HTMLButtonElement>()
+const workspaceFiltersRef = ref<HTMLButtonElement>()
 const { open: spotlightOpen } = useSpotlight()
 
 // Selection: a pin, report or route id. Old ids from renamed reports still resolve.
@@ -111,6 +114,7 @@ const selectedPin = computed(() => { const pin = pinIndex.get(selectedId.value);
 const selectedReport = computed(() => reportIndex.get(selectedId.value))
 const selectedRoute = computed(() => routeIndex.get(selectedId.value))
 const selected = computed(() => selectedReport.value?.id || selectedPin.value?.id || selectedRoute.value?.id || '')
+const inSheet = computed(() => workspace && narrow.value && panelOpen.value && panelTab.value === 'results' && compactResult.value && !!selected.value)
 const roomFocus = computed(() => view.value === 'map' && selectedReport.value?.access ? selectedReport.value : undefined)
 
 // Quick finds show only their reported layers for the moment; saved layers stay as they are.
@@ -217,8 +221,8 @@ function squareBounds(square: string) {
 const animate = () => ({ animate: !reducedMotion })
 const detail = () => !map ? 'far' : map.getZoom() - fitZoom < 0.6 ? 'far' : map.getZoom() - fitZoom < 1.35 ? 'mid' : 'near'
 const radius = () => touch.value ? 42 : 34
-// On a full-screen phone map the HUD covers the top and the sheet the bottom;
-// framing uses the clear strip between them. A sheet docked at the side covers nothing.
+// On a phone the selected site's peek card covers the bottom of the map.
+// Frame the marker above it and below the HUD.
 function clearStrip() {
   const box = canvasRef.value!.getBoundingClientRect()
   const top = Math.max(0, ...[...rootRef.value!.querySelectorAll('.tm-hud, .tm-only')].map(element => element.getBoundingClientRect().bottom - box.top))
@@ -666,10 +670,10 @@ function focusStop(stop: RouteStop) {
   activeStop.value = stop.n
   renderRoutes()
   if (!map) return
-  if (inSheet.value) sheet.value = 'peek'
+  if (workspace && narrow.value) showWorkspacePanel('results', true)
   nextTick(() => showAt(stop.at, Math.max(map!.getZoom(), fitZoom + 1.5)))
   const box = canvasRef.value?.getBoundingClientRect()
-  if (box && !full.value && (box.bottom < 80 || box.top > window.innerHeight - 80)) canvasRef.value!.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' })
+  if (box && !workspace && (box.bottom < 80 || box.top > window.innerHeight - 80)) canvasRef.value!.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' })
 }
 function renderAll() {
   regroup()
@@ -695,19 +699,23 @@ function frameSelection() {
   }
   const at = selectedReport.value?.at || selectedPin.value?.at
   if (!at) return
-  if (fromMap) { if (!map.getBounds().pad(-0.12).contains(point(at))) map.panTo(point(at), animate()); return }
+  if (fromMap) {
+    if (inSheet.value) showAt(at, map.getZoom())
+    else if (!map.getBounds().pad(-0.12).contains(point(at))) map.panTo(point(at), animate())
+    return
+  }
   showAt(at, Math.max(map.getZoom(), fitZoom + 1.25))
 }
 function showArea() {
   const report = selectedReport.value
   if (!map || !report) return
-  if (inSheet.value) sheet.value = 'peek'
+  if (workspace && narrow.value) showWorkspacePanel('results', true)
   if (roomFocus.value) { nextTick(frameSelection); return }
   nextTick(() => map!.fitBounds(areaBounds(report), { ...framePad(), maxZoom: fitZoom + 1.5, ...animate() }))
 }
 function zoomTo() {
   fromMap = false
-  if (inSheet.value) sheet.value = 'peek'
+  if (workspace && narrow.value) showWorkspacePanel('results', true)
   nextTick(frameSelection)
 }
 
@@ -720,14 +728,14 @@ function select(id: string) {
 // Focus moves to the card once it has rendered, so it never falls out of the panel.
 async function pick(id: string) {
   fromMap = false
-  if (inSheet.value) sheet.value = 'peek'
+  if (workspace && narrow.value) showWorkspacePanel('results', true)
   if (selected.value !== id) await select(id)
   else nextTick(frameSelection)
   await nextTick()
   cardRef.value?.focus()
 }
 function showMore() {
-  sheet.value = 'full'
+  showWorkspacePanel('results')
   nextTick(() => cardRef.value?.focus())
 }
 function pickPart(part: ThreatPart) { pick(part.pin || part.poi) }
@@ -740,11 +748,37 @@ function toggleLevel(level: string) {
 }
 function close() {
   const id = selected.value
-  select('').then(() => nextTick(() => (elements.get(id) || elements.get(groupOf.get(id) || '') || searchRef.value)?.focus({ preventScroll: true })))
+  if (inSheet.value) panelOpen.value = false
+  select('').then(() => nextTick(() => {
+    const fallback = workspace && !panelOpen.value ? workspaceFiltersRef.value : searchRef.value
+    ;(elements.get(id) || elements.get(groupOf.get(id) || '') || fallback)?.focus({ preventScroll: true })
+  }))
 }
 function showDetails() {
-  if (inSheet.value) { sheet.value = 'full'; return }
+  if (workspace) {
+    showWorkspacePanel('results')
+    nextTick(() => panelRef.value?.focus({ preventScroll: true }))
+    return
+  }
   panelRef.value?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' })
+}
+
+function showWorkspacePanel(tab: PanelTab, compact = false) {
+  if (panelTab.value !== tab || !panelOpen.value) {
+    if (panelRef.value) panelRef.value.scrollTop = 0
+  }
+  panelTab.value = tab
+  panelOpen.value = true
+  compactResult.value = compact
+}
+function hideWorkspacePanel(restoreFocus = true) {
+  panelOpen.value = false
+  if (restoreFocus) nextTick(() => workspaceFiltersRef.value?.focus({ preventScroll: true }))
+}
+function toggleWorkspaceFilters() {
+  if (panelOpen.value && panelTab.value === 'filters') { hideWorkspacePanel(); return }
+  showWorkspacePanel('filters')
+  nextTick(() => panelRef.value?.focus({ preventScroll: true }))
 }
 
 function toggleFocus(id: string) {
@@ -758,7 +792,10 @@ function toggleFocus(id: string) {
 // The Only pill goes away when pressed, so focus moves to the quick find it stood for.
 function clearFocusFromPill(id: string) {
   toggleFocus(id)
-  nextTick(() => rootRef.value?.querySelector<HTMLElement>(`[data-find="${id}"]`)?.focus({ preventScroll: true }))
+  nextTick(() => {
+    const chip = rootRef.value?.querySelector<HTMLElement>(`[data-find="${id}"]`)
+    ;(chip?.getClientRects().length ? chip : workspaceFiltersRef.value)?.focus({ preventScroll: true })
+  })
 }
 function toggleLayer(id: string) {
   if (visit.value.includes(id)) { hideVisit(id); return }
@@ -800,7 +837,7 @@ function revealSelection() {
 function openLinkedLayer() {
   if (!linkedLayer.value) return
   showForVisit(linkedLayer.value)
-  if (!full.value) nextTick(() => document.getElementById('map')?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' }))
+  if (!workspace) nextTick(() => document.getElementById('map')?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' }))
 }
 let layersOpener: HTMLElement | null = null
 function toggleLayers(event?: Event) {
@@ -811,7 +848,7 @@ function toggleLayers(event?: Event) {
 }
 function closeLayers() {
   layersOpen.value = false
-  nextTick(() => [layersOpener, hudLayersRef.value, layersButtonRef.value].find(button => button?.isConnected && button.getClientRects().length)?.focus({ preventScroll: true }))
+  nextTick(() => [layersOpener, layersButtonRef.value].find(button => button?.isConnected && button.getClientRects().length)?.focus({ preventScroll: true }))
 }
 // Leaving a group, a quick find or a panel-picked layer falls back to a linked
 // layer's list; only closing that list itself drops ?layer=.
@@ -829,104 +866,59 @@ function announce(text: string) {
 }
 async function copyLink() {
   const url = new URL(window.location.href)
-  url.hash = 'map'
+  url.hash = workspace ? '' : 'map'
   try { await navigator.clipboard.writeText(url.href); copyMessage.value = 'Link copied.' } catch { copyMessage.value = 'Copy the address bar to share this.' }
   clearTimeout(copyTimer)
   copyTimer = setTimeout(() => { copyMessage.value = '' }, 5000)
 }
 
-// Full screen: a dialog over the DMZ shell. Opening pushes #full, so Back closes it.
-let pushedFull = false
-let keepQuery: Record<string, unknown> | null = null
 function applyGestures() {
   if (!map) return
-  const free = full.value || !touch.value || !narrow.value
+  const free = workspace || !touch.value || !narrow.value
   for (const handler of [map.dragging, map.touchZoom, map.doubleClickZoom]) free ? handler.enable() : handler.disable()
-  if (wheelZoom.value && (full.value || !touch.value)) map.scrollWheelZoom.enable()
+  if (wheelZoom.value && (workspace || !touch.value)) map.scrollWheelZoom.enable()
   else map.scrollWheelZoom.disable()
 }
-// A phone held sideways is wide but short; full screen still docks the sheet there.
 const shortLandscape = () => window.matchMedia('(max-height: 30rem) and (orientation: landscape)').matches
-const sheetWidth = (width: number) => width > 0 && (width < 736 || (full.value && touch.value && shortLandscape()))
-let reframe = false
-const placeholder = ref(0)
-function openFull() {
-  if (full.value) return
-  // The page keeps the map's room while it is lifted out, so nothing below it jumps.
-  placeholder.value = rootRef.value?.offsetHeight || 0
-  full.value = true
-  sheet.value = 'peek'
-  layersOpen.value = false
-  reframe = true
-  document.documentElement.classList.add('tm-locked')
-  if (route.hash !== '#full') { pushedFull = true; router.push({ query: route.query, hash: '#full' }) }
-  nextTick(() => { narrow.value = sheetWidth(window.innerWidth); applyGestures(); resize(); closeFullRef.value?.focus({ preventScroll: true }) })
-}
-// While the dialog is open, focus that drops out of it (a control that went away) comes back to the card or Close.
-// Inline, only focus whose control was removed is caught; a click elsewhere on the page is left alone.
+
+// A disappearing map marker can lose browser focus while filters rerender.
 function onFocusOut(event: FocusEvent) {
   const left = event.target as Element | null
   setTimeout(() => {
-    if (disposed) return
+    if (disposed || left?.isConnected) return
     const active = document.activeElement
-    if (active && active !== document.body && rootRef.value?.contains(active)) return
-    if (full.value) { if (cardRef.value) cardRef.value.focus(); else closeFullRef.value?.focus({ preventScroll: true }) }
-    else if ((!active || active === document.body) && left && !left.isConnected) panelRef.value?.focus({ preventScroll: true })
+    if (!active || active === document.body) {
+      const target = workspace && !panelOpen.value ? workspaceFiltersRef.value : panelRef.value
+      target?.focus({ preventScroll: true })
+    }
   }, 0)
 }
-function closeFull() {
-  if (!full.value) return
-  keepQuery = { ...route.query }
-  if (pushedFull && route.hash === '#full') { pushedFull = false; router.back(); return }
-  finishFull()
-}
-function finishFull() {
-  full.value = false
-  layersOpen.value = false
-  document.documentElement.classList.remove('tm-locked')
-  const query = keepQuery
-  keepQuery = null
-  // Back restores the address from before full screen; keep the selection made inside it,
-  // as the map's own pick (no layer revealed, no reframe) and on the page's own hash, so it does not scroll.
-  if (query && JSON.stringify(query) !== JSON.stringify(route.query)) {
-    if (String(query.pin || '') !== String(route.query.pin || '')) { ownPick = resolvePinId(String(query.pin || '')); fromMap = true }
-    router.replace({ query: query as any, hash: route.hash === '#full' ? '#map' : route.hash })
-  }
-  nextTick(() => { narrow.value = sheetWidth(rootRef.value?.getBoundingClientRect().width || 1000); applyGestures(); resize(); placeholder.value = 0; fullButtonRef.value?.focus({ preventScroll: true }) })
-}
-function toggleSheet() { sheet.value = sheet.value === 'full' ? 'peek' : 'full' }
-
-// Esc steps back one thing at a time: the Layers panel, an open fan, the card, a list, full screen.
 function onRootKey(event: KeyboardEvent) {
-  if (event.key === 'Tab' && full.value) { trapTab(event); return }
   if (event.key !== 'Escape' || event.defaultPrevented) return
   if (event.target === searchRef.value && query.value) query.value = ''
   else if (layersOpen.value) closeLayers()
+  else if (workspace && panelOpen.value && !inSheet.value) hideWorkspacePanel()
   else if (fanKey()) closeFan(true)
   else if (selected.value) close()
   else if (panelGroup.value || listLayer.value) clearList()
-  else if (full.value) closeFull()
   else return
   event.preventDefault()
-}
-function trapTab(event: KeyboardEvent) {
-  const items = [...rootRef.value!.querySelectorAll<HTMLElement>('button, [href], input, [tabindex="0"]')].filter(item => !item.hasAttribute('disabled') && item.getClientRects().length)
-  if (!items.length) return
-  const first = items[0]!, last = items.at(-1)!
-  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
 }
 // Runs in the capture phase, ahead of the site-wide search's own '/' shortcut.
 function onSlash(event: KeyboardEvent) {
   if (event.defaultPrevented || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || touch.value) return
-  if (spotlightOpen.value || (!full.value && document.querySelector('[aria-modal="true"]'))) return
+  if (spotlightOpen.value || document.querySelector('[aria-modal="true"]')) return
   if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return
   const box = rootRef.value?.getBoundingClientRect()
-  if (!full.value && (!box || box.bottom < 0 || box.top > window.innerHeight)) return
+  if (!workspace && (!box || box.bottom < 0 || box.top > window.innerHeight)) return
   event.preventDefault()
-  searchRef.value?.focus()
+  if (workspace) showWorkspacePanel(panelTab.value)
+  nextTick(() => searchRef.value?.focus())
 }
-function skipToList() { panelRef.value?.querySelector<HTMLElement>('.tm-panel-body button, .tm-panel-body a')?.focus() }
+function skipToList() {
+  if (workspace) { showDetails(); return }
+  panelRef.value?.querySelector<HTMLElement>('.tm-panel-body button, .tm-panel-body a')?.focus()
+}
 
 function save() {
   try { localStorage.setItem(TACMAP_PREFS, JSON.stringify(prefsToSave({ layers: enabled.value, levels: levelsOn.value, grid: showGrid.value, wheel: wheelZoom.value, collapsed: collapsed.value, hideUsed: hideUsed.value }))) } catch { /* The map works without storage. */ }
@@ -966,12 +958,12 @@ function resize() {
     lastHeight = box.height
     if (!changed) return
     const untouched = Math.abs(map.getZoom() - fitZoom) < 0.05
+    const center = workspace ? map.getCenter() : null
     map.invalidateSize({ pan: false, animate: false })
     measure()
-    // Opening full screen frames the selection again once the new size has applied.
-    if ((first || reframe) && selected.value) { fromMap = false; frameSelection() }
+    if (first && selected.value) { fromMap = false; frameSelection() }
     else if (first || untouched) map.fitBounds(imageBounds(), { padding: [8, 8], animate: false })
-    reframe = false
+    else if (center) map.setView(center, map.getZoom(), { animate: false })
     updateZoom()
     if (regroup() || fanKey()) renderSites()
   })
@@ -989,20 +981,21 @@ function onZoomEnd() {
   if (regroup() || fanKey()) renderSites()
 }
 function onMapClick() {
-  if (inlineTouch.value) { openFull(); return }
   if (layersOpen.value) { layersOpen.value = false; return }
+  if (workspace && narrow.value && panelOpen.value && !inSheet.value) hideWorkspacePanel(false)
   if (fanKey()) closeFan()
 }
 function preserveBrowserZoom(event: WheelEvent) { if (event.ctrlKey || event.metaKey) event.stopImmediatePropagation() }
 function motionChanged(event: MediaQueryListEvent) { reducedMotion = event.matches; if (map) map.options.inertia = !reducedMotion }
-function pointerChanged(event: MediaQueryListEvent) { touch.value = event.matches; applyGestures(); renderAll() }
+function pointerChanged(event: MediaQueryListEvent) { touch.value = event.matches; measureNarrow(); applyGestures(); renderAll() }
 function measureNarrow() {
-  const width = full.value ? window.innerWidth : rootRef.value?.getBoundingClientRect().width || 0
-  const next = sheetWidth(width)
+  const width = rootRef.value?.getBoundingClientRect().width || 0
+  const next = width > 0 && (width < 736 || (workspace && touch.value && shortLandscape()))
   if (next !== narrow.value) { narrow.value = next; nextTick(applyGestures) }
 }
 
 watch(selectedId, () => {
+  if (workspace && selected.value) showWorkspacePanel('results', true)
   if (selectedId.value !== ownPick) revealSelection()
   ownPick = null
   activeStop.value = 0
@@ -1013,10 +1006,17 @@ watch(selectedId, () => {
   // The card opens at the top of the panel, so bring the panel back up to it.
   if (selected.value && panelRef.value) panelRef.value.scrollTop = 0
   renderAll()
-  // Frame once the sheet has settled to its new height, so the spot stays clear of it.
+  // Wait for the side panel or phone card to move before framing the selected spot.
   const viaMap = fromMap
   fromMap = false
-  if (inSheet.value) nextTick(() => requestAnimationFrame(() => { fromMap = viaMap; frameSelection(); fromMap = false }))
+  if (workspace) nextTick(() => requestAnimationFrame(() => {
+    if (!map || disposed) return
+    map.invalidateSize({ pan: false, animate: false })
+    measure()
+    fromMap = viaMap
+    frameSelection()
+    fromMap = false
+  }))
   else { fromMap = viaMap; frameSelection(); fromMap = false }
   if (selectedId.value && !selected.value) select('')
   // An old link to a renamed site moves to its current id.
@@ -1040,19 +1040,14 @@ watch(query, () => {
     renderRoutes()
     if (search.value.square && map && !roomFocus.value) map.fitBounds(squareBounds(search.value.square), { ...framePad(), maxZoom: fitZoom + 1.25, ...animate() })
   }, 120)
-  if (query.value.trim()) { panelGroup.value = null; listLayer.value = '' }
+  if (query.value.trim()) {
+    panelGroup.value = null
+    listLayer.value = ''
+    if (workspace) showWorkspacePanel('results')
+  }
 })
 watch(showGrid, () => { renderGrid(); save() })
 watch(wheelZoom, () => { applyGestures(); save() })
-// Back (or any navigation) off #full closes full screen and keeps what was picked inside it.
-watch(() => [route.hash, route.query] as const, ([hash], [oldHash, oldQuery]) => {
-  if (!full.value || hash === '#full') return
-  pushedFull = false
-  if (!keepQuery && oldHash === '#full') keepQuery = { ...oldQuery }
-  finishFull()
-})
-watch([sheet, full], () => nextTick(resize))
-
 onMounted(async () => {
   await nextTick()
   if (disposed || !canvasRef.value) return
@@ -1063,18 +1058,27 @@ onMounted(async () => {
   pointerQuery = window.matchMedia('(pointer: coarse)')
   touch.value = pointerQuery.matches
   pointerQuery.addEventListener('change', pointerChanged)
-  // A page opened at #full does not open the full-screen map by itself.
-  if (route.hash === '#full') router.replace({ query: route.query, hash: '#map' })
+  // Old overlay links still land on the same inline map and selected pin.
+  if (!workspace && route.hash === '#full') router.replace({ query: route.query, hash: '#map' })
   revealSelection()
   showForVisit(linkedLayer.value)
   // A link to a site opens its group's fan, as picking it does.
   fanMember.value = roomFocus.value ? '' : selectedReport.value?.id || ''
   measureNarrow()
+  if (workspace) {
+    if (selected.value || linkedLayer.value) showWorkspacePanel('results', true)
+    else if (!narrow.value) showWorkspacePanel('filters')
+    // Leaflet needs the final docked canvas size on its first render.
+    await nextTick()
+    if (disposed || !canvasRef.value) return
+  }
   sizeObserver = new ResizeObserver(measureNarrow)
   sizeObserver.observe(rootRef.value!)
   window.addEventListener('keydown', onSlash, { capture: true })
-  sheetObserver = new ResizeObserver(() => rootRef.value?.style.setProperty('--tm-sheet-h', `${panelRef.value?.offsetHeight || 0}px`))
-  if (panelRef.value) sheetObserver.observe(panelRef.value)
+  if (workspace && panelRef.value) {
+    sheetObserver = new ResizeObserver(() => rootRef.value?.style.setProperty('--tm-sheet-h', `${panelRef.value?.offsetHeight || 0}px`))
+    sheetObserver.observe(panelRef.value)
+  }
   try {
     canvasRef.value.addEventListener('wheel', preserveBrowserZoom, { capture: true, passive: true })
     // As in InteractiveMap: no zoom animation, so a route change cannot leave
@@ -1117,7 +1121,6 @@ onBeforeUnmount(() => {
   pointerQuery?.removeEventListener('change', pointerChanged)
   window.removeEventListener('keydown', onSlash, { capture: true })
   sheetObserver?.disconnect()
-  document.documentElement.classList.remove('tm-locked')
   canvasRef.value?.removeEventListener('wheel', preserveBrowserZoom, true)
   map?.stop()
   overlay?.off('load error')
@@ -1135,25 +1138,23 @@ const PRECISION_HELP = [
 </script>
 
 <template>
-  <div v-if="full && placeholder" class="tm-placeholder" :style="{ height: `${placeholder}px` }" aria-hidden="true" />
   <div
     ref="rootRef" class="tm"
-    :class="{ 'tm--full': full, 'tm--threat': view === 'threat', 'tm--sheet': inSheet, [`tm--sheet-${sheet}`]: inSheet, 'tm--touch': touch, 'tm--narrow': narrow, 'has-pick': !!selected }"
-    :role="full ? 'dialog' : undefined" :aria-modal="full ? 'true' : undefined" :aria-label="full ? 'Hajin Tac-Map, full screen' : undefined"
+    :class="{ 'tm--workspace': workspace, 'tm--panel-open': workspace && panelOpen, 'tm--threat': view === 'threat', 'tm--sheet': inSheet, 'tm--touch': touch, 'tm--narrow': narrow }"
     @keydown="onRootKey" @focusout="onFocusOut"
   >
-    <Teleport defer to="#tm-sheet-tools" :disabled="!inSheet">
+    <Teleport defer to="#tm-workspace-tools" :disabled="!workspace">
       <div class="tm-tools">
         <label class="tm-search">
           <span class="sr-only">Search the Tac-Map</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15z M16 16l5 5" /></svg>
-          <input ref="searchRef" v-model="query" type="search" placeholder="Search keys, bosses, exfils, places or a square (H6)" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @focus="inSheet && (sheet = 'full')" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
+          <input ref="searchRef" v-model="query" type="search" placeholder="Search keys, bosses, exfils, places or a square (H6)" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" @keydown.enter.prevent="searchRows[0] && pick(searchRows[0].id)">
         </label>
-        <div v-if="!roomFocus" class="tm-quick" role="group" aria-label="Quick finds">
+        <div v-if="!roomFocus && (!workspace || panelTab === 'filters')" class="tm-quick" role="group" aria-label="Quick finds">
           <button v-for="find in quickFinds" :key="find.id" type="button" class="tm-q" :data-find="find.id" :disabled="view === 'threat'" :style="{ '--tm-c': layerColor(find.layers[0]!) }" :aria-pressed="focus === find.id" :title="find.id === 'mine' ? 'Rooms for the keys you marked held' : `Show only ${find.label.toLowerCase()} for now`" @click="toggleFocus(find.id)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[find.id === 'mine' ? 'held' : find.layers[0]!]" /></svg>{{ find.label }}<span class="dmz-mono">{{ find.count }}</span>
           </button>
-          <button ref="layersButtonRef" type="button" class="tm-q tm-q--layers" aria-controls="tm-layers" :aria-expanded="layersOpen" @click="toggleLayers">
+          <button v-if="!workspace" ref="layersButtonRef" type="button" class="tm-q tm-q--layers" aria-controls="tm-layers" :aria-expanded="layersOpen" @click="toggleLayers">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5l-9 5l-9-5zM3 13l9 5l9-5" /></svg>{{ view === 'threat' ? 'Levels' : 'Layers' }}<span class="dmz-mono">{{ view === 'threat' ? levelsOn.length : shown.length }}</span>
           </button>
         </div>
@@ -1174,12 +1175,16 @@ const PRECISION_HELP = [
         <div class="tm-frame">
           <div ref="canvasRef" class="tm-canvas" data-detail="far" role="region" :aria-label="inlineTouch ? 'Hajin Tac-Map. Open the full map to pan and zoom.' : 'Hajin Tac-Map. Arrow keys pan, plus and minus zoom.'" :inert="imageError || mapError" />
           <div class="tm-hud">
-            <button v-if="full" ref="closeFullRef" type="button" class="tm-hud-btn" aria-label="Close the full-screen map" @click="closeFull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg><span>Close</span></button>
+            <NuxtLink v-if="workspace" :to="guideLocation" class="tm-hud-btn tm-back" aria-label="Back to the Hajin guide">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7l-7 7 7 7" /></svg><span>Back</span>
+            </NuxtLink>
             <div class="tm-view" role="group" aria-label="Map view">
               <button type="button" :aria-pressed="view === 'map'" @click="setView('map')">Map</button>
               <button type="button" :aria-pressed="view === 'threat'" @click="setView('threat')">Threat</button>
             </div>
-            <button v-if="inSheet" ref="hudLayersRef" type="button" class="tm-hud-btn" aria-controls="tm-layers" :aria-expanded="layersOpen" @click="toggleLayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5l-9 5l-9-5zM3 13l9 5l9-5" /></svg><span>Layers</span></button>
+            <button v-if="workspace" ref="workspaceFiltersRef" type="button" class="tm-hud-btn tm-workspace-filters" aria-controls="tm-workspace-layers" :aria-expanded="panelOpen && panelTab === 'filters'" @click="toggleWorkspaceFilters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" /></svg><span>Filters</span>
+            </button>
             <span v-if="cursor && !touch" class="tm-cursor dmz-mono" aria-hidden="true">Square {{ cursor }}</span>
           </div>
           <div v-if="roomFocus" class="tm-only">
@@ -1195,15 +1200,21 @@ const PRECISION_HELP = [
             <button type="button" aria-label="Zoom out" title="Zoom out" :disabled="!ready || atMin" @click="zoomBy(-0.5)">−</button>
             <button type="button" aria-label="Fit the whole map" title="Fit map" :disabled="!ready" @click="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></button>
             <button type="button" aria-label="Grid squares" title="Grid squares" :aria-pressed="showGrid" @click="showGrid = !showGrid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" /></svg></button>
-            <button v-if="!full" ref="fullButtonRef" type="button" aria-label="Full screen" title="Full screen" @click="openFull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg></button>
+            <NuxtLink v-if="!workspace && !inlineTouch" :to="workspaceLocation" target="_blank" rel="noopener" aria-label="Open full map in a new tab" title="Open full map (new tab)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+            </NuxtLink>
           </div>
-          <button v-if="inlineTouch" type="button" class="tm-open-full" @click="openFull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>Open full map</button>
-          <div v-if="layersOpen" id="tm-layers" class="tm-layers-panel" @keydown.esc.stop.prevent="closeLayers">
-            <DmzTacmapLayers
-              ref="layersRef" :view="view" :shown="shown" :collapsed="collapsed" :levels="levelsOn" :counts="counts" :level-counts="levelCounts" :grid="showGrid" :wheel="wheelZoom" :touch="touch"
-              @toggle="toggleLayer" @section="setSection" @fold="fold" @list="listFromPanel" @defaults="resetLayers" @level="toggleLevel" @all-levels="levelsOn = [...threatLevels]" @grid="showGrid = $event" @wheel="wheelZoom = $event" @close="closeLayers"
-            />
-          </div>
+          <NuxtLink v-if="inlineTouch" :to="workspaceLocation" target="_blank" rel="noopener" class="tm-open-full" aria-label="Open full map in a new tab">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>Open full map
+          </NuxtLink>
+          <Teleport defer to="#tm-workspace-layers" :disabled="!workspace">
+            <div v-if="workspace || layersOpen" id="tm-layers" :class="{ 'tm-layers-panel': !workspace }">
+              <DmzTacmapLayers
+                ref="layersRef" :view="view" :shown="shown" :collapsed="collapsed" :levels="levelsOn" :counts="counts" :level-counts="levelCounts" :grid="showGrid" :wheel="wheelZoom" :touch="touch" :embedded="workspace"
+                @toggle="toggleLayer" @section="setSection" @fold="fold" @list="listFromPanel" @defaults="resetLayers" @level="toggleLevel" @all-levels="levelsOn = [...threatLevels]" @grid="showGrid = $event" @wheel="wheelZoom = $event" @close="closeLayers"
+              />
+            </div>
+          </Teleport>
           <div v-if="imageError || mapError" class="tm-error" role="status">
             <strong>{{ mapError ? 'The map viewer could not open.' : 'The map image could not load.' }}</strong>
             <span>The list beside the map still works.</span>
@@ -1211,7 +1222,7 @@ const PRECISION_HELP = [
           </div>
           <p v-else-if="imageLoading" class="tm-loading dmz-mono" role="status">Loading Tac-Map…</p>
         </div>
-        <div v-if="!full && !roomFocus" class="tm-legend">
+        <div v-if="!workspace && !roomFocus" class="tm-legend">
           <template v-if="view === 'threat'">
             <span class="tm-legend-edge"><i aria-hidden="true" />Rated higher inside, spot not mapped</span>
             <span class="tm-legend-none"><i aria-hidden="true" />No official rating</span>
@@ -1222,20 +1233,33 @@ const PRECISION_HELP = [
             <span v-if="shown.includes('route')" class="tm-legend-route"><i aria-hidden="true" />Route from a video</span>
           </template>
         </div>
-        <p v-if="view === 'threat' && !full" class="tm-legend-note">Zones are approximate. Activision rates each part of a location but draws no borders, so the ground near each rated place takes its rating, and the nearer place wins where two meet.</p>
+        <p v-if="view === 'threat' && !workspace" class="tm-legend-note">Zones are approximate. Activision rates each part of a location but draws no borders, so the ground near each rated place takes its rating, and the nearer place wins where two meet.</p>
       </div>
 
-      <aside id="tm-panel" ref="panelRef" class="tm-panel" aria-label="Tac-Map list and details" tabindex="-1">
-        <div v-show="inSheet" class="tm-sheet-top">
-          <button type="button" class="tm-handle" :aria-expanded="sheet === 'full'" aria-controls="tm-panel" @click="toggleSheet"><i aria-hidden="true" />{{ sheet === 'full' ? 'Show less' : 'Show more' }}</button>
-          <div id="tm-sheet-tools" />
-        </div>
-        <div class="tm-panel-body">
+      <aside id="tm-panel" v-show="!workspace || panelOpen" ref="panelRef" class="tm-panel" :aria-label="workspace ? 'Tac-Map filters and results' : 'Tac-Map list and details'" tabindex="-1">
+        <header v-if="workspace" v-show="!inSheet" class="tm-workspace-head">
+          <div class="tm-workspace-heading">
+            <div>
+              <p class="dmz-mono">HAJIN · TAC-MAP</p>
+              <h2>Map controls</h2>
+            </div>
+            <button type="button" class="tm-hud-btn tm-workspace-hide" @click="hideWorkspacePanel()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>Hide<span class="sr-only"> map panel</span>
+            </button>
+          </div>
+          <div class="tm-seg tm-workspace-seg" role="group" aria-label="Map panel view">
+            <button type="button" :aria-pressed="panelTab === 'filters'" @click="showWorkspacePanel('filters')">Filters</button>
+            <button type="button" :aria-pressed="panelTab === 'results'" @click="showWorkspacePanel('results')">Results</button>
+          </div>
+          <div id="tm-workspace-tools" />
+        </header>
+        <div v-if="workspace" v-show="panelTab === 'filters'" id="tm-workspace-layers" />
+        <div v-show="!workspace || panelTab === 'results'" class="tm-panel-body">
           <DmzTacmapCard
-            v-if="selected" :id="selected" ref="cardRef" :view="view" :compact="inSheet && sheet === 'peek'" :copied="copyMessage" :active-stop="activeStop"
+            v-if="selected" :id="selected" ref="cardRef" :view="view" :compact="inSheet" :copied="copyMessage" :active-stop="activeStop"
             @close="close" @select="pick" @zoom="zoomTo" @area="showArea" @copy="copyLink" @more="showMore" @stop="focusStop"
           />
-          <template v-if="!roomFocus && !(inSheet && sheet === 'peek' && selected)">
+          <template v-if="!roomFocus && !inSheet">
             <template v-if="view === 'threat' && !searching">
               <div class="tm-results-head"><h3 class="dmz-mono">Threat by part</h3><span class="dmz-mono">{{ threatGroups.reduce((sum, group) => sum + group.parts.length, 0) }}</span></div>
               <p v-if="!threatGroups.length" class="tm-empty">Every threat level is switched off. Turn one on under Levels.</p>
@@ -1366,7 +1390,7 @@ const PRECISION_HELP = [
     </div>
     <p class="sr-only" aria-live="polite">{{ announcement }}</p>
 
-    <details v-if="!full" class="tm-credits">
+    <details v-if="!workspace" class="tm-credits">
       <summary>Map sources and credits</summary>
       <ul>
         <li v-for="source in hajinMap.sources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<span class="sr-only"> (opens in a new tab)</span></a> · {{ source.note }}</li>
@@ -1418,9 +1442,9 @@ const PRECISION_HELP = [
 .tm-canvas { width: 100%; height: clamp(26rem, 72svh, 44rem); background: #0b0d0c; outline: none; }
 .tm-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--dz-ink); }
 .tm-controls { position: absolute; z-index: 800; top: 0.75rem; right: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }
-.tm-controls button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--dz-line-strong); border-radius: 10px; background: rgba(11, 13, 12, 0.82); color: var(--dz-ink); font: inherit; font-size: 1.375rem; line-height: 1; cursor: pointer; }
-.tm-controls button svg { width: 1.25rem; height: 1.25rem; }
-.tm-controls button:hover:not(:disabled) { background: rgba(40, 46, 44, 0.92); }
+.tm-controls :is(button, a) { display: grid; text-decoration: none; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--dz-line-strong); border-radius: 10px; background: rgba(11, 13, 12, 0.82); color: var(--dz-ink); font: inherit; font-size: 1.375rem; line-height: 1; cursor: pointer; }
+.tm-controls :is(button, a) svg { width: 1.25rem; height: 1.25rem; }
+.tm-controls :is(button, a):hover:not(:disabled) { background: rgba(40, 46, 44, 0.92); }
 .tm-controls button:disabled { opacity: 0.4; cursor: default; }
 .tm-controls button[aria-pressed='true'] { border-color: var(--dz-teal); color: var(--dz-teal); }
 .tm-hud { position: absolute; z-index: 800; top: 0.75rem; left: 0.75rem; right: 4.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; pointer-events: none; }
@@ -1438,8 +1462,9 @@ const PRECISION_HELP = [
 .tm-only button:hover { background: rgba(233, 230, 214, 0.12); }
 .tm-only svg { width: 1rem; height: 1rem; }
 .tm-open-full { position: absolute; z-index: 810; left: 0.75rem; bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.125rem; border: 0; border-radius: 999px; background: var(--dz-ink); color: var(--dz-bg); font: inherit; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 2px 10px #000a; cursor: pointer; }
+.dmz .tm-open-full, .dmz .tm-open-full:hover { color: var(--dz-bg); text-decoration: none; }
 .tm-open-full svg { width: 1.1rem; height: 1.1rem; }
-.tm--touch.tm--narrow:not(.tm--full) .tm-only { bottom: 4.5rem; }
+.tm--touch.tm--narrow:not(.tm--workspace) .tm-only { bottom: 4.5rem; }
 .tm-layers-panel { position: absolute; z-index: 850; top: 0.5rem; right: 4rem; width: min(23rem, calc(100% - 4.75rem)); max-height: calc(100% - 1rem); overflow: auto; border: 1px solid var(--dz-line-strong); border-radius: 14px; background: rgba(20, 24, 23, 0.98); box-shadow: 0 8px 28px #000b; scrollbar-width: thin; }
 .tm-loading { position: absolute; z-index: 700; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 0.5rem 0.875rem; background: rgba(11, 13, 12, 0.85); border: 1px solid var(--dz-line); font-size: 0.75rem !important; letter-spacing: 0.1em; text-transform: uppercase; }
 .tm-error { position: absolute; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.625rem; padding: 2rem; background: #111413; text-align: center; }
@@ -1460,7 +1485,6 @@ const PRECISION_HELP = [
 
 /* Panel: the card on top, then the list. */
 .tm-panel { min-width: 0; max-height: calc(clamp(26rem, 72svh, 44rem) + 0.5rem); overflow: auto; border: 1px solid var(--dz-line); border-radius: 18px; background: rgba(20, 24, 23, 0.82); outline: none; scrollbar-width: thin; scrollbar-color: var(--dz-line-strong) transparent; }
-.tm-sheet-top { display: none; }
 .tm-results-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.875rem 1.125rem 0.375rem; }
 .tm-results-head h3 { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dz-teal); }
 .tm-results-head span { font-size: 0.75rem; color: var(--dz-muted); }
@@ -1499,14 +1523,6 @@ span.tm-group-btn { cursor: default; }
 .tm-credits p { max-width: 46rem; font-size: 0.875rem !important; color: var(--dz-muted) !important; }
 .tm-credits a { color: var(--dz-ink); text-underline-offset: 0.2em; }
 .tm :is(button, input, a, summary):focus-visible { outline: 2px solid var(--dz-ink); outline-offset: 2px; }
-
-/* Full screen: the map fills the window, the panel on the right. */
-.tm--full { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem; padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); background: var(--dz-bg); overscroll-behavior: contain; }
-.tm--full .tm-tools { margin: 0; }
-.tm--full .tm-work { min-height: 0; grid-template-columns: minmax(0, 1fr) 22rem; align-items: stretch; }
-.tm--full .tm-stage, .tm--full .tm-frame { height: 100%; }
-.tm--full .tm-canvas { height: 100%; }
-.tm--full .tm-panel { max-height: none; height: 100%; }
 
 /* Leaflet content */
 .tm :deep(.leaflet-container) { background: #0b0d0c; font: inherit; }
@@ -1625,49 +1641,50 @@ span.tm-group-btn { cursor: default; }
   .tm-legend { font-size: 0.8rem; gap: 0.375rem 1rem; }
   .tm :deep([data-detail='far'] .tm-level:not(.is-inside)) { display: none; }
 }
-/* Inline on a phone the map does not take drags, so the page scrolls past it. */
-.tm--touch.tm--narrow:not(.tm--full) .tm-canvas { touch-action: pan-y; }
+/* Inline touch scrolling never takes map drags; the map-only tab does. */
+.tm--touch.tm--narrow:not(.tm--workspace) .tm-canvas { touch-action: pan-y; }
 
-/* Full screen on a phone: the map fills the window and the panel is a sheet. */
-.tm--sheet { display: block; padding: 0; }
-.tm--sheet .tm-work { display: block; height: 100%; }
-.tm--sheet .tm-stage { position: absolute; inset: 0; }
-.tm--sheet .tm-frame { height: 100%; border: 0; border-radius: 0; }
-.tm--sheet .tm-hud { top: max(0.5rem, env(safe-area-inset-top)); left: 0.5rem; right: 0.5rem; }
-.tm--sheet .tm-controls { top: auto; bottom: calc(var(--tm-sheet-h, 11rem) + 0.75rem); right: max(0.5rem, env(safe-area-inset-right)); }
-.tm--sheet-peek.has-pick .tm-controls { flex-direction: row; }
-.tm--sheet-full .tm-controls { display: none; }
-.tm--sheet .tm-controls button { width: 3rem; height: 3rem; }
-.tm--sheet .tm-hud-btn, .tm--sheet .tm-view button { min-height: 3rem; }
-.tm--sheet .tm-only { top: calc(max(0.5rem, env(safe-area-inset-top)) + 3.75rem); bottom: auto; }
-.tm--sheet .tm-layers-panel { z-index: 1100; }
-.tm--sheet .tm-panel { position: absolute; z-index: 1050; left: 0; right: 0; bottom: 0; height: calc(11rem + env(safe-area-inset-bottom)); max-height: none; padding-bottom: env(safe-area-inset-bottom); border: 1px solid var(--dz-line-strong); border-bottom: 0; border-radius: 18px 18px 0 0; background: rgba(20, 24, 23, 0.97); box-shadow: 0 -6px 24px #0009; }
-.tm--sheet-full .tm-panel { height: calc(100dvh - 4.5rem); }
-.tm--sheet-peek.has-pick .tm-panel { height: auto; max-height: min(34rem, calc(100dvh - 4.5rem)); }
-.tm--sheet-peek.has-pick .tm-quick, .tm--sheet-peek.has-pick .tm-visit { display: none; }
-.tm--sheet .tm-sheet-top { position: sticky; top: 0; z-index: 2; display: grid; gap: 0.375rem; padding: 0 0.75rem 0.5rem; background: rgba(20, 24, 23, 0.98); }
-.tm--sheet .tm-tools { margin: 0; gap: 0.5rem; }
-.tm--sheet .tm-search { min-height: 2.75rem; }
-.tm-handle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.75rem; border: 0; background: none; color: var(--dz-muted); font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-.tm-handle i { display: block; width: 2.5rem; height: 4px; border-radius: 2px; background: var(--dz-line-strong); }
-@media (max-height: 30rem) and (orientation: landscape) {
-  .tm--sheet .tm-stage { right: 20rem; }
-  .tm--sheet .tm-panel, .tm--sheet-full .tm-panel { top: 0; left: auto; width: 20rem; height: 100%; border-radius: 0; border-left: 1px solid var(--dz-line-strong); }
-  .tm--sheet .tm-handle { display: none; }
-  .tm--sheet .tm-controls, .tm--sheet-peek.has-pick .tm-controls { top: 0.75rem; bottom: auto; flex-direction: column; }
-  .tm--sheet-full .tm-controls { display: flex; }
-}
+/* The dedicated tab uses the browser viewport, not the Fullscreen API. */
+.tm--workspace { height: 100%; overflow: hidden; overscroll-behavior: contain; }
+.tm--workspace .tm-work { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; align-items: stretch; }
+.tm--workspace.tm--panel-open:not(.tm--narrow) .tm-work { grid-template-columns: minmax(0, 1fr) clamp(18rem, 26vw, 23rem); }
+.tm--workspace .tm-stage, .tm--workspace .tm-canvas { height: 100%; }
+.tm--workspace .tm-frame { height: 100%; border: 0; border-radius: 0; }
+.tm--workspace .tm-hud { top: max(0.625rem, env(safe-area-inset-top)); left: max(0.625rem, env(safe-area-inset-left)); right: calc(3.75rem + env(safe-area-inset-right)); }
+.tm--workspace .tm-controls { top: max(0.625rem, env(safe-area-inset-top)); right: max(0.625rem, env(safe-area-inset-right)); }
+.tm--workspace .tm-only { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.tm--workspace .tm-error { z-index: 770; }
+.tm-back { text-decoration: none; }
+.tm--workspace .tm-panel { height: 100%; max-height: none; border: 0; border-left: 1px solid var(--dz-line); border-radius: 0; background: #151a18; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+.tm-workspace-head { position: sticky; top: 0; z-index: 2; display: grid; gap: 0.625rem; padding: max(0.875rem, env(safe-area-inset-top)) 0.875rem 0.875rem; border-bottom: 1px solid var(--dz-line); background: #191f1c; }
+.tm-workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.tm-workspace-heading p { color: var(--dz-teal); font-size: 0.65rem; letter-spacing: 0.1em; }
+.tm-workspace-heading h2 { margin: 0; color: var(--dz-ink); font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+.tm-workspace-hide { flex: none; }
+.tm-workspace-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tm-workspace-seg button { min-height: 2.75rem; }
+.tm--workspace .tm-tools { margin: 0; gap: 0.5rem; }
+.tm--workspace .tm-search { padding: 0 0.75rem; }
+.tm--workspace .tm-search input { font-size: 1rem; }
+.tm--workspace .tm-quick { flex-wrap: wrap; margin: 0; padding: 0; }
+.tm--workspace .tm-q { padding-inline: 0.625rem; }
+.tm--workspace .tm-list { max-height: none; overflow: visible; }
+
+/* At narrow widths the filters come from the side without shrinking the map. */
+.tm--workspace.tm--narrow .tm-panel { position: absolute; z-index: 905; inset-block: 0; right: 0; width: min(22rem, calc(100% - 3rem)); padding-right: env(safe-area-inset-right); box-shadow: -8px 0 28px #0009; }
+.tm--workspace.tm--narrow .tm-hud-btn { min-height: 2.75rem; padding-inline: 0.625rem; }
+.tm--workspace.tm--narrow .tm-view button { padding-inline: 0.625rem; }
+@media (max-height: 28rem) { .tm-workspace-head { position: relative; } }
+/* A picked location opens a compact bottom card instead, keeping the spot visible. */
+.tm--workspace.tm--sheet .tm-panel { inset: auto 0 0; width: 100%; height: auto; max-height: min(19rem, 46dvh); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); border: 0; border-top: 1px solid var(--dz-line-strong); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px #0009; }
+.tm--sheet .tm-controls { top: auto; bottom: calc(var(--tm-sheet-h, 0px) + 0.75rem); flex-direction: row; }
+.tm--sheet .tm-hud { right: max(0.625rem, env(safe-area-inset-right)); }
+.tm--workspace.tm--sheet .tm-only { top: calc(max(0.625rem, env(safe-area-inset-top)) + 3.75rem); bottom: auto; }
+
 /* Touch: every control is at least 44px tall. */
 @media (pointer: coarse) {
   .tm-text, .tm-seg button, .tm-group-btn, .tm-check { min-height: 2.75rem; }
   .tm-only button { width: 2.75rem; height: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) { .tm :deep(*) { transition: none !important; animation: none !important; } }
-</style>
-
-<style>
-/* Full screen keeps the page behind it still. */
-html.tm-locked, html.tm-locked body { overflow: hidden; overscroll-behavior: none; }
-/* The site's floating buttons would sit over the map, so they step aside until it closes. */
-html.tm-locked :is(.back-to-top, .settings-trigger, .sp-trigger, .dmz-dock, .dmz-rail) { visibility: hidden; }
 </style>

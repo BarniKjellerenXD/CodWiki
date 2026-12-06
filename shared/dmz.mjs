@@ -3,11 +3,22 @@
 // counts that were single-source or conflicting stay out until confirmed.
 
 export const DMZ_CHECKED = '24 Oct 2026'
+export const HAJIN_PAGE = '/dmz/hajin'
+export const HAJIN_MAP_WORKSPACE = '/dmz/hajin/map'
+
+// Carry the shareable map state between the guide and its map-only tab.
+// Viewport and unsaved interactions stay local to the individual map instance.
+export function hajinMapLocation(query = {}, { workspace = false } = {}) {
+  const state = Object.fromEntries(['pin', 'layer', 'view']
+    .filter(key => typeof query[key] === 'string' && query[key])
+    .map(key => [key, query[key]]))
+  return { path: workspace ? HAJIN_MAP_WORKSPACE : HAJIN_PAGE, query: state, hash: workspace ? '' : '#map' }
+}
 
 // Station icons are 24×24 stroke paths drawn for CodWiki.
 export const dmzStations = [
   {
-    id: 'deploy', label: 'Deploy', short: 'Map', title: 'Hajin Exclusion Zone', route: '/dmz/hajin',
+    id: 'deploy', label: 'Deploy', short: 'Map', title: 'Hajin Exclusion Zone', route: HAJIN_PAGE,
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
     desc: 'The Hajin Tac-Map: 13 major locations rated Low to Extreme, the official service markers, and the key rooms, bosses, exfils and mission spots players report, each drawn where sources put it.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
@@ -103,7 +114,7 @@ export const dmzPages = [
     description: 'Modern Warfare 4 DMZ companion: Hajin Exclusion Zone points of interest, DMZ Orders and key trackers, and a briefing on how the mode works.',
   },
   {
-    path: '/dmz/hajin', name: 'Hajin Exclusion Zone',
+    path: HAJIN_PAGE, name: 'Hajin Exclusion Zone',
     title: 'Hajin Interactive Map — MW4 DMZ — CodWiki',
     description: 'Interactive Hajin Tac-Map for Modern Warfare 4 DMZ: all 13 major locations with threat ratings, police stations, clinics, UAV and Lieutenant towers, plus reported key rooms, bosses and exfils.',
   },

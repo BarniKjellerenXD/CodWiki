@@ -14,6 +14,7 @@ const props = defineProps<{
   grid: boolean
   wheel: boolean
   touch: boolean
+  embedded?: boolean
 }>()
 const emit = defineEmits<{
   toggle: [id: string]
@@ -37,10 +38,10 @@ defineExpose({ focus: () => headRef.value?.focus() })
 </script>
 
 <template>
-  <div class="tl" role="group" :aria-label="view === 'threat' ? 'Threat levels' : 'Map layers'">
+  <div class="tl" :class="{ 'tl--embedded': embedded }" role="group" :aria-label="view === 'threat' ? 'Threat levels' : 'Map layers'">
     <div class="tl-head">
       <h3 ref="headRef" tabindex="-1" class="dmz-mono">{{ view === 'threat' ? 'Threat levels' : 'Layers' }}</h3>
-      <button type="button" class="tl-done" @click="emit('close')">Done</button>
+      <button v-if="!embedded" type="button" class="tl-done" @click="emit('close')">Done</button>
     </div>
 
     <template v-if="view === 'threat'">
@@ -93,6 +94,7 @@ defineExpose({ focus: () => headRef.value?.focus() })
 .tl { display: grid; gap: 0.25rem; color: var(--dz-ink); }
 .tl svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.875rem 0.5rem; background: rgba(20, 24, 23, 0.98); }
+.tl--embedded .tl-head { position: static; background: none; }
 .tl-head h3 { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dz-teal); outline: none; }
 .tl-done { min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: none; color: var(--dz-ink); font: inherit; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 .tl-section { padding: 0 0.5rem; border-top: 1px solid var(--dz-line); }
