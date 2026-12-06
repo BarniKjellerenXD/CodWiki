@@ -171,7 +171,7 @@ test('layer sections and quick finds cover the layers', () => {
   assert.equal(new Set(listed).size, listed.length)
   for (const layer of hajinLayers) assert.ok(layer.section && layer.short, layer.id)
   const reported = new Set(hajinLayers.filter(layer => layer.group === 'Reported').map(layer => layer.id))
-  for (const find of QUICK_FINDS) for (const id of find.layers) assert.ok(reported.has(id), `${find.id}: ${id}`)
+  for (const find of QUICK_FINDS) for (const id of find.layers) assert.ok(find.pins ? hajinPins.some(pin => pin.layer === id) : reported.has(id), `${find.id}: ${id}`)
   const all = new Set(hajinLayers.map(layer => layer.id))
   for (const id of LEGACY_LAYERS) assert.ok(all.has(id), id)
 })

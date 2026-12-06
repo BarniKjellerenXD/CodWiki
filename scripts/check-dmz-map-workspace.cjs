@@ -18,6 +18,52 @@ async function ready(page) {
   await page.waitForFunction(() => document.querySelector('.tm-canvas img.leaflet-image-layer')?.naturalWidth > 0)
 }
 
+async function credits(scope) {
+  const disclosure = scope.locator('details.tm-credits')
+  await disclosure.locator('summary').click()
+  for (const href of [
+    'https://www.callofduty.com/guides/modernwarfare4/dmz-maps/hajin',
+    'https://dmzmap.net/hajin',
+    'https://dmzhub.gg/maps/hajin',
+    'https://codcentral.net/blog/mw4-dmz-map/#every-bank-in-hajin',
+  ]) await disclosure.locator(`a[href="${href}"]`).waitFor()
+  await disclosure.locator('summary').click()
+}
+
+async function verifyBuildings(page) {
+  const pin = id => page.locator(`[data-pin="${id}"]`)
+  const bankChip = page.locator('[data-find="banks"]')
+  assert.match(await bankChip.innerText(), /Banks\s*6/)
+  await bankChip.click()
+  await pin('bank-wolves-stadium-north').waitFor({ state: 'attached' })
+  assert.equal(await page.locator('[data-pin^="bank-"]').count(), 5)
+  assert.equal(await pin('hanex-bank').locator('.tm-pin--bank').count(), 1)
+  assert.equal(await pin('hanex-branch-vault-songdo-wharf').count(), 0)
+  await pin('bank-wolves-stadium-north').press('Enter')
+  const card = page.getByRole('region', { name: 'Selected place' })
+  await card.getByRole('heading', { name: /north of wolves stadium/i }).waitFor()
+  assert.match(await card.innerText(), /Square G7/i)
+  assert.match(await card.innerText(), /building, not the vault door/i)
+  assert.equal(await card.locator('a[href="https://dmzhub.gg/maps/hajin"]').count(), 1)
+
+  // The old vault URL still works and never stacks a branch pin on the vault.
+  await page.goto(base + path + '?pin=hanex-branch-vault-songdo-wharf&layer=bank')
+  await ready(page)
+  const report = page.getByRole('region', { name: 'Selected site' })
+  await report.getByRole('heading', { name: /songdo wharf/i }).waitFor()
+  assert.match(await report.innerText(), /I7/)
+  assert.equal(await pin('bank-songdo-wharf-north').count(), 0)
+  await filters(page).click()
+  await credits(workspacePanel(page))
+  await page.locator('[data-find="fires"]').click()
+  await pin('fire-e4').waitFor({ state: 'attached' })
+  assert.equal(await page.locator('[data-pin^="fire-"]').count(), 6)
+  assert.match(await pin('fire-e4').getAttribute('aria-label'), /square E4/)
+  await page.locator('[data-find="clinics"]').click()
+  await pin('clinic-b7').waitFor({ state: 'attached' })
+  assert.equal(await page.locator('[data-pin^="clinic-"]').count(), 9)
+}
+
 async function mapGeometry(page, docked) {
   const size = await map(page).evaluate(el => {
     const rect = el.getBoundingClientRect()
@@ -84,8 +130,12 @@ async function run() {
     await back.click()
     await mapTab.waitForURL(/\/dmz\/hajin\?pin=the-citadel-secondary-control-room#map$/)
     await ready(mapTab)
+    await credits(mapTab)
+    await mapTab.goto(base + path)
+    await ready(mapTab)
+    await verifyBuildings(mapTab)
     await desktop.close()
-    console.log('Desktop: separate tab, dock and map fill, shared grid preference, Threat, search, and Back passed.')
+    console.log('Desktop: separate tab, dock and map fill, state, search, Back, Banks, Fire stations, Clinics, preserved vault links, and source credits passed.')
 
     for (const landscape of [false, true]) {
       const mobile = await browser.newContext({
@@ -108,6 +158,11 @@ async function run() {
       const drawer = await panel.boundingBox()
       assert.ok(drawer.x > 0 && drawer.width > 240, JSON.stringify(drawer))
       await mapGeometry(tab, false)
+      const bankChip = panel.locator('[data-find="banks"]')
+      assert.match(await bankChip.innerText(), /Banks\s*6/)
+      await bankChip.tap()
+      await tab.locator('[data-pin="bank-wolves-stadium-north"]').waitFor({ state: 'attached' })
+      await bankChip.tap()
       await search(tab).fill('security station')
       await search(tab).press('Enter')
       const card = tab.getByRole('region', { name: 'Selected site' })

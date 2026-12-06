@@ -157,8 +157,8 @@ const reportEntries = hajinReports.map(report => {
   }
 })
 const pinEntries = hajinPins.filter(pin => !pin.same).map(pin => ({
-  kind: 'pin', id: pin.id, item: pin, name: norm(PLACES.includes(pin.layer) ? pin.name : `${hajinLayer(pin.layer).one} ${placeName(pin.near)}`), named: '',
-  about: norm([hajinLayer(pin.layer).one, hajinLayer(pin.layer).label, pin.square, ...(pin.parts || []).map(([part]) => part), placeName(pin.near), placeName(pin.parent), ...aliasesOf(pin.id)].join(' ')), where: norm(pin.desc),
+  kind: 'pin', id: pin.id, item: pin, name: norm(PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${hajinLayer(pin.layer).one} ${placeName(pin.near)}`), named: '',
+  about: norm([hajinLayer(pin.layer).one, hajinLayer(pin.layer).label, pin.layer === 'bank' ? 'bank branch Hanex vault' : pin.id === 'hanex-bank' ? 'headquarters tower bank HQ' : '', pin.square, ...(pin.parts || []).map(([part]) => part), placeName(pin.near), placeName(pin.parent), ...aliasesOf(pin.id)].join(' ')), where: norm(pin.desc),
 }))
 const routeEntries = hajinRoutes.map(route => ({
   kind: 'route', id: route.id, item: route, name: norm(route.name), named: '',

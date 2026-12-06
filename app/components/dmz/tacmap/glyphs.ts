@@ -4,6 +4,7 @@ export const GLYPHS: Record<string, string> = {
   fortress: 'M4 21V7h3v3h3V7h4v3h3V7h3v14zM10 21v-5h4v5',
   area: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   compound: 'M5 5h14v14H5zM9 9h6v6H9z',
+  bank: 'M4 9l8-5 8 5H4m0 11h16M6 17v-5m6 5v-5m6 5v-5',
   police: 'M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6z',
   clinic: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
   fire: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-4.8c0 2 .8 3.3 2 3.8c-.4-3.4.3-6 .8-9z',
@@ -37,7 +38,7 @@ export const svg = (layer: string) => `<svg viewBox="0 0 24 24" aria-hidden="tru
 const REPORT = 'var(--dz-accent)'
 export const LAYER_COLOR: Record<string, string> = {
   poi: 'var(--dz-ink)', fortress: 'var(--dz-ink)', area: 'var(--dz-ink)', compound: '#b9c77e',
-  police: '#93bdf0', clinic: '#a9d98a', fire: '#f08b6c', gas: '#d8c47c', 'marine-gas': '#8fd3e3', ammo: '#cdbb98', uav: '#9fd8cf', 'lt-tower': '#e8a04f',
+  bank: '#75d2ac', police: '#93bdf0', clinic: '#a9d98a', fire: '#f08b6c', gas: '#d8c47c', 'marine-gas': '#8fd3e3', ammo: '#cdbb98', uav: '#9fd8cf', 'lt-tower': '#e8a04f',
   'key-room': REPORT, boss: REPORT, exfil: REPORT, sam: REPORT, 'mission-exit': REPORT, bounty: REPORT, station: REPORT, landmark: REPORT,
   loot: '#d79cff', route: '#ff7ac6', mission: '#f7f5ea', op: '#f0a35e', 'supply-drop': '#c7d98a', x01: '#ff7a8a',
 }

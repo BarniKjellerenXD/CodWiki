@@ -1,0 +1,54 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { hajinMap, hajinPin, hajinPins, hajinReport, pinHasLayer, resolvePinId, squareOf, toArt } from '../shared/dmz-map.mjs'
+import { distinctBankMarkers, hajinBankBranches, hajinBuildingSources, reviewedFireStations } from '../shared/dmz-map-buildings.mjs'
+import { searchMap } from '../shared/dmz-map-view.mjs'
+
+test('six reviewed fire stations retain the published IDs and gameplay squares', () => {
+  assert.deepEqual(hajinPins.filter(pin => pin.layer === 'fire').map(pin => pin.id).sort(), Object.keys(reviewedFireStations).sort())
+  for (const [id, evidence] of Object.entries(reviewedFireStations)) {
+    const pin = hajinPin(id)
+    assert.equal(resolvePinId(id), id)
+    assert.equal(pin.square, evidence.square)
+    assert.equal(pin.review.kind, 'repositioned')
+    assert.ok(pin.review.sources.every(id => hajinBuildingSources[id]?.url))
+  }
+  // The hand-drawn site grid and the game line disagree slightly at this roof.
+  const cheongun = hajinPin('fire-e4')
+  assert.equal(squareOf(cheongun.at), 'F4')
+  assert.equal(hajinReport('fire-station-storage-cheongun-village').square, 'E4')
+  assert.equal(hajinReport('fire-station-storage-southern-imjin-farmland').from, 'fire-d8')
+})
+
+test('the bank filter surfaces five distinct branches and the existing HQ', () => {
+  const banks = hajinPins.filter(pin => pinHasLayer(pin, 'bank'))
+  assert.equal(banks.length, 6)
+  assert.equal(banks.find(pin => pin.id === 'hanex-bank').layer, 'area')
+  assert.deepEqual(banks.filter(pin => pin.layer === 'bank').map(pin => pin.square).sort(), ['F4', 'G6', 'G7', 'G8', 'I7'])
+  const stationSearch = searchMap('branch north wolves').items
+  assert.ok(stationSearch.some(row => row.id === 'bank-wolves-stadium-north'))
+  for (const [id, data] of Object.entries(hajinBankBranches)) {
+    const pin = hajinPin(id)
+    assert.ok(toArt(pin.at).every((axis, i) => axis > 0 && axis < [hajinMap.width, hajinMap.height][i]))
+    assert.equal(pin.review.kind, 'reported')
+    assert.ok(data.sources.length >= 2)
+    for (const vaultId of data.vaults) {
+      const vault = hajinReport(resolvePinId(vaultId))
+      assert.equal(vault.id, vaultId)
+      assert.equal(vault.bank, id)
+      assert.deepEqual(vault.at, pin.at)
+      assert.equal(vault.precision, 'building')
+      assert.deepEqual(vault.squares, [pin.square])
+    }
+  }
+})
+test('overlapping bank and vault records do not produce stacked default markers', () => {
+  const rows = [
+    hajinReport('hanex-branch-vault-wolves-stadium'),
+    hajinReport('hanex-branch-bank-vault-wolves-stadium'),
+    hajinReport('hanex-branch-vault-songdo-wharf'),
+  ]
+  assert.equal(distinctBankMarkers(rows).length, 2)
+  assert.equal(distinctBankMarkers(rows, { banksVisible: true }).length, 0)
+  assert.deepEqual(distinctBankMarkers(rows, { banksVisible: true, selected: rows[1].id }), [rows[1]])
+})

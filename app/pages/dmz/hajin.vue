@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
-import { hajinPins, hajinReport, hajinReports, hajinRoutes, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
+import { hajinPins, hajinReport, hajinReports, hajinRoutes, hajinPublisherMarkerCount, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
 import { anySource, videoUrl } from '#shared/dmz-sightings.mjs'
 const route = useRoute()
 const icon = dmzStations.find(station => station.id === 'deploy')!.icon
@@ -12,7 +12,7 @@ const focusedRoom = computed(() => {
 const pad = (n: number) => String(n).padStart(2, '0')
 const pois = hajinPins.filter(pin => pin.layer === 'poi')
 const count = (layers: string[]) => hajinPins.filter(pin => layers.includes(pin.layer)).length
-const status = `${pois.length} major locations · ${hajinPins.length} official markers · ${hajinReports.length} reported sites · ${hajinRoutes.length} ${hajinRoutes.length === 1 ? 'route' : 'routes'}`
+const status = `${pois.length} major locations · ${hajinPublisherMarkerCount} publisher markers · ${hajinPins.length - hajinPublisherMarkerCount} additional buildings · ${hajinReports.length} reported sites · ${hajinRoutes.length} ${hajinRoutes.length === 1 ? 'route' : 'routes'}`
 const runs = hajinRoutes.map(run => ({ ...run, from: run.stops[0]!.square, to: run.stops.at(-1)!.square, videos: (run.videos || []).map(video => ({ label: anySource(video.id)?.label as string, href: videoUrl(video.id, video.at) as string })).filter(video => video.href) }))
 
 // A pin link on this page keeps the #map hash, so the router does not scroll; do it here.
@@ -36,9 +36,9 @@ function revealMap() {
       <details v-if="!focusedRoom" class="hz-how">
         <summary>How to read the map</summary>
         <ul>
-          <li>Round markers, diamonds and the place names come from Activision's own interactive map, so they sit where the game puts them.</li>
+          <li>Diamonds and most round markers come from Activision’s map. Dashed service icons flag buildings checked against gameplay. A bank icon locates the building, not a vault door.</li>
           <li>Rounded squares are sites that guides and players report: key rooms, bosses, exfils, SAM sites, loot and more. Each card says in words where the site is and how sure that spot is.</li>
-          <li>Quick finds above the map show only keys, bosses, exfils, SAM sites or loot for now. Layers sets what the map shows every time.</li>
+          <li>Quick finds temporarily show one category, including banks, fire stations or clinics. Layers sets what the map shows every time.</li>
           <li>Search a key card's square, such as H6, to list everything sources put in it. Mark keys held on a key room's card and My keys shows their rooms.</li>
           <li>Switch to Threat to see how dangerous each part of a location is. On a phone, open the full map to pan and zoom.</li>
         </ul>

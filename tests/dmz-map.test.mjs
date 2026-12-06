@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { hajinMap, hajinLayers, hajinPins, hajinPin, hajinReports, hajinRoutes, hajinThreatParts, hajinThreatSeeds, mapSources, routeStopLabel, threatLevels, toArt, squareOf, squareCentre, PRECISIONS, precisionOf, REPORT_SIDES, SIDE_STEPS } from '../shared/dmz-map.mjs'
+import { hajinMap, hajinLayers, hajinPublisherMarkerCount, hajinPins, hajinPin, hajinReports, hajinRoutes, hajinThreatParts, hajinThreatSeeds, mapSources, routeStopLabel, threatLevels, toArt, squareOf, squareCentre, PRECISIONS, precisionOf, REPORT_SIDES, SIDE_STEPS } from '../shared/dmz-map.mjs'
 import { anySource, videoUrl } from '../shared/dmz-sightings.mjs'
 import { zoneField, ownerAt, traceRegions } from '../shared/dmz-zones.mjs'
 import { dmzIntel } from '../shared/dmz-intel.mjs'
@@ -19,7 +19,10 @@ test('every marker lands on the art and in a grid square', () => {
     assert.ok(layers.has(pin.layer), pin.id)
     const [u, v] = toArt(pin.at)
     assert.ok(u > 0 && u < hajinMap.width && v > 0 && v < hajinMap.height, `${pin.id} at ${u},${v}`)
-    assert.equal(pin.square, squareOf(pin.at), pin.id)
+    if (pin.review) {
+      assert.equal(pin.square, pin.review.square, pin.id)
+      assert.ok(Math.hypot(u - pin.review.art[0], v - pin.review.art[1]) < 0.5, pin.id)
+    } else assert.equal(pin.square, squareOf(pin.at), pin.id)
     assert.match(pin.square, /^[A-J][1-9]$/, pin.id)
   }
   // The grid starts on the art; the art is cropped partway through row 9.
@@ -43,7 +46,7 @@ test('the grid matches squares read in game', () => {
 })
 
 test('official marker counts', () => {
-  const count = layer => hajinPins.filter(pin => pin.layer === layer).length
+  const count = layer => hajinPins.filter(pin => pin.layer === layer && pin.review?.kind !== 'reported').length
   assert.deepEqual(
     ['poi', 'fortress', 'area', 'compound', 'police', 'clinic', 'fire', 'gas', 'marine-gas', 'ammo', 'uav', 'lt-tower'].map(count),
     [13, 7, 22, 6, 5, 7, 6, 18, 6, 28, 14, 5],
@@ -51,7 +54,7 @@ test('official marker counts', () => {
   // The Deploy station quotes these numbers.
   const facts = dmzStations.find(station => station.id === 'deploy').facts.join(' ')
   assert.match(facts, new RegExp(`\\b${count('poi')} major locations`))
-  assert.match(facts, new RegExp(`\\b${hajinPins.length} official markers`))
+  assert.match(facts, new RegExp(`\\b${hajinPublisherMarkerCount} publisher markers`))
   assert.match(facts, new RegExp(`\\b${hajinReports.length} reported sites`))
 })
 
@@ -229,14 +232,15 @@ test('every reported site gets a drawn spot on the art, as precise as its source
     assert.ok(ids.has(report.precision), `${report.id} precision ${report.precision}`)
     const [u, v] = toArt(report.at)
     assert.ok(u > 0 && u < hajinMap.width && v > 0 && v < hajinMap.height, `${report.id} at ${report.at}`)
-    assert.equal(report.square, squareOf(report.at), report.id)
     const service = report.service && hajinPin(report.service)
+    assert.equal(report.square, report.precision === 'exact' && service?.review ? service.review.square : squareOf(report.at), report.id)
     if (report.service) {
       assert.ok(service && !PLACES.has(service.layer), `${report.id} service ${report.service}`)
       // The building sits in or beside the place the report names.
       assert.ok(!report.anchor || service.near === report.anchor || hajinPin(service.near)?.parent === report.anchor || hajinPin(report.anchor).parent === service.near || Math.hypot(service.at[0] - hajinPin(report.anchor).at[0], service.at[1] - hajinPin(report.anchor).at[1]) < 400, `${report.id}: ${report.service} is far from ${report.anchor}`)
     }
-    const base = service || hajinPin(report.anchor || '')
+    const bank = report.bank && hajinPin(report.bank)
+    const base = service || (bank?.layer === 'bank' ? bank : hajinPin(report.anchor || ''))
     const off = base ? Math.hypot(report.at[0] - base.at[0], report.at[1] - base.at[1]) : 0
     if (report.side) assert.ok(REPORT_SIDES.includes(report.side) && (!report.dist || report.dist in SIDE_STEPS), report.id)
     if (report.dist) assert.ok(report.side, `${report.id} has a distance and no side`)
@@ -250,6 +254,7 @@ test('every reported site gets a drawn spot on the art, as precise as its source
       assert.equal(report.precision, 'square', report.id)
       assert.deepEqual(report.at, squareCentre(report.squares[0]).map(Math.round), report.id)
     }
+    else if (bank?.layer === 'bank') assert.deepEqual([report.precision, off], ['building', 0], report.id)
     else if (['fortress', 'compound'].includes(hajinPin(report.anchor).layer)) assert.deepEqual([report.precision, off < 30], ['building', true], report.id)
     else {
       assert.equal(report.precision, 'place', report.id)
@@ -273,6 +278,6 @@ test('reported text reads as written for players', () => {
     }
     for (const id of [...report.sources, ...(report.context || [])]) assert.doesNotMatch(mapSources[id].url, SELLER, `${report.id} cites a seller`)
     // A fortress or compound pin claims the site is inside it; the words must not put it outside.
-    if (report.precision === 'building') assert.doesNotMatch(report.where, new RegExp(`\\b(${REPORT_SIDES.join('|')}) of ${hajinPin(report.anchor).name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), report.id)
+    if (report.precision === 'building' && !report.bank) assert.doesNotMatch(report.where, new RegExp(`\\b(${REPORT_SIDES.join('|')}) of ${hajinPin(report.anchor).name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), report.id)
   }
 })

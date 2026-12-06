@@ -9,7 +9,7 @@ import { GLYPHS, layerColor } from './glyphs'
 // The selected place, reported site or route on the Hajin Tac-Map. A reported
 // site says in words where it is and how sure that spot is; a key room can be
 // marked held or used for the key tracker. `compact` is the phone sheet's peek.
-interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[] }
+interface Pin { id: string, layer: string, name: string, at: [number, number], square: string, threat?: string, parts?: [string, string][], parent?: string, desc?: string, same?: string, near?: string, reports?: string[], intel?: string[], review?: { kind: string, sources: string[] } }
 interface Source { label: string, url?: string, type?: string }
 interface VideoRef { id: string, at?: string, why: string }
 
@@ -162,15 +162,17 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
       <span class="dmz-label dmz-mono">{{ layer.one }}</span>
       <button type="button" class="tc-text" @click="emit('close')">Close</button>
     </div>
-    <h3 ref="headingRef" tabindex="-1">{{ PLACES.includes(pin.layer) ? pin.name : `${layer.one} near ${placeName(pin.near)}` }}</h3>
+    <h3 ref="headingRef" tabindex="-1">{{ PLACES.includes(pin.layer) || pin.layer === 'bank' ? pin.name : `${layer.one} near ${placeName(pin.near)}` }}</h3>
     <p class="tc-meta dmz-mono">
       <span>Square {{ pin.square }}</span>
+      <span v-if="pin.review" class="tc-count">{{ pin.review.kind === 'repositioned' ? 'Gameplay-aligned' : 'Reported building' }}</span>
       <span v-if="pin.threat" class="tc-threat" :data-threat="threatClass(pin.threat)">{{ pin.threat }} threat</span>
       <span v-if="place?.count" class="tc-count">{{ place.count }} reported {{ place.count === 1 ? 'site' : 'sites' }}</span>
     </p>
     <p v-if="pin.parent && pin.parent !== pin.id" class="tc-line">In <button type="button" class="tc-link" @click="emit('select', pin.parent)">{{ placeName(pin.parent) }}</button></p>
     <p v-if="pin.near" class="tc-line">Near <button type="button" class="tc-link" @click="emit('select', pin.near)">{{ placeName(pin.near) }}</button></p>
-    <p v-if="!compact" class="tc-desc">{{ pin.desc || layer.desc }}</p>
+    <p v-if="!compact" class="tc-desc">{{ pin.desc || (pin.layer === 'bank' ? 'Branch building, not the vault door. The high-rise Hanex Bank headquarters is a separate location.' : layer.desc) }}</p>
+    <p v-if="!compact && pin.review" class="tc-src"><span class="dmz-mono">Map evidence</span> <template v-for="(source, index) in sourcesOf(pin.review)" :key="source.site"><template v-if="index">, </template><a :href="source.url" target="_blank" rel="noopener noreferrer" :title="source.label">{{ source.site }}<span class="sr-only"> (opens in a new tab)</span></a></template></p>
     <div class="tc-actions">
       <button v-if="compact" type="button" class="tc-action is-main" @click="emit('more')">More</button>
       <button type="button" class="tc-action" @click="emit('zoom')">Zoom to</button>

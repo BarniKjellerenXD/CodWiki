@@ -9,6 +9,7 @@ import { dmzIntel, intelSources } from './dmz-intel.mjs'
 import { guideSources } from './dmz-guide-sources.mjs'
 import { mapReports, mapReportSources } from './dmz-map-reports.mjs'
 import { mapRoutes, routeSources } from './dmz-routes.mjs'
+import { HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBuildingSources, reportedClinics, reviewedFireStations } from './dmz-map-buildings.mjs'
 
 export const HAJIN_MAP_CHECKED = '24 Oct 2026'
 
@@ -35,8 +36,9 @@ export const hajinLayers = [
   { id: 'area', group: 'Places', label: 'Named areas', one: 'Named area', desc: 'A smaller place named on the Tac-Map.', on: true },
   { id: 'compound', group: 'Places', label: 'Compounds', one: 'Compound', desc: 'A fortified military position with better loot and intel. Expect heavy resistance and armored vehicles such as the LTV.', on: true },
   { id: 'police', group: 'Services', label: 'Police stations', one: 'Police station', desc: 'Blue buildings with several rooms to clear and sometimes roof access. Military gear and a locked armory.', on: true },
+  { id: 'bank', group: 'Places', label: 'Banks', one: 'Bank branch', desc: 'Five Hanex branch buildings and the separate Hanex Bank tower. These markers locate buildings, not doors.', on: false },
   { id: 'clinic', group: 'Services', label: 'Clinics', one: 'Clinic', desc: 'Green-fronted buildings with medical loot. Squads sometimes wait here for injured players.', on: true },
-  { id: 'fire', group: 'Services', label: 'Fire stations', one: 'Fire station', desc: 'Red buildings in built-up areas, usually guarded. Look for radiation gear and parachutes.', on: true },
+  { id: 'fire', group: 'Services', label: 'Fire stations', one: 'Fire station', desc: 'Fixed fire service buildings. Placements are aligned to in-game observations; the marker is not a specific entrance.', on: true },
   { id: 'gas', group: 'Services', label: 'Gas stations', one: 'Gas station', desc: 'Repairs and refuels ground vehicles and helicopters, and refills carried Gas Cans.', on: false },
   { id: 'marine-gas', group: 'Services', label: 'Marine gas', one: 'Marine gas station', desc: 'A small jetty with two pumps. Repairs and refuels boats first of all, and refills Gas Cans.', on: false },
   { id: 'ammo', group: 'Services', label: 'Ammo and armor caches', one: 'Ammo and armor cache', desc: 'Refills ammo and hands out armor plates, then cools down for a while. Often inside compounds.', on: false },
@@ -59,7 +61,7 @@ export const hajinLayers = [
 ]
 // The Layers panel groups layers into sections, in this order; every layer sits in one.
 export const MAP_SECTIONS = [
-  { id: 'keys', label: 'Keys and loot', layers: ['key-room', 'loot', 'supply-drop'], open: true },
+  { id: 'keys', label: 'Keys and loot', layers: ['bank', 'key-room', 'loot', 'supply-drop'], open: true },
   { id: 'bosses', label: 'Bosses and objectives', layers: ['boss', 'sam', 'mission', 'op', 'uav', 'lt-tower', 'bounty'], open: true },
   { id: 'out', label: 'Getting out', layers: ['exfil', 'mission-exit', 'x01', 'station', 'route'], open: true },
   { id: 'supplies', label: 'Supplies', layers: ['ammo', 'gas', 'marine-gas', 'police', 'clinic', 'fire'], open: false },
@@ -70,7 +72,7 @@ const SHORT = {
   poi: 'Major', fortress: 'Fortresses', area: 'Areas', compound: 'Compounds', police: 'Police', clinic: 'Clinics', fire: 'Fire', gas: 'Gas',
   'marine-gas': 'Marine gas', ammo: 'Ammo', uav: 'UAV', 'lt-tower': 'Lt. towers', 'key-room': 'Keys', boss: 'Bosses', exfil: 'Exfils',
   sam: 'SAM', loot: 'Loot', 'mission-exit': 'Mission exits', bounty: 'Bounty', station: 'Stations', landmark: 'Landmarks', route: 'Routes',
-  mission: 'Missions', op: 'Ops', 'supply-drop': 'Supply drops', x01: 'X01',
+  bank: 'Banks', mission: 'Missions', op: 'Ops', 'supply-drop': 'Supply drops', x01: 'X01',
 }
 for (const layer of hajinLayers) Object.assign(layer, { section: MAP_SECTIONS.find(section => section.layers.includes(layer.id))?.id, short: SHORT[layer.id] || layer.label })
 export const hajinLayer = id => hajinLayers.find(layer => layer.id === id)
@@ -84,6 +86,9 @@ export const QUICK_FINDS = [
   { id: 'exfils', label: 'Exfils', layers: ['exfil', 'mission-exit'] },
   { id: 'sam', label: 'SAM', layers: ['sam'] },
   { id: 'loot', label: 'Loot', layers: ['loot'] },
+  { id: 'banks', label: 'Banks', layers: ['bank'], pins: true },
+  { id: 'fires', label: 'Fire stations', layers: ['fire'], pins: true },
+  { id: 'clinics', label: 'Clinics', layers: ['clinic'], pins: true },
   { id: 'mine', label: 'My keys', layers: ['key-room'], held: true },
 ]
 
@@ -134,6 +139,7 @@ const AREA_DESC = {
   'Imjin Suburb': 'A small hamlet of farm workers\' homes by the river, at the foot of a wooded hill near the railway.',
   'Mujin Pass': 'Farmland in a hollow on a main road between two forests, with the hospital to the north and the Array to the south.',
   'Daesong Ridge': 'A rural settlement on a cratered road lined with burned-out APCs, north-east of Imjin Farmland.',
+  'Hanex Bank': 'The main Hanex Bank tower in The Grid, not one of the five street branches. The Hanex Guard Station and the tower vault rooms are separate stops inside it.',
   'Namjin Riverside': 'Hajin\'s southern edge, where abandoned civilian cars cluster near a tunnel by the river\'s South Fork.',
 }
 // Other names the Intel database uses for a place. Matched case-sensitively as whole words.
@@ -156,6 +162,13 @@ export function toArt([x, y]) {
   const { scale, x: dx, y: dy } = hajinMap.toArt
   return [x * scale + dx, y * scale + dy]
 }
+function fromArt([x, y]) {
+  const { scale, x: dx, y: dy } = hajinMap.toArt
+  return [Math.round((x - dx) / scale), Math.round((y - dy) / scale)]
+}
+
+// The tower keeps its original named-area ID and is also discoverable under Banks.
+export const pinHasLayer = (pin, id) => pin.layer === id || (id === 'bank' && pin.id === HAJIN_BANK_HQ)
 export function squareOf([x, y]) {
   const { left, top, cell, columns, rows } = hajinMap.grid
   const column = Math.floor((x - left) / cell), row = Math.floor((y - top) / cell) + 1
@@ -193,9 +206,21 @@ for (const layer of ['police', 'clinic', 'fire', 'gas', 'marine-gas', 'ammo', 'u
     const count = (taken.get(square) || 0) + 1
     taken.set(square, count)
     const near = places.filter(place => place.layer !== 'compound' || layer === 'ammo').sort((a, b) => distance(a.at, at) - distance(b.at, at))[0]
-    pins.push({ id: `${layer}-${square.toLowerCase()}${count > 1 ? `-${count}` : ''}`, layer, name: hajinLayer(layer).one, at, square, near: near.id })
+    // Decide the ID before applying newer gameplay evidence, preserving bookmarks
+    // and storage-room bindings even when a marker moves across a drawn grid line.
+    const id = `${layer}-${square.toLowerCase()}${count > 1 ? `-${count}` : ''}`
+    const review = reviewedFireStations[id]
+    pins.push({ id, layer, name: hajinLayer(layer).one, at: review ? fromArt(review.art) : at,
+      square: review?.square || square, near: review?.near || near.id, ...(review ? { review } : {}) })
   }
 }
+for (const [id, review] of Object.entries({ ...reportedClinics, ...hajinBankBranches })) {
+  const { layer, name, art, square, near } = review
+  pins.push({ id, layer, name, at: fromArt(art), square, near, review, ...(layer === 'bank' ? { intel: ['bank-branch-vault-access'] } : {}) })
+}
+// The overall number of publisher markers does not include buildings added by review.
+export const hajinPublisherMarkerCount = pins.filter(pin => pin.review?.kind !== 'reported').length
+
 
 // Reported sites sit on the place they belong to; one with no place keeps its square.
 const reportName = name => slug(name.replace(/\s*\(.*\)$/, '').replace(/\s+key$/i, '')).replace(/^the-/, '').replace(/-/g, '')
@@ -246,6 +271,8 @@ function intoSquare(at, square, inset = 40) {
   return [Math.round(clamp(at[0], left + c * cell)), Math.round(clamp(at[1], top + r * cell))]
 }
 function siteOf(report) {
+  const bank = pinById.get(hajinBankForReport[report.id])
+  if (bank?.layer === 'bank') return { at: bank.at, precision: 'building', from: bank.id }
   const service = report.service ? pinById.get(report.service) : undefined
   const anchor = report.anchor ? pinById.get(report.anchor) : undefined
   const base = service || anchor
@@ -287,7 +314,9 @@ export const hajinReports = mapReports.map(report => {
   const anchor = report.anchor && pinById.get(report.anchor)
   // Something that roams, or moves between matches, is only ever a rough spot.
   const tier = report.moves ? 'approx' : precisionOf(site.precision).tier
-  return { ...report, ...(intel ? { intel } : {}), ...site, tier, square: squareOf(site.at), top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
+  const bank = hajinBankForReport[report.id]
+  const serviceReview = site.precision === 'exact' ? reviewedFireStations[report.service] : null
+  return { ...report, ...(intel ? { intel } : {}), ...(bank ? { bank } : {}), ...site, tier, square: serviceReview?.square || squareOf(site.at), top: anchor ? topOf(anchor) : `square:${report.squares[0]}` }
 })
 const reportById = new Map(hajinReports.map(report => [report.id, report]))
 export const hajinReport = id => reportById.get(id)
@@ -379,4 +408,4 @@ export const hajinThreatSeeds = threatSeeds
 export const hajinPins = pins
 export const hajinPin = id => pins.find(pin => pin.id === id)
 // Reports and routes may cite guide-only sources too, videos included.
-export const mapSources = { ...intelSources, ...guideSources, ...mapReportSources, ...routeSources }
+export const mapSources = { ...intelSources, ...guideSources, ...mapReportSources, ...routeSources, ...hajinBuildingSources }

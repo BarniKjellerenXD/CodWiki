@@ -22,7 +22,7 @@ export const dmzStations = [
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
     desc: 'The Hajin Tac-Map: 13 major locations rated Low to Extreme, the official service markers, and the key rooms, bosses, exfils and mission spots players report, each drawn where sources put it.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
-    facts: ['13 major locations · 137 official markers', '250 reported sites with location evidence'],
+    facts: ['13 major locations · 137 publisher markers', '250 reported sites with location evidence'],
   },
   {
     id: 'stash', label: 'Stash', short: 'Keys', title: 'Key tracker', route: '/dmz/stash',
