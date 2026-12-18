@@ -27,6 +27,7 @@ const threatClass = (level?: string) => level ? level.toLowerCase() : undefined
 const { state: keys, setMark } = useDmzKeys()
 
 const report = computed(() => reportIndex.get(props.id))
+const nextPin = computed(() => pinIndex.get(report.value?.nextPin))
 const route = computed(() => routeIndex.get(props.id))
 const pin = computed(() => {
   const found = pinIndex.get(props.id)
@@ -59,7 +60,7 @@ const place = computed(() => {
     services: (hajinPins as Pin[]).filter(other => other.near === current.id),
     reports: [...byType.entries()].map(([type, items]) => ({ type, label: hajinLayer(type)?.label || type, items })),
     count: unique.length,
-    intel: (current.intel || []).map(id => intelIndex.get(id)!).filter(Boolean).sort((a, b) => INTEL_ORDER.indexOf(a.category) - INTEL_ORDER.indexOf(b.category)),
+    intel: (current.intel || []).map(id => intelIndex.get(id)!).filter(Boolean).sort((a, b) => INTEL_ORDER.indexOf(a.category || '') - INTEL_ORDER.indexOf(b.category || '')),
   }
 })
 const allIntel = ref(false)
@@ -98,7 +99,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 <template>
   <section v-if="kind === 'report' && report" class="tc" :class="{ 'tc--compact': compact }" aria-label="Selected site" :style="{ '--tm-c': layerColor(report.type) }">
     <div class="tc-head">
-      <span class="tc-glyph" :class="`is-${report.tier}`"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[report.type]" /></svg></span>
+      <DmzMapSymbol :layer="report.type" />
       <span class="dmz-label dmz-mono">{{ layer.one }}</span>
       <button v-if="localMap" type="button" class="tc-text tc-map-choice" data-local-map-toggle @click="emit('toggle-local-map')">
         {{ localMap === 'close-up' ? 'Base map' : 'Show drawing' }}
@@ -118,7 +119,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <p v-if="report.precision !== 'square' || report.moves" class="tc-square dmz-mono">{{ squareLine(report) }}</p>
         <p v-if="report.below" class="tc-hint">Underground in {{ report.below }}. The marker shows the lift down.</p>
         <p v-else-if="report.moves" class="tc-hint">Moves around this area or changes location between matches.</p>
-        <p v-else-if="report.precision !== 'square'" class="tc-hint">{{ compact ? precisionOf(report.precision).label : precisionOf(report.precision).desc }}</p>
+        <p v-else-if="report.precision !== 'square'" class="tc-hint">{{ compact ? precisionOf(report.precision)?.label : precisionOf(report.precision)?.desc }}</p>
         <p v-if="compact" class="tc-clamp">{{ report.where }}</p>
       </div>
       <div v-if="key" class="tc-key">
@@ -137,8 +138,13 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
       <button type="button" class="tc-action" @click="emit('copy')">Copy link</button>
       <span v-if="copied" class="tc-copied" role="status">{{ copied }}</span>
     </div>
+    <button v-if="!compact && nextPin" class="tc-next" type="button" @click="emit('select', nextPin.id)">
+      <DmzMapSymbol :layer="nextPin.layer" :place="nextPin.id" />
+      <span>From here · {{ nextPin.name }} ({{ nextPin.square }})</span> →
+    </button>
+    <DmzMapLoot v-if="!compact" zone="Hajin" :locations="[report.id, report.anchor, report.top]" />
     <template v-if="!compact && !report.access">
-      <p v-if="report.anchor" class="tc-line">In <button type="button" class="tc-link" @click="emit('select', report.anchor)">{{ placeName(report.anchor) }}</button><template v-if="report.top !== report.anchor && placeName(report.top)">, <button type="button" class="tc-link" @click="emit('select', report.top)">{{ placeName(report.top) }}</button></template></p>
+      <p v-if="report.anchor" class="tc-line">{{ report.type === 'deploy' ? 'Near' : 'In' }} <button type="button" class="tc-link" @click="emit('select', report.anchor)">{{ placeName(report.anchor) }}</button><template v-if="report.top !== report.anchor && placeName(report.top)">, <button type="button" class="tc-link" @click="emit('select', report.top)">{{ placeName(report.top) }}</button></template></p>
       <div class="tc-block">
         <h4 class="dmz-mono">Location notes</h4>
         <p>{{ report.where }}</p>
@@ -153,7 +159,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <ul class="tc-rows">
           <li v-for="other in alsoHere" :key="other.id" :style="{ '--tm-c': layerColor(other.type) }">
             <button type="button" @click="emit('select', other.id)">
-              <span class="tc-row-glyph" :class="`is-${other.tier}`"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[other.type]" /></svg></span>
+              <DmzMapSymbol :layer="other.type" />
               <span>{{ other.name }}<small>{{ hajinLayer(other.type)?.one }} · {{ siteLabel(other) }}</small></span>
             </button>
           </li>
@@ -164,7 +170,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 
   <section v-else-if="kind === 'pin' && pin" class="tc" :class="{ 'tc--compact': compact }" aria-label="Selected place" :data-threat="threatClass(pin.threat)" :style="{ '--tm-c': layerColor(pin.layer) }">
     <div class="tc-head">
-      <span class="tc-glyph is-place" :data-threat="threatClass(pin.threat)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[pin.layer]" /></svg></span>
+      <DmzMapSymbol :layer="pin.layer" :place="pin.id" />
       <span class="dmz-label dmz-mono">{{ layer.one }}</span>
       <button v-if="localMap" type="button" class="tc-text tc-map-choice" data-local-map-toggle @click="emit('toggle-local-map')">
         {{ localMap === 'close-up' ? 'Base map' : 'Show drawing' }}
@@ -198,6 +204,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
       <button type="button" class="tc-action" @click="emit('copy')">Copy link</button>
       <span v-if="copied" class="tc-copied" role="status">{{ copied }}</span>
     </div>
+    <DmzMapLoot v-if="!compact" zone="Hajin" :locations="[pin.id, pin.parent, pin.near]" />
     <template v-if="!compact && place">
       <div v-if="place.parts.length" class="tc-block">
         <h4 class="dmz-mono">Starting AI threat by area</h4>
@@ -214,7 +221,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <ul class="tc-rows">
           <li v-for="item in group.items" :key="item.id">
             <button type="button" @click="emit('select', item.id)">
-              <span class="tc-row-glyph" :class="`is-${item.tier}`"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[item.type]" /></svg></span>
+              <DmzMapSymbol :layer="item.type" />
               <span>{{ item.name }}<small>{{ siteLabel(item) }}</small></span>
             </button>
           </li>
@@ -224,7 +231,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
         <h4 class="dmz-mono">Nearby places and services</h4>
         <div class="tc-nearby">
           <button v-for="other in [...place.inside, ...place.services]" :key="other.id" type="button" :style="{ '--tm-c': layerColor(other.layer) }" @click="emit('select', other.id)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[other.layer]" /></svg>{{ PLACES.includes(other.layer) ? other.name : hajinLayer(other.layer)!.one }}<span class="dmz-mono">{{ other.square }}</span>
+            <DmzMapSymbol :layer="other.layer" :place="other.id" />{{ PLACES.includes(other.layer) ? other.name : hajinLayer(other.layer)!.one }}<span class="dmz-mono">{{ other.square }}</span>
           </button>
         </div>
       </div>
@@ -240,7 +247,7 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 
   <section v-else-if="kind === 'route' && route && routeCard" class="tc" :class="{ 'tc--compact': compact }" aria-label="Selected route" :style="{ '--tm-c': layerColor('route') }">
     <div class="tc-head">
-      <span class="tc-glyph is-pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS.route" /></svg></span>
+      <DmzMapSymbol layer="route" />
       <span class="dmz-label dmz-mono">Route</span>
       <button type="button" class="tc-text" @click="emit('close')">Close</button>
     </div>
@@ -286,10 +293,6 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc [data-threat='low'] { --tm-t: var(--tm-low); } .tc [data-threat='medium'] { --tm-t: var(--tm-medium); } .tc [data-threat='high'] { --tm-t: var(--tm-high); } .tc [data-threat='critical'] { --tm-t: var(--tm-critical); } .tc [data-threat='extreme'] { --tm-t: var(--tm-extreme); }
 .tc-head { display: flex; align-items: center; gap: 0.5rem; }
 .tc-head .dmz-label { margin: 0; flex: 1; }
-.tc-glyph { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border: 2px solid var(--tm-c); border-radius: 7px; color: var(--tm-c); background: rgba(10, 12, 11, 0.6); }
-.tc-glyph.is-approx, .tc-glyph.is-area { border-style: dashed; }
-.tc-glyph.is-place { border-radius: 50%; color: var(--tm-t, var(--tm-c)); border-color: var(--tm-t, var(--tm-c)); }
-.tc-glyph svg { width: 1.05rem; height: 1.05rem; }
 .tc h3 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; font-variation-settings: 'wdth' 75; color: #f7f5ea; outline: none; }
 .tc h3:focus-visible { text-decoration: underline; text-decoration-color: var(--dz-teal); text-underline-offset: 0.2em; }
 .tc-meta { display: flex; flex-wrap: wrap; gap: 0.375rem; font-size: 0.72rem !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dz-muted) !important; }
@@ -313,6 +316,8 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-key-marks button svg { width: 1rem; height: 1rem; }
 .tc-key-marks button[aria-pressed='true'] { border-color: var(--dz-green); background: color-mix(in srgb, var(--dz-green) 18%, transparent); color: #f7f5ea; }
 .tc-key-link { color: var(--dz-ink); font-size: 0.9rem; text-underline-offset: 0.2em; }
+.tc-next { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .55rem; min-height: 2.75rem; padding: .55rem .62rem; background: var(--map-bg); border: 1px solid var(--map-line); border-radius: .34rem; text-align: left; color: var(--dz-ink); font-size: .88rem; }
+.tc-next:hover { border-color: var(--dz-accent); }
 .tc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .tc-action { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: transparent; color: var(--dz-ink); font: inherit; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 .tc-action:hover { background: rgba(233, 230, 214, 0.1); }
@@ -324,14 +329,11 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-rows button { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 3rem; padding: 0.375rem 0.5rem; border: 1px solid transparent; border-radius: 10px; background: rgba(10, 12, 11, 0.3); color: var(--dz-ink); font: inherit; font-size: 0.95rem; line-height: 1.25; text-align: left; cursor: pointer; }
 .tc-rows button:hover { background: rgba(233, 230, 214, 0.08); }
 .tc-rows small { display: block; margin-top: 0.1rem; font-size: 0.8rem; color: var(--dz-muted); }
-.tc-row-glyph { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--tm-c); border-radius: 6px; color: var(--tm-c); }
-.tc-row-glyph.is-approx, .tc-row-glyph.is-area { border-style: dashed; }
-.tc-row-glyph svg { width: 0.95rem; height: 0.95rem; }
 .tc-parts { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.125rem; }
 .tc-parts li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.25rem; padding: 0.3rem 0.5rem; background: rgba(10, 12, 11, 0.35); border-left: 2px solid var(--tm-t, var(--dz-line-strong)); font-size: 0.925rem !important; }
 .tc-parts .tc-threat { flex: none; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .tc-nearby { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.tc-nearby button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0 0.6rem 0 0.45rem; border: 1px solid var(--dz-line); border-radius: 8px; background: rgba(10, 12, 11, 0.4); color: var(--dz-ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.tc-nearby button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0 0.6rem 0 0.45rem; border: 1px solid var(--dz-line); border-radius: .32rem; background: rgba(10, 12, 11, 0.4); color: var(--dz-ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .tc-nearby svg { width: 0.95rem; height: 0.95rem; color: var(--tm-c); }
 .tc-nearby .dmz-mono { font-size: 0.7rem; color: var(--dz-muted); }
 .tc-src { font-size: 0.825rem !important; color: var(--dz-muted) !important; overflow-wrap: anywhere; }
@@ -352,14 +354,14 @@ defineExpose({ focus: () => headingRef.value?.focus({ preventScroll: true }) })
 .tc-stop-n { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #ff7ac6; color: #1a0b14; font-size: 0.75rem; font-weight: 800; }
 .tc-stops li:is(:first-child, :last-child) .tc-stop-n { background: transparent; color: #ff7ac6; box-shadow: inset 0 0 0 2px #ff7ac6; }
 .tc--compact { gap: 0.5rem; padding: 0.75rem 1rem 0.875rem; }
-.tc-local { width: 100%; min-height: 44px; padding: 0 .55rem; background: #101816; color: inherit; border: 1px solid var(--dz-line-strong); font-size: 1rem; }
+.tc-local { width: 100%; min-height: 44px; padding: 0 .55rem; background: var(--map-bg); color: inherit; border: 1px solid var(--dz-line-strong); font-size: 1rem; }
 .tc--compact h3 { font-size: 1.15rem; }
 .tc--compact .tc-meta { font-size: 0.65rem !important; }
 .tc--compact .tc-where { padding: 0.5rem 0.625rem; }
 .tc--compact .tc-key-name { display: none; }
 .tc--compact .tc-action, .tc--compact .tc-key-marks button { min-height: 2.75rem; padding: 0 0.75rem; }
 /* The peek sheet scrolls; its actions stay in reach at the bottom. */
-.tc--compact .tc-actions { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem -0.875rem; padding: 0.5rem 1rem 0.875rem; background: rgba(20, 24, 23, 0.98); }
+.tc--compact .tc-actions { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem -0.875rem; padding: 0.5rem 1rem 0.875rem; background: var(--fg-card); }
 @media (pointer: coarse) { .tc-text { min-height: 2.75rem; } .tc-nearby button { min-height: 2.75rem; } }
 .tc :is(button, a):focus-visible { outline: 2px solid var(--dz-ink); outline-offset: 2px; }
 </style>

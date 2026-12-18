@@ -165,7 +165,12 @@ async function verifyMenu(page, stations, trigger, dismiss, snapshot) {
   const overlay = page.locator(stationMenu)
   await overlay.waitFor()
   assert.equal((await overlay.locator('#dmz-menu-title').textContent()).trim(), 'Modern Warfare 4 · DMZ stations')
-  assert.deepEqual(await stationList(overlay), stations)
+  await overlay.locator('.sm-logo img[src="/icons/codwiki-192.png"]').evaluate(img => img.decode())
+  assert.deepEqual(await overlay.locator('.sm-quick a').allTextContents(), ['Items', 'Loot finder', 'Traits', 'FOB upgrades'])
+  const zone = new URL(page.url()).pathname.includes('/x01') ? 'x01' : 'hajin'
+  assert.deepEqual(await stationList(overlay), stations.map(([name, path]) =>
+    [name, path === '/dmz/stash' ? path + '?map=' + zone : path]))
+  assert.equal(await overlay.locator('.sm-quick a').nth(1).getAttribute('href'), '/dmz/loot?map=' + zone)
   assert.equal(await overlay.evaluate(el => el.matches(':modal') && el.contains(document.activeElement)), true)
   await page.keyboard.press('Tab')
   assert.equal(await overlay.evaluate(el => el.contains(document.activeElement)), true)
@@ -193,8 +198,11 @@ async function testViewport(browser, width, height, touch) {
   let focusPage = page
   try {
     await visit(page, '/dmz')
-    const stations = await stationList(page.locator('.sm'))
+    await page.getByRole('heading', { name: 'DMZ Field Guide' }).waitFor()
+    const { dmzStations } = await import('../shared/dmz.mjs')
+    const stations = dmzStations.map(station => [station.label, station.route || null])
     assert.ok(stations.length >= 10)
+    await page.locator('.fg-map-card.is-hajin').waitFor()
     await visit(page, '/dmz/hajin?pin=clinic-d5&layer=clinic#map')
     const hajinInlinePin = page.getByRole('heading', { name: /clinic/i }).last()
     await hajinInlinePin.waitFor()
@@ -214,10 +222,17 @@ async function testViewport(browser, width, height, touch) {
       await page.keyboard.up('Escape')
     }, () => escape(page), async () => [page.url(), await hajinInlinePin.innerText()])
     assert.equal(await fullMapLink.evaluate(el => el === document.activeElement), true)
-    if (!touch) await hit(button(page, 'Station sidebar'))
-    const sideMenu = page.locator(touch ? '.dmz-dock' : '.dmz-rail').getByRole('button', { name: 'Open DMZ menu' })
-    await verifyMenu(page, stations, () => hit(sideMenu), () => hit(closeMenu(page)), async () => page.url())
-    if (!touch) await hit(button(page, 'Station sidebar'))
+    assert.equal(await page.locator('.dmz-rail,.dmz-dock').count(), 0)
+    const mapMenu = page.locator('.map-head').getByRole('button', { name: 'Open DMZ menu' })
+    await verifyMenu(page, stations, () => hit(mapMenu), () => hit(closeMenu(page)), async () => page.url())
+    const nav = button(page, touch ? 'DMZ navigation' : 'Maps')
+    await hit(nav)
+    const links = page.locator(touch ? '.fg-mobile' : '.fg-drop')
+    await links.locator('a[href="/dmz/hajin"][aria-current="page"]').waitFor()
+    await links.locator('a[href="/dmz/x01"]').waitFor()
+    await escape(page)
+    await links.waitFor({ state: 'detached' })
+    assert.equal(await page.locator(stationMenu).count(), 0)
     const [tab] = await Promise.all([page.waitForEvent('popup'), hit(fullMapLink)])
     focusPage = tab
     tab.setDefaultTimeout(12000)
@@ -285,7 +300,7 @@ async function testViewport(browser, width, height, touch) {
     const selected = page.locator('.x-pin.active').filter({ hasText: 'Medical Wing' })
     await selected.waitFor()
     await hit(page.locator('.leaflet-control-zoom-in'))
-    const filters = button(page, 'Map filters')
+    const filters = page.getByRole('button', { name: /^Map filters(?: · .+)?$/ })
     const x01State = async () => [
       page.url(), await mapPosition(page, x01), await selected.getAttribute('title'),
       await filters.innerText(), await page.locator(expandedX01).count(),

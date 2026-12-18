@@ -42,7 +42,10 @@ export function siteLabel(report) {
 // "Reported square F5", "Sources disagree: F7 / F6", or the square the marker is drawn in.
 export function squareLine(report) {
   const squares = report.squares || []
-  if (report.access && squares.length === 1) return report.gridOnly ? `Reported search square ${squares[0]}` : `Fortress in square ${squares[0]}`
+  if (report.access && squares.length === 1) {
+    if (report.precision === 'near') return `Approach in square ${report.square}`
+    return report.gridOnly ? `Reported search square ${squares[0]}` : `Fortress in square ${squares[0]}`
+  }
   if (report.squaresDisagree && squares.length > 1) return `Sources disagree: ${squares.join(' / ')}`
   if (report.below === 'X01') return 'Hajin transfer near B0 · encounter underground'
   if (squares.length > 1) return `Sources give square ${squares.join(' or ')}`
@@ -129,6 +132,7 @@ export function fanOffsets(n, { touch = false, gap = 180 } = {}) {
   const slots = Math.min(n, FAN_MAX)
   const inner = Math.min(slots, 8)
   const radii = touch ? [46, 88] : [38, 74]
+  /** @type {{dx: number, dy: number, ring: number, more?: number}[]} */
   const out = []
   for (const [count, r, ring] of [[inner, radii[0], 1], [slots - inner, radii[1], 2]]) {
     if (!count) continue
@@ -193,7 +197,7 @@ export function searchMap(query, { held = {} } = {}) {
   const square = squareOfQuery(query)
   if (square) {
     const sourced = searchableReports.filter(report => report.squares?.includes(square) || (report.tier !== 'area' && report.square === square))
-    const placeIn = searchableReports.filter(report => !report.squares?.length && !sourced.includes(report) && pinById.get(report.anchor)?.square === square)
+    const placeIn = searchableReports.filter(report => !report.placement && !report.squares?.length && !sourced.includes(report) && pinById.get(report.anchor)?.square === square)
     return { square, sourced, placeIn, pins: hajinPins.filter(pin => !pin.same && (pin.square === square || squareOf(pin.at) === square)), routes: hajinRoutes.filter(route => route.squares.includes(square)) }
   }
   const text = norm(query).trim()
@@ -218,7 +222,10 @@ export function itemTop(item) {
   const parent = pin?.parent && pinById.get(pin.parent)
   return parent && parent.id !== pin.id ? parent.id : pin?.id
 }
-export function itemSquare(item) { return item.below === 'X01' ? item.square : item.squares?.[0] || (item.anchor ? pinById.get(item.anchor)?.square : item.square) || item.square }
+export function itemSquare(item) {
+  if (item.below === 'X01' || item.placement) return item.square
+  return item.squares?.[0] || pinById.get(item.anchor)?.square || item.square
+}
 const squareRank = square => { const [c, r] = [hajinMap.grid.columns.indexOf(square[0]), Number(square.slice(1))]; return r * 100 + c }
 export function listGroups(items, by = 'place') {
   const groups = new Map()

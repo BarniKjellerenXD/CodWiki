@@ -17631,12 +17631,48 @@
   },
   {
     "id": "dmz-stations",
-    "name": "DMZ stations",
+    "name": "DMZ field guide",
     "map": "",
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Explore Hajin and X01 in Modern Warfare 4 DMZ. Track Orders and keys, plan prints and check missions, bosses and deployment rules."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Search MW4 DMZ keys, items, traits and bosses. Find doors on the Hajin and X01 maps, plan FOB upgrades and track your Orders."
+  },
+  {
+    "id": "dmz-loot",
+    "name": "DMZ loot finder",
+    "map": "",
+    "kind": "DMZ",
+    "context": "Modern Warfare 4 · DMZ",
+    "route": "/dmz/loot",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Compare Season 1 loot on Hajin and X01 by location and container. Find crafting materials, keys and recipes in a sample of 25,197 openings."
+  },
+  {
+    "id": "dmz-items",
+    "name": "DMZ items and loot",
+    "map": "",
+    "kind": "DMZ",
+    "context": "Modern Warfare 4 · DMZ",
+    "route": "/dmz/items",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Find containers, sale values, recipe costs and FOB upgrade requirements for loot from Hajin and X01 in Modern Warfare 4 DMZ."
+  },
+  {
+    "id": "dmz-traits",
+    "name": "DMZ trait reference",
+    "map": "",
+    "kind": "DMZ",
+    "context": "Modern Warfare 4 · DMZ",
+    "route": "/dmz/traits",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Compare Warfighter, Scout and Survivalist traits. Check Major choices, random Minor traits and Prestige effects before spending points."
+  },
+  {
+    "id": "dmz-upgrades",
+    "name": "DMZ FOB upgrade tracker",
+    "map": "",
+    "kind": "DMZ",
+    "context": "Modern Warfare 4 · DMZ",
+    "route": "/dmz/upgrades",
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Track Bank, Stash and other base upgrades. See which materials and keys to extract next and how much cash to reserve in Modern Warfare 4 DMZ."
   },
   {
     "id": "dmz-hajin",
@@ -17766,12 +17802,12 @@
   },
   {
     "id": "dmz-gunsmith",
-    "name": "DMZ launch rankings",
+    "name": "DMZ weapons and builds",
     "map": "",
     "kind": "DMZ",
     "context": "Modern Warfare 4 · DMZ",
     "route": "/dmz/gunsmith",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction An October snapshot of Modern Warfare 4 DMZ community rankings and the launch Gunsmith, with original sources and a link to later balance changes."
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction Compare December DMZ builds for close and long range, find Weapon Manuals and look up Gunsmith prices in Modern Warfare 4."
   },
   {
     "id": "dmz-briefing",
@@ -21371,7 +21407,7 @@
     "kind": "Key",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-black-keycard",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms keycard listed codmunity's item database with further details"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms codmunity lists chemist possible drop source door remain unverified secure armory"
   },
   {
     "id": "dmz-intel:counting-room-vault-key",
@@ -22523,7 +22559,7 @@
     "kind": "Trait",
     "context": "Modern Warfare 4 · DMZ · Intel · Traits",
     "route": "/dmz/operators#intel-thermal-padding",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits season corrected this scout trait interaction with upgrade older player reports about combination predate"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits hide from regular uavs towers including ones enhanced upgrade actual advanced fire support call still reveals"
   },
   {
     "id": "dmz-intel:uav-upgrade",
@@ -22532,7 +22568,7 @@
     "kind": "Trait",
     "context": "Modern Warfare 4 · DMZ · Intel · Traits",
     "route": "/dmz/operators#intel-uav-upgrade",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits increases range duration turns uavs into advanced"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel traits increases range duration shows facing direction thermal padding still works against this upgrade"
   },
   {
     "id": "dmz-intel:overwatch",
@@ -25682,7 +25718,7 @@
     "kind": "Keycard",
     "context": "Modern Warfare 4 · DMZ · Intel · Keys and locked rooms",
     "route": "/dmz/stash#key-x01-archive-closet",
-    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms keycard listed upstairs server room data center"
+    "keywords": "mw4 modern warfare 4 dmz hajin exclusion zone extraction intel keys and locked rooms look containers check blix possible drop card opens storage room upstairs data center"
   },
   {
     "id": "dmz-intel:x01-super-user-data-access-keycard",

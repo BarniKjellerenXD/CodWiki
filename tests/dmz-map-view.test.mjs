@@ -45,10 +45,11 @@ test('prison room aliases resolve to the same lock through the tracker, the map 
   assert.equal(keyOfReport('the-citadel-south-wing').id, 'citadel-south-wing-supply-room')
 })
 
-test('the reviewed prison locks resolve to the official fortress or a sourced search square', () => {
+test('prison locks keep the fortress, a registered approach or the remaining grid-only search', () => {
   const reviewed = hajinReports.filter(item => item.top === '14th-political-prison' && item.access)
   const fortress = hajinPin('fortress-the-citadel')
-  const squares = { 'prison-encampment-storage': 'C3', 'silo-01-bunker-room-north-of-14th-political-prison': 'B2' }
+  const squares = { 'silo-01-bunker-room-north-of-14th-political-prison': 'B2' }
+  const approaches = { 'prison-encampment-storage': 'C3', 'the-citadel-south-wing': 'B3', 'south-block-armory-the-citadel': 'B3' }
   assert.equal(reviewed.length, 8)
   for (const room of reviewed) {
     assert.ok(room.access.pickup && room.access.evidence && room.sources.length && room.checked)
@@ -57,6 +58,12 @@ test('the reviewed prison locks resolve to the official fortress or a sourced se
     if (room.id in squares) {
       assert.equal(room.precision, 'square')
       assert.deepEqual(reportArea(room), { circle: null, squares: [squares[room.id]] })
+    } else if (room.id in approaches) {
+      assert.equal(room.precision, 'near')
+      assert.equal(room.square, approaches[room.id])
+      assert.ok(room.sources.includes('codcentral-map'))
+      assert.deepEqual(reportArea(room).circle.at, room.at)
+      assert.notDeepEqual(room.at, fortress.at)
     } else {
       assert.equal(room.precision, 'building')
       assert.equal(room.anchor, fortress.id)

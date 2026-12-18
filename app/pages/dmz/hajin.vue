@@ -3,17 +3,23 @@ import { dmzStations } from '#shared/dmz.mjs'
 import { hajinPins, hajinReport, hajinReports, hajinRoutes, resolvePinId, HAJIN_MAP_CHECKED } from '#shared/dmz-map.mjs'
 import { anySource, videoUrl } from '#shared/dmz-sightings.mjs'
 const route = useRoute()
-const icon = dmzStations.find(station => station.id === 'deploy')!.icon
 const prisonKeys = { path: dmzStations.find(station => station.id === 'stash')!.route, hash: '#ks-h-14th-political-prison' }
 const focusedRoom = computed(() => {
   const report = hajinReport(resolvePinId(String(route.query.pin || '')))
-  return route.query.view !== 'threat' && report?.access ? report : undefined
+  return route.query.view !== 'threat' && report && 'access' in report && report.access ? report : undefined
 })
-const pad = (n: number) => String(n).padStart(2, '0')
-const pois = hajinPins.filter(pin => pin.layer === 'poi')
+const pois = hajinPins.filter(pin => pin.layer === 'poi').map(pin => ({
+  ...pin, threat: 'threat' in pin && typeof pin.threat === 'string' ? pin.threat : undefined,
+}))
 const count = (layers: string[]) => hajinPins.filter(pin => layers.includes(pin.layer)).length
 const status = `${pois.length} major locations · ${hajinPins.length} map sites · ${hajinReports.length} reports`
-const runs = hajinRoutes.map(run => ({ ...run, from: run.stops[0]!.square, to: run.stops.at(-1)!.square, videos: (run.videos || []).map(video => ({ label: anySource(video.id)?.label as string, href: videoUrl(video.id, video.at) as string })).filter(video => video.href) }))
+const runs = hajinRoutes.map(run => ({
+  ...run, from: run.stops[0]!.square, to: run.stops.at(-1)!.square,
+  videos: (run.videos || []).map(video => ({
+    label: anySource(video.id)?.label as string,
+    href: videoUrl(video.id, 'at' in video ? video.at : undefined) as string,
+  })).filter(video => video.href),
+}))
 
 // A pin link on this page keeps the #map hash, so the router does not scroll; do it here.
 function revealMap() {
@@ -22,38 +28,41 @@ function revealMap() {
 </script>
 
 <template>
-  <div class="dmz-page">
-    <DmzPageHead title="Hajin Exclusion Zone" :icon="icon" :status="status" :checked="HAJIN_MAP_CHECKED" />
+  <main class="map-guide fg-wrap hajin">
+    <DmzMapHead zone="hajin" :status="status" />
 
-    <section id="map" class="dmz-section" aria-labelledby="map-title">
-      <h2 id="map-title" :class="{ 'hz-room-title': focusedRoom }">{{ focusedRoom ? focusedRoom.name.split(' (')[0] : 'Tac-Map' }}</h2>
+    <section id="map" class="map-explorer" aria-labelledby="map-title">
+      <h2 id="map-title" class="sr-only">{{ focusedRoom ? focusedRoom.name.split(' (')[0] : 'Tac-Map' }}</h2>
       <ClientOnly>
         <DmzTacMap />
         <template #fallback><div class="hz-map-wait dmz-mono">Loading the Tac-Map…</div></template>
       </ClientOnly>
+      <div class="map-help">
       <details class="hz-how">
         <summary>Reading markers and search areas</summary>
         <ul>
           <li>Select a building to see the marked spot below its icon. Check the card for roof, area or entrance detail.</li>
-          <li>Gold groups expand on tap. A shaded square or circle gives a search area.</li>
-          <li>Quick finds isolate one category temporarily. Layers remembers your choices.</li>
+          <li>A white number counts nearby sites. Tap the group to see them. A thin line connects a shifted symbol to its map position.</li>
+          <li>Tap a category to see it alone. Use Filters to combine categories and save your choices on this device. Overview resets the map.</li>
+          <li>A dashed outline marks an approximate location. A question mark means only the area is known.</li>
           <li>Search a grid square such as H6, or use My keys to see rooms for keys marked Held.</li>
+          <li>Map checked {{ HAJIN_MAP_CHECKED }}. Select a marker for its location notes and sources.</li>
         </ul>
       </details>
       <NuxtLink v-if="!focusedRoom" class="hz-prison-link" :to="prisonKeys">Browse 14th Political Prison keys and rooms →</NuxtLink>
+      </div>
     </section>
 
     <section class="dmz-section">
-      <p class="hz-lede">Choose Neutral for <NuxtLink to="/dmz/hajin/map?layer=infil">Story Mission starts</NuxtLink>. Dynamic Ops, Free Roam, Orders and Side Ops are available in both Neutral and Contested Hajin. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> always allows combat between squads.</p>
+      <p class="hz-lede">Choose Neutral for the six <NuxtLink to="/dmz/hajin/map?layer=infil">Story Mission starts</NuxtLink>. Free Roam and Dynamic Ops use <NuxtLink to="/dmz/hajin/map?layer=deploy">16 reported edge starts</NuxtLink> in both Neutral and Contested Hajin. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> always allows combat between squads.</p>
     </section>
 
     <section id="pois" class="dmz-section" aria-labelledby="pois-title">
       <h2 id="pois-title">Points of interest</h2>
       <ol class="hz-pois">
-        <li v-for="(poi, index) in pois" :key="poi.id">
+        <li v-for="poi in pois" :key="poi.id">
           <NuxtLink :to="{ query: { ...route.query, pin: poi.id }, hash: '#map' }" :data-threat="poi.threat?.toLowerCase()" @click="revealMap">
-            <span class="hz-diamond" aria-hidden="true" />
-            <span class="hz-index dmz-mono" aria-hidden="true">{{ pad(index + 1) }}</span>
+            <DmzMapSymbol layer="poi" :place="poi.id" />
             <span class="hz-name w-semi">{{ poi.name }}</span>
             <span class="hz-where dmz-mono">{{ poi.square }}<template v-if="poi.threat"> · {{ poi.threat }}</template></span>
           </NuxtLink>
@@ -96,13 +105,11 @@ function revealMap() {
     </section>
 
     <DmzSources />
-  </div>
+  </main>
 </template>
 
 <style scoped>
-.dmz-page { font-family: system-ui, sans-serif; }
 .hz-prison-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dz-accent); font-weight: 650; text-underline-offset: 0.2em; }
-@media (max-width: 600px) { .hz-room-title { padding-inline-end: 5rem; } }
 .hz-lede { font-size: 1.1875rem !important; color: var(--dz-ink) !important; }
 .hz-lede a { color: var(--dz-accent); text-decoration: underline; }
 .hz-how { margin: 0.75rem 0 0; max-width: 46rem; color: var(--dz-muted); }
@@ -119,8 +126,6 @@ function revealMap() {
 .hz-pois [data-threat='high'] { --hz-t: #e8a04f; }
 .hz-pois [data-threat='critical'] { --hz-t: #ef7a5a; }
 .hz-pois [data-threat='extreme'] { --hz-t: #ff5468; }
-.hz-diamond { flex: none; width: 0.625rem; height: 0.625rem; transform: rotate(45deg); border: 1.5px solid var(--hz-t, var(--dz-teal)); }
-.hz-index { flex: none; font-size: 0.75rem; color: var(--dz-muted); }
 .hz-name { flex: 1; font-size: 1.1875rem !important; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.03em; color: var(--dz-ink) !important; }
 .hz-where { flex: none; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hz-t, var(--dz-muted)); }
 .hz-routes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-width: 46rem; }

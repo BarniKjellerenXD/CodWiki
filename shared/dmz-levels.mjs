@@ -1,6 +1,7 @@
 // Shared by the progression lookup and Intel. Sources are on level-unlocks-1-to-70.
 // Keep the launch table and named in-game exceptions together.
-export const dmzLevels = [
+/** @type {Array<[number, string]>} */
+const rewards = [
   [1, 'Starting level. No separate reward is listed.'],
   [2, '3D Printer (unlocks printing for Gear, Backpacks, Consumables, Upgrades), 1-Plate Armor Vest recipe, Bandage recipe, Small Backpack recipe, Medkit recipe, 2-Plate Armor Vest recipe, Medium Backpack recipe'],
   [3, 'Sedative Inhaler recipe'],
@@ -71,7 +72,8 @@ export const dmzLevels = [
   [68, 'Durable Gas Mask (Epic item)'],
   [69, 'Parachute (Legendary item)'],
   [70, 'Plus 18 Stash Slots, Bounty Payout boost (x2), Advanced SERE Kit (Legendary)'],
-].map(([level, reward]) => ({ level, reward }))
+]
+export const dmzLevels = rewards.map(([level, reward]) => ({ level, reward }))
 
 export function findLevels(query) {
   const words = query.toLowerCase().trim().split(/\s+/)

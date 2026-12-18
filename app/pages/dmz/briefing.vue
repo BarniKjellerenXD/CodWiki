@@ -13,6 +13,11 @@ const sources = [
 <template>
   <div class="dmz-page">
     <DmzPageHead title="How DMZ works" :icon="icon" :checked="DMZ_INTEL_CHECKED" status="Season 1 Reloaded" />
+    <section class="fg-first" aria-label="First deployment">
+      <div><span class="fg-code">01 · Deploy</span><h2>Start in Neutral Hajin</h2><p>Pick a story objective and find the start before you load in.</p><NuxtLink class="fg-link" to="/dmz/intel/missions">Choose a mission →</NuxtLink></div>
+      <div><span class="fg-code">02 · Loot</span><h2>Keep upgrade materials</h2><p>For your first stash upgrade, keep 10 Rigid Synthetics and 10 Electronic Sensors.</p><NuxtLink class="fg-link" to="/dmz/upgrades#upgrade-stash">Check your stash →</NuxtLink></div>
+      <div><span class="fg-code">03 · Extract</span><h2>Get your gear home</h2><p>Check your extraction options early. Spend any new Dog Tag points after you get back.</p><NuxtLink class="fg-link" to="/dmz/intel?need=exfil">Review extraction →</NuxtLink></div>
+    </section>
 
     <nav class="br-contents" aria-label="On this page">
       <a v-for="section in dmzBriefingSections" :key="section.id" :href="`#${section.id}`" class="w-semi">{{ section.title }}</a>

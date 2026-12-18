@@ -1,17 +1,18 @@
 // Layer IDs are shared with bookmarks. A location can serve several purposes.
 export const x01Layers = [
-  { id: 'area', name: 'Named areas', short: 'Areas', symbol: '●', color: '#daf0e7' },
-  { id: 'stairs', name: 'Stairs', short: 'Stairs', symbol: '⇅', color: '#8fe2ff' },
-  { id: 'keys', name: 'Keys and locked rooms', short: 'Keys', symbol: '◆', color: '#ffc35e' },
-  { id: 'exit', name: 'Exits and shafts', short: 'Exits', symbol: '↗', color: '#72e5ff' },
-  { id: 'spawn', name: 'Reported starts', short: 'Starts', symbol: '⚑', color: '#9fedd4' },
-  { id: 'encoder', name: 'Keycard encoders', short: 'Encoders', symbol: '▣', color: '#93ebbe' },
-  { id: 'printer', name: '3D printer', short: 'Printer', symbol: '▤', color: '#93ebbe' },
-  { id: 'ammo', name: 'Supply caches', short: 'Caches', symbol: '▥', color: '#b7d889' },
-  { id: 'loot', name: 'Loot', short: 'Loot', symbol: '◇', color: '#daa3ff' },
-  { id: 'encounter', name: 'Bosses', short: 'Bosses', symbol: '!', color: '#ff9681' },
-  { id: 'bounty', name: 'Bounty stations', short: 'Bounties', symbol: '☆', color: '#ffba83' },
-  { id: 'objective', name: 'Objectives', short: 'Objectives', symbol: '◎', color: '#efdc94' },
+  { id: 'area', name: 'Named areas', short: 'Areas' },
+  { id: 'stairs', name: 'Stairs', short: 'Stairs' },
+  { id: 'lift', name: 'Lifts between floors', short: 'Lifts' },
+  { id: 'keys', name: 'Keys and locked rooms', short: 'Keys' },
+  { id: 'exit', name: 'Exits and shafts', short: 'Exits' },
+  { id: 'spawn', name: 'Reported starts', short: 'Starts' },
+  { id: 'encoder', name: 'Keycard encoders', short: 'Encoders' },
+  { id: 'printer', name: '3D printer', short: 'Printer' },
+  { id: 'ammo', name: 'Supply caches', short: 'Ammo' },
+  { id: 'loot', name: 'Loot', short: 'Loot' },
+  { id: 'encounter', name: 'Bosses', short: 'Bosses' },
+  { id: 'bounty', name: 'Bounty stations', short: 'Bounties' },
+  { id: 'objective', name: 'Objectives', short: 'Objectives' },
 ]
 export const x01LayerById = new Map(x01Layers.map(l => [l.id, l]))
 export const X01_LAYER_PREF = 'codwiki.dmz.x01.layers.v1'
@@ -25,6 +26,15 @@ export function x01MarkerLayers(marker) {
   if (marker.kind === 'door' || marker.keySites?.length) ids.add('keys')
   if (marker.orders?.length) ids.add('objective')
   return [...ids]
+}
+
+// At fit, keep destinations visible on both floor plans. Arrivals and stairs
+// have their own filters and join the overview once the corridors are legible.
+export const x01Overview = ['area', 'keys', 'exit', 'encounter', 'ammo', 'encoder', 'printer', 'loot', 'bounty', 'objective', 'lift']
+export function x01MarkerRole(marker, layers) {
+  if (marker.kind === 'area' || marker.kind === 'stairs') return marker.kind
+  const roles = x01MarkerLayers(marker)
+  return roles.find(id => layers === null || layers.includes(id)) || roles[0]
 }
 
 // null is the automatic overview. [] intentionally hides all symbols.

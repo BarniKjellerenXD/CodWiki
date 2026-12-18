@@ -1,6 +1,7 @@
 // Access points described in player footage or guides with in-game screenshots.
 // Facility maps and the individual Deep Vault levels use different numbering.
 export const x01KeySources = {
+  'x01-central-archive': { label: 'COD Central · Archive Closet route and Blix pickup', url: 'https://codcentral.net/blog/mw4-dmz-x01-archive-closet-key/', type: 'guide' },
   'x01-troublechute-vault': { label: 'TroubleChute: Deep Vault walkthrough', url: 'https://hub.tcno.co/videos/all-vault-keys-secret-room-x01-mw4-dmz-guide/', type: 'guide', date: '2026-11-25' },
   'x01-vault-order': { label: 'Mission Key: The Vault Order', url: 'https://missionkey.io/mw4/dmz/objectives/orders/x01/the-vault/', type: 'guide' },
   'x01-central-301': { label: 'COD Central: Deep Vault 301 keycard', url: 'https://codcentral.net/blog/mw4-dmz-x01-deep-vault-301-keycard/', type: 'guide' },
@@ -81,9 +82,9 @@ export const x01KeyEntries = [
     'Blank cards are awarded by X01 Orders and can be printed in X01. The encoder choice determines which finished keycard you get.',
     [[supply, ['F2'], 'Choose Maintenance Access or Executive Access on this encoder.', 'Keycard Encoder Station'],
       [dataCenter, ['I5'], 'Choose Engineering Access or Audit Officer Access on this encoder.', 'Keycard Encoder Station']]),
-  key('x01-archive-closet', 'Archive Closet', 'Epic', ['dmzmap-keys', 'x01-archive-tooltip', 'x01-archive-guide'],
-    'A keycard listed for the upstairs server room in the Data Center.',
-    [[dataCenter, ['H5'], 'Stay on the Data Center map and go upstairs inside the server rooms. Check the grey double doors for the Archive Closet prompt. The neighboring door has a different lock. The pickup is unknown.']]),
+  key('x01-archive-closet', 'Archive Closet', 'Epic', ['x01-central-archive', 'dmzmap-keys', 'x01-archive-tooltip', 'x01-archive-guide'],
+    'Look in X01 containers and check Blix for a possible drop. The card opens a storage room upstairs in the Data Center.',
+    [[dataCenter, ['H5'], 'From the second-floor crate hall, follow the shelves east. Look just past the window on the left for a grey door with a red no-entry sign. Confirm the Archive Closet prompt at the reader.']]),
   key('x01-super-user-data-access-keycard', 'Super User Data Access Keycard', undefined, ['dmzmap-keys'],
     'A mission item for Water Wading. Extract with it to complete that Order.',
     [[supply, ['F2'], 'The flooded barracks under the Supply Depot are the reported pickup area.', 'Reported pickup area']]),

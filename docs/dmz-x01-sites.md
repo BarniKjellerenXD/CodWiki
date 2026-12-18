@@ -1,5 +1,23 @@
 # X01 location survey
 
+## December 18 update
+
+The main plans now have 69 destinations in the floor index. The 68 facility records include five locations on the separate Deep Vault levels. The six measured key approaches also appear on the main plans. Named areas and stairs are counted separately. The December 6 tables below preserve the earlier survey.
+
+### Starts and floor changes
+
+[COD Central’s revised deployment survey](https://codcentral.net/blog/mw4-dmz-spawn-locations/#x01-spawn-locations) and [interactive map](https://codcentral.net/blog/mw4-dmz-map/#x01-map) agree on nine possible upper and seven lower arrivals. Both references come from the same publisher. The blue flags mark reported areas. Each links to a useful first stop on the same floor. The east Logistics Tunnel arrival is on the upper approach in G6. The west arrival in D6 is on the lower loop. The map keeps the [observed H6 start](https://codcentral.net/blog/mw4-dmz-how-to-get-into-x01/#arrival) at (922, 733).
+
+The double arrows show three connections with one landing on each floor. These link Admin Offices to Medical Wing near the C4/C5 boundary and Control Room to Pump Station at G2 and H3. The western landing plots in C5. The exit filter uses the [extraction routes](https://missionkey.io/mw4/dmz/x01/exfil/) and keyed shafts. A floor change leaves the player inside X01. Check the live map for active exits. Reports still disagree on the floor for the I3 exfil.
+
+### Registration and Archive Closet
+
+I fitted separate linear transforms to the 1200 × 1100 CodWiki frame. For horizontal and vertical percentages `u` and `v` on the reference map, the fitted coordinates are `x = 14.71387u − 145.4605` and `y = 13.27380v − 212.3971`. The 26 controls were ten stair locations, ten resupplies, two encoders, two emergency shafts, the printer and the bounty terminal. After rounding, 24 controls were within 3.2 art units. The two west stairs differed by 7.6 and 9.1 units. The H6 start was excluded from the fit and projected to (921, 732). These differences measure map alignment. Wall positions, floor offsets and live spawns have additional uncertainty.
+
+The previous H5 search marker at (965, 558) is superseded by an approximate approach at (983, 642). [The filmed route](https://codcentral.net/blog/mw4-dmz-x01-archive-closet-key/) shows an upstairs approach along the storage shelves, past the window to a grey door with a red no-entry sign. Confirm the Archive Closet prompt there. The G6 east start, reciprocal lifts and updated destination are in `shared/dmz-x01-transit.mjs` and `shared/dmz-x01-sites.mjs`. No fresh in-game run was performed.
+
+## December 6 survey
+
 Reviewed December 6, 2026. The location dataset grew from 16 to 47 facility markers. Six existing keyed approaches and the named floor areas are separate. This survey adds resupply, a Bounty Station, exits, hidden rooms, encounters, Orders, an arrival observation, and an Archive Closet search area. Published player captures supply the evidence. A CodWiki in-game replay is still needed to verify live behavior and exact doors. CodWiki ships its own floor art, marker symbols, measured positions and descriptions. The source captures are linked for review.
 
 ## Registration

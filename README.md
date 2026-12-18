@@ -18,6 +18,8 @@ The [search visibility plan](docs/search-visibility-plan.md) describes how to he
 
 MW3's five interactive maps provide activity groups and specific location filters. The [Red Worm photo finder](https://codzmwiki.com/tools/mw3-red-worm-photos) matches the twelve possible board photographs to their USB consoles. Its source bindings, filter design options and implementation are documented in [the map filter plan](docs/mw3-map-filter-plan.md).
 
+The [MW4 DMZ field guide](docs/dmz-field-guide.md) documents the lookup, Season 1 loot data, sources, refresh scripts and browser checks for `/dmz`.
+
 ## Layout
 
 ```

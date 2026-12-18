@@ -13,8 +13,8 @@ const overview = intelEntry('trait-trees')
 const keyRules = ['Points per Operator', 'Tree cap', 'Branch rule', 'Minors are random', 'Permanence and respec']
   .map(label => traitRules.find(rule => rule.label === label)!)
 const moreRules = traitRules.filter(rule => !keyRules.includes(rule))
-const shown = new Set(['trait-trees', ...traitList.map(trait => trait.intel).filter(Boolean)])
-const loose = dmzIntel.filter(entry => entry.category === 'traits' && !shown.has(entry.id) && !entry.type.startsWith('Trait tree'))
+const shown = new Set(['trait-trees', ...traitList.map(trait => 'intel' in trait && trait.intel).filter(Boolean)])
+const loose = dmzIntel.filter(entry => entry.category === 'traits' && !shown.has(entry.id) && !entry.type?.startsWith('Trait tree'))
 const operatorRules = dmzIntel.filter(entry => entry.category === 'operators')
 const rosterQuery = ref('')
 const roster = computed(() => {
@@ -32,6 +32,7 @@ const roster = computed(() => {
       <p class="dz-lede">Look up an Operator’s unlock, then plan how to spend their 18 Trait Points.</p>
     </DmzPageHead>
     <nav class="tt-jump" aria-label="On this page">
+      <NuxtLink to="/dmz/traits">All traits and effects</NuxtLink>
       <NuxtLink to="#roster">Roster and unlocks</NuxtLink>
       <NuxtLink to="#traits">Trait planner</NuxtLink>
       <NuxtLink to="#trait-rules">Trait and Prestige rules</NuxtLink>

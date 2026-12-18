@@ -5,20 +5,30 @@ import { intelSourceSite } from '#shared/dmz-intel.mjs'
 import { placeLink } from '#shared/dmz-stations.mjs'
 
 const props = defineProps<{ id: string, onMap?: boolean, compact?: boolean }>()
-const report = computed(() => hajinReport(props.id)!)
+// Only access reports use the room guide. Their pickup and evidence fields
+// supplement the common location fields returned by the map index.
+type AccessReport = NonNullable<ReturnType<typeof hajinReport>> & {
+  key?: string, checked: string, note?: string,
+  access: { prerequisite?: string, pickup: string, evidence: string },
+}
+const report = computed(() => hajinReport(props.id) as AccessReport)
 const key = computed(() => keyOfReport(props.id)!)
 const prior = computed(() => keyOfReport(report.value.access.prerequisite))
-const sources = computed(() => report.value.sources.map((id: string) => mapSources[id]))
+const sources = computed(() => report.value.sources.flatMap((id: string) => {
+  const source = mapSources[id as keyof typeof mapSources]
+  return source && 'url' in source ? [source] : []
+}))
 const { state, setMark, saveError } = useDmzKeys()
 const mark = computed(() => state.value.marks[key.value.id])
 const scope = computed(() => report.value.gridOnly
   ? `Approximate · square ${report.value.squares.join(' / ')}`
+  : report.value.precision === 'near' ? `Approximate approach · ${report.value.square}`
   : `Mapped building · ${hajinPin(report.value.anchor).name} · ${report.value.square}`)
 </script>
 
 <template>
   <div class="rg" :class="{ 'rg--compact': compact }">
-    <p class="rg-scope dmz-mono" :class="{ 'rg-rough': report.gridOnly }">{{ scope }}</p>
+    <p class="rg-scope dmz-mono" :class="{ 'rg-rough': report.gridOnly || report.precision === 'near' }">{{ scope }}</p>
     <dl class="rg-facts">
       <div><dt>Opens with</dt><dd class="rg-item">{{ report.key || 'Key requirement disputed' }}</dd></div>
       <div><dt>Find the door</dt><dd>{{ report.where }}</dd></div>
@@ -42,14 +52,15 @@ const scope = computed(() => report.value.gridOnly
       </div>
       <p v-if="saveError" role="status">Your browser could not save this mark.</p>
       <div class="rg-evidence">
-        <p>{{ report.access.evidence }} · <a :href="sources[0].url" :title="sources[0].label">{{ intelSourceSite(sources[0]) }}</a> · Checked {{ report.checked }}</p>
+        <p>{{ report.access.evidence }}<template v-if="sources[0]"> · <a :href="sources[0].url" :title="sources[0].label">{{ intelSourceSite(sources[0]) }}</a></template> · Checked {{ report.checked }}</p>
         <details :key="id">
           <summary>Sources and location notes</summary>
           <p v-if="report.gridOnly">The outline covers the reported search square. The entrance has no surveyed position.</p>
-          <p v-else>The diamond marks the Citadel fortress. The interior doors have no surveyed positions.</p>
+          <p v-else-if="report.precision === 'near'">The key marks a likely approach based on the reported landmark and grid. Use the room sign to confirm the door.</p>
+          <p v-else>The castle marks the Citadel fortress. The interior doors have no surveyed positions.</p>
           <p v-if="report.note">{{ report.note }}</p>
           <ul>
-            <li v-if="!report.gridOnly">Fortress marker · <a :href="hajinMap.sources[0].url">Activision’s Hajin Tac Map</a></li>
+            <li v-if="report.precision === 'building' && hajinMap.sources[0]">Fortress marker · <a :href="hajinMap.sources[0].url">Activision’s Hajin Tac Map</a></li>
             <li v-for="source in sources" :key="source.url"><a :href="source.url">{{ source.label }}</a></li>
           </ul>
           <DmzIntelLink v-if="key.intel" :id="key.intel">Intel entry →</DmzIntelLink>
@@ -60,7 +71,7 @@ const scope = computed(() => report.value.gridOnly
 </template>
 
 <style scoped>
-.rg { display: grid; gap: 0.9rem; min-width: 0; color: var(--dz-ink); font-family: system-ui, sans-serif; }
+.rg { display: grid; gap: .85rem; min-width: 0; color: var(--dz-ink); font-family: var(--fg-body, system-ui, sans-serif); }
 .rg .rg-scope { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--dz-accent); font-size: 0.76rem; letter-spacing: 0.045em; }
 .rg-scope::before { content: ''; flex: none; width: 0.58rem; height: 0.58rem; border: 2px solid currentColor; transform: rotate(45deg); }
 .rg .rg-rough { color: var(--dz-teal); }
@@ -82,7 +93,7 @@ const scope = computed(() => report.value.gridOnly
 .rg .rg-evidence p, .rg .rg-evidence li, .rg-evidence summary { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--dz-muted); }
 .rg-evidence summary { width: fit-content; padding: 0.45rem 0; color: var(--dz-ink-2); cursor: pointer; }
 .rg-evidence ul { padding-left: 1.25rem; margin: 0.4rem 0; }
-.rg-evidence a { color: var(--dz-ink-2); text-underline-offset: 0.17em; overflow-wrap: anywhere; }
+.rg-evidence a { color: var(--dz-accent); text-decoration: underline; text-underline-offset: 0.17em; overflow-wrap: anywhere; }
 .rg :is(a, button, summary):focus-visible { outline: 2px solid var(--dz-accent); outline-offset: 2px; }
 .rg--compact, .rg--compact .rg-facts { gap: 0.4rem; }
 </style>

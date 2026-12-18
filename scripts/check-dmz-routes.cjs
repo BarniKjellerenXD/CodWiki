@@ -20,7 +20,8 @@ async function scan(browser, paths, width) {
       const response = await page.goto(base + path, { timeout: 60000 })
       assert.equal(response.status(), 200, path)
       assert.equal(new URL(page.url()).pathname, path)
-      await page.locator('.dmz--hub, .dmz-page, .tm-canvas').first().waitFor()
+      await page.locator('.dmz--hub, .dmz-page, .fg-browser, .fg-upgrades, .tm-canvas, .map-guide .canvas').first().waitFor()
+      await page.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__)
       const info = await page.evaluate(async () => {
         await document.fonts.ready
         const badges = [...document.querySelectorAll('span, small, button')]

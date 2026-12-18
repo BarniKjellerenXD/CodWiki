@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   // Keep local shared helpers in Nitro's bundle (Windows dev builds otherwise
   // rebase this external import outside the checkout).
-  nitro: { externals: { inline: [/shared[\\/](?:retired-tools|dmz|seo(?:-overrides)?)\.mjs/] } },
+  nitro: { externals: { inline: [/shared[\\/](?:retired-tools|dmz(?:-[\w-]+)?|seo(?:-overrides)?)\.mjs/] } },
   css: ['~/assets/css/main.css', '~/assets/css/companion.css', '~/assets/css/puzzles.css'],
   // DMZ pages only. Saira's width axis gives the condensed and wide menu
   // labels; pages set it with font-variation-settings because the generated

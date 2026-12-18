@@ -36,7 +36,10 @@ function move(event: KeyboardEvent, index: number) {
         <dl class="gd-meters">
           <div v-for="meter in guideMeters" :key="meter.id">
             <dt class="dmz-mono">{{ meter.label }}</dt>
-            <dd :aria-label="`${deployment.meters[meter.id as keyof typeof deployment.meters]} of 3`"><span v-for="n in 3" :key="n" :class="{ 'is-on': n <= deployment.meters[meter.id as keyof typeof deployment.meters], 'is-risk': meter.id === 'risk' }" /></dd>
+            <dd>
+              <b class="sr-only">{{ deployment.meters[meter.id as keyof typeof deployment.meters] }} of 3</b>
+              <span v-for="n in 3" :key="n" aria-hidden="true" :class="{ 'is-on': n <= deployment.meters[meter.id as keyof typeof deployment.meters], 'is-risk': meter.id === 'risk' }" />
+            </dd>
           </div>
         </dl>
         <p class="gd-pick"><span class="dmz-mono">Pick it for</span>{{ deployment.pick }}</p>

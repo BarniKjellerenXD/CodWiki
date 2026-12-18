@@ -3,6 +3,7 @@
 import { normalizeLookup, rankLookup } from './dmz-lookup-search.mjs'
 import { x01SurveySites, x01SurveySources } from './dmz-x01-sites.mjs'
 
+/** @type {Record<string, [string, string]>} */
 export const x01PointSources = {
   orders: ['COD Central · Orders, Tac Map and room captures', 'https://codcentral.net/blog/mw4-dmz-orders/'],
   supply: ['COD Central · Supply Depot encoder menu', 'https://codcentral.net/blog/mw4-dmz-x01-maintenance-room-keycard/'],
@@ -18,6 +19,13 @@ export const x01PointSources = {
   ...x01SurveySources,
 }
 
+/**
+ * @typedef {{ id: string, area: string, at: [number, number], kind: string,
+ * name: string, grid: string, precision: string, where: string, aliases: string[],
+ * keySites?: string[], orders?: string[], sources: string[], level?: string,
+ * tab?: string, makes?: string[], floor?: string, next?: string }} Facility
+ * @type {Facility[]}
+ */
 export const x01Facilities = [
   {
     id: 'medical-shaft', area: 'medical-wing', at: [283, 520], kind: 'door',

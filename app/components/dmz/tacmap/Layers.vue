@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { hajinLayers, MAP_SECTIONS, threatLevels } from '#shared/dmz-map.mjs'
-import { GLYPHS, layerColor } from './glyphs'
 
 // The Tac-Map's Layers panel: layers in folding sections with All and None,
 // counts and what each layer shows, or the threat levels in the threat view.
@@ -18,6 +17,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   toggle: [id: string]
+  only: [id: string]
   section: [id: string, on: boolean]
   fold: [id: string]
   list: [id: string]
@@ -32,6 +32,11 @@ const emit = defineEmits<{
 const byId = new Map(hajinLayers.map(layer => [layer.id, layer]))
 const sections = MAP_SECTIONS.map(section => ({ ...section, rows: section.layers.map(id => byId.get(id)!).filter(Boolean) }))
 const onCount = (section: typeof sections[number]) => section.rows.filter(row => props.shown.includes(row.id)).length
+const filter = ref('')
+const find = computed(() => filter.value.trim().toLowerCase())
+const filtered = computed(() => sections.map(section => ({
+  ...section, rows: section.rows.filter(row => [row.label, row.one, row.id, row.desc, section.label].join(' ').toLowerCase().includes(find.value)),
+})).filter(section => section.rows.length))
 const threatClass = (level: string) => level.toLowerCase()
 const headRef = ref<HTMLElement>()
 defineExpose({ focus: () => headRef.value?.focus() })
@@ -40,7 +45,8 @@ defineExpose({ focus: () => headRef.value?.focus() })
 <template>
   <div class="tl" :class="{ 'tl--embedded': embedded }" role="group" :aria-label="view === 'threat' ? 'Threat levels' : 'Map layers'">
     <div class="tl-head">
-      <h3 ref="headRef" tabindex="-1" class="dmz-mono">{{ view === 'threat' ? 'Threat levels' : 'Layers' }}</h3>
+      <h3 ref="headRef" tabindex="-1" class="dmz-mono">{{ view === 'threat' ? 'Threat levels' : 'Map filters' }}</h3>
+      <button v-if="view === 'map'" type="button" class="tl-reset" @click="filter = ''; emit('defaults')">Reset</button>
       <button v-if="!embedded" type="button" class="tl-done" @click="emit('close')">Done</button>
     </div>
 
@@ -58,25 +64,31 @@ defineExpose({ focus: () => headRef.value?.focus() })
     </template>
 
     <template v-else>
-      <section v-for="section in sections" :key="section.id" class="tl-section">
+      <div class="tl-top">
+        <input v-model="filter" type="search" aria-label="Find a category" placeholder="Find a category" @keydown.esc.stop="filter = ''">
+        <p aria-live="polite">{{ shown.length }} selected. Tick to combine or choose Only.</p>
+      </div>
+      <p v-if="!filtered.length" class="tl-no-results">No matching category.</p>
+      <section v-for="section in filtered" :key="section.id" class="tl-section">
         <div class="tl-section-head">
-          <button type="button" class="tl-fold" :aria-expanded="!collapsed.includes(section.id)" :aria-controls="`tl-${section.id}`" @click="emit('fold', section.id)">
+          <button type="button" :disabled="!!find" class="tl-fold" :aria-expanded="!!find || !collapsed.includes(section.id)" :aria-controls="`tl-${section.id}`" @click="emit('fold', section.id)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4l4-4" /></svg>
             <span>{{ section.label }}</span>
-            <small class="dmz-mono">{{ onCount(section) }} of {{ section.rows.length }} on</small>
+            <small class="dmz-mono">{{ onCount(section) }}/{{ section.rows.length }}</small>
           </button>
-          <button type="button" class="tl-text-btn" :aria-label="`Show all in ${section.label}`" @click="emit('section', section.id, true)">All</button>
-          <button type="button" class="tl-text-btn" :aria-label="`Hide all in ${section.label}`" @click="emit('section', section.id, false)">None</button>
+          <button type="button" v-if="!find" class="tl-text-btn" :aria-label="`Show all in ${section.label}`" @click="emit('section', section.id, true)">All</button>
+          <button type="button" v-if="!find" class="tl-text-btn" :aria-label="`Clear in ${section.label}`" @click="emit('section', section.id, false)">Clear</button>
         </div>
-        <ul v-show="!collapsed.includes(section.id)" :id="`tl-${section.id}`" class="tl-rows">
-          <li v-for="row in section.rows" :key="row.id" :style="{ '--tm-c': layerColor(row.id) }">
-            <button type="button" class="tl-row" :aria-pressed="shown.includes(row.id)" @click="emit('toggle', row.id)">
-              <span class="tl-glyph" :class="{ 'is-reported': row.group === 'Reported' }"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[row.id]" /></svg></span>
-              <span class="tl-text">{{ row.label }}<small>{{ row.desc }}</small></span>
-              <span class="tl-count dmz-mono">{{ counts[row.id] ?? 0 }}</span>
-            </button>
-            <button type="button" class="tl-list" :aria-label="`List ${row.label.toLowerCase()}`" title="List them" @click="emit('list', row.id)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+        <ul v-show="!!find || !collapsed.includes(section.id)" :id="`tl-${section.id}`" class="tl-rows">
+          <li v-for="row in section.rows" :key="row.id">
+            <label class="tl-row" :class="{ picked: shown.includes(row.id) }" :title="row.desc">
+              <input type="checkbox" :aria-label="row.label" :checked="shown.includes(row.id)" @change="emit('toggle', row.id)">
+              <DmzMapSymbol :layer="row.id" />
+              <span class="tl-text">{{ row.label }}</span>
+            </label>
+            <button type="button" class="tl-only" :aria-label="`Only ${row.label.toLowerCase()}`" @click="emit('only', row.id)">Only</button>
+            <button type="button" class="tl-list" :aria-label="`List ${counts[row.id] ?? 0} ${row.label.toLowerCase()}`" :title="`List ${row.label.toLowerCase()}`" @click="emit('list', row.id)">
+              {{ counts[row.id] ?? 0 }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </button>
           </li>
         </ul>
@@ -84,7 +96,6 @@ defineExpose({ focus: () => headRef.value?.focus() })
       <div class="tl-foot">
         <label class="tl-check"><input type="checkbox" :checked="grid" @change="emit('grid', ($event.target as HTMLInputElement).checked)"> Grid squares</label>
         <label v-if="!touch" class="tl-check"><input type="checkbox" :checked="wheel" @change="emit('wheel', ($event.target as HTMLInputElement).checked)"> Scroll to zoom</label>
-        <button type="button" class="tl-text-btn" @click="emit('defaults')">Default layers</button>
       </div>
     </template>
   </div>
@@ -93,10 +104,10 @@ defineExpose({ focus: () => headRef.value?.focus() })
 <style scoped>
 .tl { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.25rem; color: var(--dz-ink); }
 .tl svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.875rem 0.5rem; background: rgba(20, 24, 23, 0.98); }
+.tl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.875rem 0.5rem; background: var(--fg-card); }
 .tl--embedded .tl-head { position: static; background: none; }
-.tl-head h3 { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dz-teal); outline: none; }
-.tl-done { min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--dz-line-strong); border-radius: 999px; background: none; color: var(--dz-ink); font: inherit; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.tl-head h3 { margin: 0; font: 500 .74rem/1.4 var(--fg-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--dz-accent); outline: none; }
+.tl-done { min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--dz-line-strong); border-radius: .32rem; background: var(--map-bg); color: var(--dz-ink); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 .tl-section { padding: 0 0.5rem; border-top: 1px solid var(--dz-line); }
 .tl-section-head { display: flex; align-items: center; gap: 0.25rem; }
 .tl-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.375rem; border: 0; background: none; color: var(--dz-ink); font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer; }
@@ -106,19 +117,28 @@ defineExpose({ focus: () => headRef.value?.focus() })
 .tl-text-btn { flex: none; min-height: 2.5rem; padding: 0 0.4rem; border: 0; background: none; color: var(--dz-muted); font: inherit; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .tl-text-btn:hover { color: var(--dz-ink); }
 .tl-rows { list-style: none; margin: 0 0 0.375rem; padding: 0; display: grid; gap: 0.125rem; }
-.tl-rows li { display: flex; align-items: stretch; gap: 0.125rem; }
-.tl-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0.375rem 0.5rem; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--dz-muted); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
+.tl-rows li { display: flex; border-top: 1px solid #ffffff0c; align-items: stretch; gap: 0.125rem; }
+.tl-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0.375rem 0.5rem; border: 1px solid transparent; border-radius: .32rem; background: none; color: var(--dz-muted); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
 .tl-row:hover { background: rgba(233, 230, 214, 0.07); color: var(--dz-ink); }
 .tl-row[aria-pressed='true'] { color: var(--dz-ink); background: rgba(233, 230, 214, 0.1); }
-.tl-row[aria-pressed='false'] .tl-glyph { opacity: 0.45; }
-.tl-glyph { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border: 1.5px solid var(--tm-c, var(--dz-ink)); border-radius: 50%; color: var(--tm-c, var(--dz-ink)); background: rgba(10, 12, 11, 0.5); }
-.tl-glyph.is-reported { border-radius: 7px; border-style: dashed; }
-.tl-glyph svg { width: 1rem; height: 1rem; }
+.tl-reset, .tl-only { color: var(--dz-accent); font: 600 .78rem/1.3 var(--fg-body); padding: .25rem .4rem; min-height: 2.65rem; }
+.tl-reset { margin-left: auto; }
+.tl-only:hover, .tl-reset:hover { text-decoration: underline; }
+.tl-top { padding: 0 .85rem .55rem; }
+.tl-top input { width: 100%; color: var(--dz-ink); font: 500 .92rem/1.4 var(--fg-body); border: 1px solid var(--map-line); background: var(--map-bg); border-radius: .32rem; padding: .55rem .75rem; }
+.tl-top p, .tl-no-results { margin: .5rem 0 0; color: var(--dz-muted); font: 460 .805rem/1.35 var(--fg-body); }
+.tl-no-results { padding: .5rem .8rem 1rem; }
+.tl label.tl-row { cursor: pointer; border: 1px solid transparent; padding: .25rem .38rem; gap: .4rem; min-height: 2.85rem; }
+.tl .tl-row.picked { border-color: #916928; background: #302819; }
+.tl-row input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--dz-accent); }
+.tl label.tl-row .tl-text { font: 560 .86rem/1.25 var(--fg-body); }
+.tl .tl-list { display: flex; align-items: center; justify-content: end; width: 2.65rem; font: 500 .78rem/1 var(--fg-mono); }
+.tl .tl-list svg { width: .92rem; }
 .tl-text { flex: 1; min-width: 0; line-height: 1.25; }
 .tl-text small { display: block; margin-top: 0.1rem; font-size: 0.875rem; line-height: 1.4; color: var(--dz-muted); overflow-wrap: anywhere; }
 .tl-count { flex: none; min-width: 1.75rem; text-align: right; font-size: 0.75rem; color: var(--dz-muted); }
 .tl-row[aria-pressed='true'] .tl-count { color: var(--dz-ink); }
-.tl-list { flex: none; display: grid; place-items: center; width: 2.75rem; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--dz-muted); cursor: pointer; }
+.tl-list { flex: none; display: grid; place-items: center; width: 2.75rem; border: 1px solid transparent; border-radius: .32rem; background: none; color: var(--dz-muted); cursor: pointer; }
 .tl-list:hover { color: var(--dz-ink); border-color: var(--dz-line); }
 .tl-list svg { width: 1.1rem; height: 1.1rem; }
 .tl-swatch { flex: none; width: 1rem; height: 1rem; border-radius: 3px; background: var(--tm-t); }

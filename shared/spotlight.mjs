@@ -27,6 +27,7 @@ export const SPOTLIGHT_KINDS = {
   'dmz-place': { label: 'Hajin place', group: 'places', mode: 'd', weight: 25, icon: 'pin' },
   'dmz-spot': { label: 'Hajin spot', group: 'places', mode: 'd', weight: 5, icon: 'pin' },
   'dmz-item': { label: 'Item', group: 'dmz', mode: 'd', weight: 23, icon: 'intel' },
+  'dmz-trait': { label: 'Trait', group: 'dmz', mode: 'd', weight: 24, icon: 'intel' },
   'dmz-key': { label: 'Key', group: 'dmz', mode: 'd', weight: 25, icon: 'key' },
   'dmz-order': { label: 'Order', group: 'dmz', mode: 'd', weight: 25, icon: 'order' },
   'dmz-intel': { label: 'Intel', group: 'dmz', mode: 'd', weight: 15, icon: 'intel' },

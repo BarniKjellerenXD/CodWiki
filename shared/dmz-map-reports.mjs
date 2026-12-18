@@ -17,7 +17,8 @@
 // gridOnly makes the square the search area even when the report belongs to a named place.
 
 // Sources not already listed in dmz-intel-data.mjs or dmz-guide-sources.mjs.
-import { startSources, startReports } from './dmz-infil.mjs'
+import { newHajinServices, registerApproach } from './dmz-hajin-survey.mjs'
+import { startSources, startReports, edgeStarts } from './dmz-infil.mjs'
 import { hajinThreatPlaces } from './dmz-threat-places.mjs'
 
 export const mapReportSources = {
@@ -487,6 +488,7 @@ export const mapReports = [
     sources: ['codcentral-mw4-dmz-orders', 'codcentral-mw4-dmz-dynamic-ops'], added: '6 Dec 2026',
   },
   ...startReports,
+  ...edgeStarts,
   {"id":"exfil-songdo-pier","type":"exfil","name":"Exfil (Songdo Pier)","anchor":"songdo-pier","where":"Green-smoke helicopter exfil on the pier at Songdo Wharf, reachable by boat","threat":"Low","note":"Exfil sites are drawn from a pool each match, so this site is not active every deployment. Songdo Pier itself is an official label (DMZ Codex lists it at I7).","confidence":"reported","sources":["allthings-call-of-duty-modern-warfare-7"]},
   {"id":"exfil-deadtown-via-north-korean-wilderness","type":"exfil","name":"Exfil (Deadtown, via North Korean Wilderness)","anchor":"deadtown","where":"Green-smoke exfil next to Deadtown, approached through the North Korean Wilderness","threat":"Low","note":"Pool-based exfil; the source does not say which side of Deadtown.","confidence":"confirmed","sources":["allthings-call-of-duty-modern-warfare-8","hajindmzkeys-exfils"],"checked":"8 Nov 2026"},
   {"id":"exfil-cheongun-outskirts-gas-station","type":"exfil","name":"Exfil (Cheongun Outskirts gas station)","anchor":"cheongun-outskirts","where":"Exfil at a gas station in Cheongun Outskirts, west side of Cheongun Village","squares":["E4"],"threat":"Low","note":"One source places the exfil at a gas station in Cheongun Outskirts; three Silent Ledger walkthroughs only say the mission chopper and a later exfil were at Cheongun Outskirts. Merged on the assumption they are the same site; the gas station itself is an official marker.","confidence":"confirmed","sources":["allthings-how-to-get-weapon-manuals","dmztracker-story-missions-guide","allthings-mw4-dmz-operation-silent-ledger","codcentral-mw4-dmz-operation-silent-ledger","hajindmzkeys-exfils","dmzmap-cheongun-village"],"checked":"8 Nov 2026"},
@@ -893,4 +895,7 @@ export const mapReports = [
   {"id":"grid-assault-infil-underground-corridor","type":"mission","name":"Grid Assault infil (underground corridor)","anchor":"the-grid","where":"Fixed story-mission spawn in an underground corridor in The Grid.","squares":["G6"],"confidence":"reported","sources":["codcentral-mw4-dmz-spawn-locations"],"added":"8 Nov 2026"},
   {"id":"silent-ledger-infil-cheongun-village","type":"mission","name":"Silent Ledger infil (Cheongun Village)","anchor":"cheongun-village","where":"Fixed story-mission spawn in Cheongun Village, in grid F5.","squares":["F5"],"note":"F5 is south of the village label in F4, but no source states a side.","confidence":"reported","sources":["codcentral-mw4-dmz-spawn-locations"],"added":"8 Nov 2026"},
   {"id":"iron-citadel-infil-north-korean-wilderness-trail","type":"mission","name":"Iron Citadel infil (North Korean Wilderness trail)","anchor":"chang-san-air-base","side":"south","where":"Fixed story-mission spawn on a forest trail in the North Korean Wilderness just south of Chang-san Air Base (CodCentral gives B7), a few hundred metres from the base.","squares":["B7"],"note":"Conflict: GameSpot and other Season 1 guides say picking Iron Citadel at infil spawns you close to the X01 elevator in the far north-west, far from B7, while CodCentral's spawn list calls it the best spawn for the west side and names Jayon Warehouses and North Fork Hajin River as the spawns nearest X01. Either the spawn moved in Season 1 or one source is wrong. The Iron Citadel Intel card says one guide met Colossus on the walk in from the infil.","confidence":"confirmed","sources":["codcentral-mw4-dmz-spawn-locations","gamespot-theres-a-new-dmz-map-hidden-in-mw4-a"],"added":"8 Nov 2026"},
-]
+  { id: 'boathouse-key', type: 'key-room', key: 'Boathouse Key', name: 'Reactor island boathouse', anchor: 'haneul-nuclear-reactor', gridOnly: true, squares: ['I4'], where: 'During Fallen Ember, take the key to the boathouse on the northeast shore of the reactor island. Open the garage and leave by boat.', note: 'Mission item. Use it during the operation.', confidence: 'reported', sources: ['codcentral-mw4-dmz-keys'], checked: '18 Dec 2026' },
+  { id: 'helicopter-key', type: 'key-room', key: 'Helicopter Key', name: 'Sky Heist heavy chopper', anchor: 'cheongun-outskirts', gridOnly: true, squares: ['H6'], where: 'During Sky Heist, return to the heavy chopper in Cheongun Outskirts. Use the pilot prompt to take off with the cargo.', note: 'Mission item. The grid is a reported search area. Follow the current Op marker.', confidence: 'reported', sources: ['codcentral-mw4-dmz-keys'], checked: '18 Dec 2026' },
+  ...newHajinServices,
+].map(registerApproach)

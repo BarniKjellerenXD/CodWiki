@@ -760,7 +760,7 @@ export const intelDataSources = {
   'reddit-1xc3exn': { label: 'Does anyone think the bomb planting animation is a bit too long?', url: 'https://www.reddit.com/r/DMZ/comments/1xc3exn/does_anyone_think_the_bomb_planting_animation_is/', type: 'reddit', date: '2026-10-21' },
   'reddit-1xdlvkp': { label: 'MW4 Solo Dynamic Ops Should Pay $25K - $30K', url: 'https://www.reddit.com/r/DMZ/comments/1xdlvkp/mw4_solo_dynamic_ops_should_pay_25k_30k/', type: 'reddit', date: '2026-10-23' },
   'mw4meta-solo-farm': { label: 'MW4 DMZ Solo: How to Farm Cash and XP Fast with Dynamic Operations, Colossus and a Safe Exfil (MW4 Meta)', url: 'https://mw4meta.com/news/mw4-dmz-solo-farm-cash-xp-dynamic-operations', type: 'guide', date: '2026-10-20' },
-  'codcentral-map': { label: 'MW4 DMZ Map: Interactive Hajin Map With Every POI (COD Central)', url: 'https://codcentral.net/blog/mw4-dmz-map/', type: 'guide', date: '2026-10-23' },
+  'codcentral-map': { label: 'COD Central · Hajin and X01 map observations', url: 'https://codcentral.net/blog/mw4-dmz-map/', type: 'guide', date: '2026-12-16' },
   'expel-pages-bosses': { label: 'MW4 DMZ Bosses: Commanders, Lieutenants & Enemies (Expel)', url: 'https://expel.gg/pages/dmz-bosses', type: 'guide' },
   'mw4map-bosses': { label: 'DMZ Bosses (MW4Map)', url: 'https://mw4map.com/bosses/', type: 'guide', date: '2026-10-22' },
   'reddit-1xdvyoy': { label: 'Don\'t sell your gold items', url: 'https://www.reddit.com/r/DMZ/comments/1xdvyoy/dont_sell_your_gold_items/', type: 'reddit', date: '2026-10-24' },
@@ -3134,7 +3134,7 @@ export const intelData = [
     details: [
       ['From kits', 'Recon Equipment Kit: 19'],
       ['Obtain', 'Recon Equipment Kit (level 19)'],
-      ['Opens', 'Not stated; likely the Police Station Armory but unconfirmed'],
+      ['Opens', 'Possibly a police station armory. Hajin DMZ Keys lists this use, but PortalSpin could not verify it. Check inside the station for a local armory key as a backup.'],
     ],
     confidence: 'official', sources: ['callofduty-call-of-duty-modern-warfare-5', 'codmunity-items', 'gamerant-cod-mw4-dmz-xp-level'],
   },
@@ -3206,7 +3206,7 @@ export const intelData = [
   },
   {
     id: 'black-keycard', category: 'keys', type: 'Key', name: 'Black Keycard',
-    summary: 'A keycard listed in CODMunity\'s item database with no further details.',
+    summary: 'CODMunity lists The Chemist as a possible drop source. The drop and door remain unverified. His Secure Armory has its own key.',
     confidence: 'reported', sources: ['codmunity-items'],
   },
   {
@@ -4592,7 +4592,7 @@ export const intelData = [
   },
   {
     id: 'thermal-padding', category: 'traits', type: 'Trait', name: 'Thermal Padding',
-    summary: 'Season 1 corrected this Scout trait’s interaction with UAV Upgrade. Older player reports about the combination predate the fix.',
+    summary: 'Hide from regular UAVs and towers, including ones enhanced by UAV Upgrade. An actual Advanced UAV fire support call still reveals you.',
     details: [
       ['Tree', 'Scout'],
       ['Type', 'Major'],
@@ -4601,7 +4601,7 @@ export const intelData = [
   },
   {
     id: 'uav-upgrade', category: 'traits', type: 'Trait', name: 'UAV Upgrade',
-    summary: 'Increases UAV range and duration and turns UAVs into Advanced UAVs.',
+    summary: 'Increases UAV range and duration and shows facing direction. Thermal Padding still works against this upgrade.',
     details: [
       ['Tree', 'Scout'],
       ['Type', 'Major'],

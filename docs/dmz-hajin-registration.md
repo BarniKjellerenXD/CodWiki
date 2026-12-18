@@ -1,5 +1,21 @@
 # Hajin map registration and coverage
 
+## December 18 update
+
+The catalogue now contains 299 reports. The publisher markers and artwork stay in their existing frame. Named references and older observations remain in each record so a better estimate of a marker position never erases a conflicting source.
+
+I compared the [December 16 COD Central map](https://codcentral.net/blog/mw4-dmz-map/) with our existing service building positions. I fitted independent horizontal and vertical scales using five police stations, nine clinics, six fire stations and five bank branches. For reference map percentages `u` and `v`, the fitted publisher coordinates are `x = 29.718805u + 572.75665` and `y = 27.905023v + 733.50799`. After rounding, median control error was 2.24 publisher units and the largest was 12.37, about five pixels on the base map. These checks measure registration accuracy. A report can still cover an entrance, an underground room or a rotating site.
+
+- **51 revised locations.** I matched 33 [key approaches](https://codcentral.net/blog/mw4-dmz-keys/), 11 [possible drop sites](https://dmzradar.com/guide-lost-supply-drops.html), four extraction areas, two SAM launchers and one bounty station by name, landmark and grid. The map uses rounded approaches. An independent report can support the existence of a site without verifying the position of an exact doorway. The Cheongun and Imjin SAM markers use F5 and C8 for square lookup even though the community landmarks sit in F4 and D7.
+- **Eight additional services.** Five SAMs and three bounty stations use a single location source. Check the live Tac Map for availability. These and the approach revisions are recorded in `shared/dmz-hajin-survey.mjs`.
+- **16 perimeter starts.** The grids in the [deployment survey](https://codcentral.net/blog/mw4-dmz-spawn-locations/) agree with the 16 registered areas. The survey and map share a publisher. The Free Roam and Dynamic Ops layer uses approximate markers, each with a suggested first stop from the existing map. The six Neutral Story Missions retain their separate square-based filter and saved links. See `shared/dmz-infil.mjs`.
+
+All new placements are estimates from public references. A displaced symbol has a line back to its map position. Selecting the site shows the search area. Marker movement for readability never changes the saved position or search grid.
+
+Run `node --test tests/dmz-marker-layout.test.mjs tests/dmz-map-view.test.mjs tests/dmz-x01-sites.test.mjs` to check the placement data and screen offsets. With Playwright available, run `node scripts/check-dmz-markers.cjs http://127.0.0.1:3000` against a built preview to check the filters and destination links at desktop and phone widths.
+
+## December 6 survey
+
 Reviewed December 6, 2026 against `34411f3` and the December 2–3 Season 1 Reloaded notes. Coordinates below are pixels measured from the top left of CodWiki’s existing 1166 × 1080 Activision artwork. A game square refers to the square read in game or stated by the source. CodWiki’s older drawn grid and community reference grids sometimes put a marker into an adjacent square.
 
 [Activision Hajin Tac Map](https://www.callofduty.com/guides/modernwarfare4/dmz-maps/hajin) · [Activision Deep Dive, October 5](https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-dmz-deep-dive-hajin) · [Infinity Ward Season 1 patch notes, December 2–3](https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes) · [DMZHUB Hajin](https://dmzhub.gg/maps/hajin?point=f_7bb2c91a-b4ab-43ea-a812-543697b99608) · [dmzmap.net Hajin](https://dmzmap.net/hajin)

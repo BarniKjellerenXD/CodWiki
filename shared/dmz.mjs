@@ -21,7 +21,7 @@ export const dmzStations = [
     icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
     desc: 'Find buildings, keys, mission starts and exits. Turn on AI threat ratings by location.',
     // Counts match shared/dmz-map.mjs; tests/dmz-map.test.mjs checks them.
-    facts: ['13 major locations · 137 publisher markers', '273 reported sites with location evidence'],
+    facts: ['13 major locations · 137 publisher markers', '299 reported sites with location evidence'],
   },
   {
     id: 'x01', label: 'X01', title: 'X01 Black Site', route: '/dmz/x01',
@@ -34,7 +34,7 @@ export const dmzStations = [
     icon: 'M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3 M3 13h18',
     desc: 'Find the room a key opens and check its map area. Held and Used marks stay on this device.',
     // Counts match shared/dmz-keys.mjs; tests/dmz-keys.test.mjs checks them.
-    facts: ['84 keys · 97 destinations', 'Held and used marks, kept between matches'],
+    facts: ['86 keys · 99 destinations', 'Held and used marks, kept between matches'],
   },
   {
     id: 'orders', label: 'DMZ Orders', short: 'Orders', title: 'Orders tracker', route: '/dmz/orders',
@@ -64,9 +64,9 @@ export const dmzStations = [
   },
   {
     // Counts match shared/dmz-weapons.mjs; tests/dmz-weapons.test.mjs checks them.
-    id: 'gunsmith', label: 'Gunsmith', title: 'Launch rankings', route: '/dmz/gunsmith',
+    id: 'gunsmith', label: 'Gunsmith', title: 'Weapons and builds', route: '/dmz/gunsmith',
     icon: 'M2 10h14l3-2h3v4h-6l-2 2h-3l-1 4H6l1-4H2z M9 10v2',
-    desc: 'October player opinions and launch lists. Season 1 balance changes came later.',
+    desc: 'Compare December DMZ build codes and look up launch weapon prices, manual requirements and player opinions.',
     facts: ['33 launch weapons · 4 site tier lists', 'Reddit picks and loadout tips'],
   },
   {
@@ -114,9 +114,29 @@ export const dmzBulletin = { title: 'Season 1 Reloaded', detail: 'Hajin adds Neu
 // Indexable DMZ pages. The SEO and search generators read this list.
 export const dmzPages = [
   {
-    path: '/dmz', name: 'DMZ stations',
-    title: 'MW4 DMZ Guides and Tools — CodWiki',
-    description: 'Explore Hajin and X01 in Modern Warfare 4 DMZ. Track Orders and keys, plan prints and check missions, bosses and deployment rules.',
+    path: '/dmz', name: 'DMZ field guide',
+    title: 'MW4 DMZ Field Guide, Maps and Tools — CodWiki',
+    description: 'Search MW4 DMZ keys, items, traits and bosses. Find doors on the Hajin and X01 maps, plan FOB upgrades and track your Orders.',
+  },
+  {
+    path: '/dmz/loot', name: 'DMZ loot finder',
+    title: 'MW4 DMZ Loot by Area and Container — CodWiki',
+    description: 'Compare Season 1 loot on Hajin and X01 by location and container. Find crafting materials, keys and recipes in a sample of 25,197 openings.',
+  },
+  {
+    path: '/dmz/items', name: 'DMZ items and loot',
+    title: 'MW4 DMZ Item Locations and Uses — CodWiki',
+    description: 'Find containers, sale values, recipe costs and FOB upgrade requirements for loot from Hajin and X01 in Modern Warfare 4 DMZ.',
+  },
+  {
+    path: '/dmz/traits', name: 'DMZ trait reference',
+    title: 'MW4 DMZ Traits and Prestige Effects — CodWiki',
+    description: 'Compare Warfighter, Scout and Survivalist traits. Check Major choices, random Minor traits and Prestige effects before spending points.',
+  },
+  {
+    path: '/dmz/upgrades', name: 'DMZ FOB upgrade tracker',
+    title: 'MW4 DMZ FOB Upgrade Costs and Tracker — CodWiki',
+    description: 'Track Bank, Stash and other base upgrades. See which materials and keys to extract next and how much cash to reserve in Modern Warfare 4 DMZ.',
   },
   {
     path: HAJIN_PAGE, name: 'Hajin Exclusion Zone',
@@ -189,9 +209,9 @@ export const dmzPages = [
     description: 'What to do next in Modern Warfare 4 DMZ, from your first deploy to the endgame: early, mid and late game steps in order, which deployment and Dynamic Ops to pick, what to print and farm, and which Lieutenants to hunt first.',
   },
   {
-    path: '/dmz/gunsmith', name: 'DMZ launch rankings',
-    title: 'DMZ Gunsmith and Launch Rankings — MW4 DMZ — CodWiki',
-    description: 'An October snapshot of Modern Warfare 4 DMZ community rankings and the launch Gunsmith, with original sources and a link to later balance changes.',
+    path: '/dmz/gunsmith', name: 'DMZ weapons and builds',
+    title: 'MW4 DMZ Weapons, Build Codes and Gunsmith Prices — CodWiki',
+    description: 'Compare December DMZ builds for close and long range, find Weapon Manuals and look up Gunsmith prices in Modern Warfare 4.',
   },
   {
     path: '/dmz/briefing', name: 'How DMZ works',

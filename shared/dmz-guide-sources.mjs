@@ -3,6 +3,19 @@
 // copyOf and same fields described in shared/dmz-intel-data.mjs.
 
 export const guideSources = {
+  'tracker-footprints': { label: 'PortalSpin · Operator Tracker', url: 'https://portalspin.com/mw4-dmz/traits/operator-tracker/', type: 'guide' },
+  'reddit-minor-rolls': { label: 'r/DMZ · minor trait rolls across trees', url: 'https://www.reddit.com/r/DMZ/comments/1y3wjlj/was_the_skill_that_gave_a_4th_extract_option/', type: 'reddit' },
+  'central-traits': { label: 'COD Central · trait effects and Prestige comparisons', url: 'https://codcentral.net/blog/mw4-dmz-traits/', type: 'guide' },
+  'central-events': { label: 'COD Central · DMZ events and rewards', url: 'https://codcentral.net/blog/mw4-dmz-events/', type: 'guide' },
+  'central-container-survey': { label: 'COD Central · pre-season and Season 1 loot data', url: 'https://codcentral.net/blog/mw4-dmz-loot-data/', type: 'guide', date: '2026-12-16' },
+  'central-items': { label: 'COD Central · item cards and equipment', url: 'https://codcentral.net/mw4-dmz/items/', type: 'guide' },
+  'community-loot': { label: 'CODMunity · item locations and drops', url: 'https://codmunity.gg/dmz/loot-tracker', type: 'guide' },
+  'upgrade-table': { label: 'DMZ FOB Tracker · Season 1 upgrade costs', url: 'https://dmzfobtracker.com/upgrades', type: 'guide' },
+  'upgrade-map': { label: 'DMZMap · base upgrade tiers', url: 'https://dmzmap.com/upgrades', type: 'guide' },
+  'reddit-clinics-banks': { label: 'r/DMZ · fire station, clinic and bank searches', url: 'https://www.reddit.com/r/DMZ/comments/1yhr69i/looting_guide_clinics_fire_stations_banks/', type: 'reddit' },
+  'reddit-south-block': { label: 'r/DMZ · South Block Armory pickup', url: 'https://www.reddit.com/r/DMZ/comments/1yemu1z/south_block_armory/', type: 'reddit' },
+  'reddit-silo-breach': { label: 'r/DMZ · six silo control rooms opened with breachers', url: 'https://www.reddit.com/r/DMZ/comments/1y4abay/opened_all_6_silo_control_room_doors_with_6/', type: 'reddit' },
+  'reddit-drc-keys': { label: 'r/DMZ · Vault DRC key reports', url: 'https://www.reddit.com/r/DMZ/comments/1yhux15/mw4dmz_most_rarest_key/', type: 'reddit' },
   'central-x01-specter-fabric': { label: 'COD Central: Specter Fabric drop and X01 Orders screenshots', url: 'https://codcentral.net/mw4-dmz/items/specter-fabric-sample/', type: 'guide', date: '2026-11-21' },
   'central-x01-sr16-sample': { label: 'COD Central: SR-16 sample on a Deep Vault table and X01 Orders evidence', url: 'https://codcentral.net/mw4-dmz/items/sr-16-bio-agent-sample/', type: 'guide', date: '2026-11-25' },
   'codcentral-mw4-dmz-fob-guide': { label: 'MW4 DMZ FOB Guide: Every Station, Unlock and Upgrade', url: 'https://codcentral.net/blog/mw4-dmz-fob-guide/', type: 'guide', date: '2026-10-22' },

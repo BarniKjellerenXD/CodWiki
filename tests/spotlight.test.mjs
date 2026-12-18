@@ -7,6 +7,8 @@ import { dmzOrders, dmzBriefingSections, dmzPages } from '../shared/dmz.mjs'
 import { dmzIntel } from '../shared/dmz-intel.mjs'
 import { dmzKeys } from '../shared/dmz-keys.mjs'
 import { dmzLookupItems } from '../shared/dmz-item-lookup.mjs'
+import { traitList } from '../shared/dmz-traits.mjs'
+import { upgradeLines } from '../shared/dmz-upgrades.mjs'
 import { hajinPins, hajinRoutes, hajinReports } from '../shared/dmz-map.mjs'
 import { intelHome } from '../shared/dmz-stations.mjs'
 
@@ -64,7 +66,9 @@ test('DMZ results point at real pins, keys, Orders, Intel and briefing sections'
   const pins = new Set([...hajinPins, ...hajinRoutes, ...hajinReports].map(pin => pin.id))
   for (const id of ids('/dmz/hajin?pin=', /pin=([^#&]+)/)) assert.ok(pins.has(id), id)
   for (const pin of [...hajinPins.filter(pin => !pin.same), ...hajinRoutes]) assert.ok(routes.has(`/dmz/hajin?pin=${pin.id}#map`), pin.id)
-  assert.deepEqual(ids('/dmz/stash#item-', /#item-(.+)$/).sort(), dmzLookupItems.map(item => item.id).sort())
+  assert.deepEqual(ids('/dmz/items#item-', /#item-(.+)$/).sort(), dmzLookupItems.map(item => item.id).sort())
+  assert.deepEqual(ids('/dmz/traits#trait-', /#trait-(.+)$/).sort(), traitList.map(item => item.id).sort())
+  assert.deepEqual(ids('/dmz/upgrades#upgrade-', /#upgrade-(.+)$/).sort(), upgradeLines.map(item => item.id).sort())
   assert.deepEqual(ids('/dmz/stash#key-', /#key-(.+)$/).sort(), dmzKeys.map(key => key.id).sort())
   assert.deepEqual(ids('/dmz/orders#order-', /#order-(.+)$/).sort(), dmzOrders.map(order => order.id).sort())
   // Intel entries open on the station they live on, in its entry drawer.

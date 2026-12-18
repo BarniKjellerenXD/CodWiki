@@ -6,6 +6,7 @@ import { materialPlaybooks, materialSpots } from '#shared/dmz-playbooks.mjs'
 import { BARRACKS, containers, exfilRule, recipeHotspots, recipesNoPlace, runSamples, secureSlotTip } from '#shared/dmz-recipe-spots.mjs'
 import { countLabel } from '#shared/dmz-sightings.mjs'
 import { searchLookupItems } from '#shared/dmz-item-lookup.mjs'
+import { materialsOf, recipeCostSource } from '#shared/dmz-links.mjs'
 
 // 3D Printer station: every recipe with its materials and where world recipes
 // have been found, and a planner that adds up what to loot for the prints you
@@ -33,7 +34,7 @@ const shown = computed(() => {
     const where = recipeStation(entry)
     const kind = recipeCategory(entry)
     if ((station.value && station.value !== where) || (category.value && category.value !== kind)) return false
-    const searchable = [entry.name, kind, where, recipeUnlock(entry), ...recipeMaterials(entry).map(item => item.name)].join(' ').toLowerCase()
+    const searchable = [entry.name, kind, where, recipeUnlock(entry), ...recipeMaterials(entry).map((item: { name: string }) => item.name)].join(' ').toLowerCase()
     return words.every(word => searchable.includes(word))
   })
 })
@@ -82,7 +83,9 @@ function showPlan() {
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="3D Printer" :icon="icon" :checked="DMZ_INTEL_CHECKED" />
+    <DmzPageHead title="3D Printer" :icon="icon" :checked="DMZ_INTEL_CHECKED">
+      <p class="dz-lede">Add prints to total your shopping list. Check <NuxtLink to="/dmz/items">item locations</NuxtLink> or reserve supplies for <NuxtLink to="/dmz/upgrades">FOB upgrades</NuxtLink>.</p>
+    </DmzPageHead>
 
     <div class="pr">
       <div class="pr-main">
@@ -124,9 +127,12 @@ function showPlan() {
               </DmzIntelLink>
               <p class="pr-unlock">{{ stationOf(entry) }} · {{ recipeUnlock(entry) || 'Unlock not reported' }}</p>
               <ul v-if="recipeMaterials(entry).length" class="pr-mats" :aria-label="`${recipeName(entry)} materials`">
-                <li v-for="item in recipeMaterials(entry)" :key="item.name" class="pr-mat" :class="rarityClass(item.rarity)"><span class="dmz-mono">{{ item.amount }}</span> {{ item.name }}</li>
+                <li v-for="item in materialsOf(entry)" :key="item.name" class="pr-mat" :class="rarityClass(item.rarity)">
+                  <NuxtLink :to="'/dmz/items#' + item.row.uid" :prefetch="false"><span class="dmz-mono">{{ item.amount }}</span> {{ item.name }}</NuxtLink>
+                </li>
               </ul>
               <p v-else class="pr-unlock dmz-mono">Materials not reported</p>
+              <p v-if="recipeCostSource(entry)" class="fg-quiet">Costs differ on CODMunity. <a :href="recipeCostSource(entry)" target="_blank" rel="noopener noreferrer">Check the FOB recipe ↗</a></p>
             </div>
             <div class="pr-step" role="group" :aria-label="`Prints of ${recipeName(entry)} at ${stationOf(entry)}`">
               <button type="button" :disabled="!prints(entry.id)" :aria-label="`One fewer ${recipeName(entry)} at ${stationOf(entry)}`" @click="change(entry.id, -1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg></button>

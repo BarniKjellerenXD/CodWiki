@@ -1,4 +1,5 @@
 import { dmzIntel } from './dmz-intel.mjs'
+import { enrichLoot, extraLoot } from './dmz-field-loot.mjs'
 import { ALIASES, hajinPin, hajinReport } from './dmz-map.mjs'
 import { dmzKeys } from './dmz-keys.mjs'
 import { materialPlaybooks } from './dmz-playbooks.mjs'
@@ -27,6 +28,7 @@ const aliases = {
   'prototype-rf-module': ['rf module'],
   'sr-16-bio-agent-sample': ['sr16 bio agent sample'],
   'gold-bar': ['gold ingot'],
+  'sticky-grenade': ['Semtex'],
   'armor-plates': ['armour plate', 'armour plates'],
   medkit: ['med kit'],
   painkillers: ['pain killers'],
@@ -77,6 +79,7 @@ const materialItems = materialPlaybooks.map(book => {
       || (book.rarity === 'Resource' ? 'Automatically collected for crafting and FOB upgrades.' : undefined)
       || (uses.length ? `Used to print ${uses.slice(0, 2).join(' and ')}${uses.length > 2 ? ', among others' : ''}.` : 'Crafting or FOB upgrades.'),
     spots, material: book.name, sources: book.sources,
+    recipe: recipesByItem.get(normalizeLookup(book.name))?.id,
     locations: spots.flatMap(spot => [spot.where, spot.search, spot.map?.label, spot.map?.square, ...(spot.map?.aliases || [])]),
     search: [...(book.also || []), book.print, ...uses],
   }
@@ -99,19 +102,20 @@ const lootFacts = {
   'door-breacher-charge': { use: 'Opens breachable doors in DMZ.' },
   'dreadnought-lmg': { get: 'Shown with Lt. Bale at Chang-san Air Base.', use: 'Legendary Type 73 LMG with a 100-round magazine.', spots: [{ pin: 'chang-san-air-base', where: 'Shown in Bale’s hangar' }] },
   'gas-can': { get: 'Refill a can at a Gas Station or Marine Gas Station.', use: 'Refuels vehicles.', spots: [{ layer: 'gas', where: 'Gas Stations' }, { layer: 'marine-gas', where: 'Marine Gas Stations' }] },
+  'large-backpack': { get: 'DMZ level 34. Check the reward card. Hornet’s Nest 1/2 also lists the recipe.' },
   'gas-mask': { get: 'Print after DMZ Lv. 26.', use: 'Protects against gas and radiation, including at the reactor.', spots: [{ pin: 'haneul-nuclear-reactor', where: 'Radiation hazard where the mask is used', action: 'Show use on map' }] },
   'durable-gas-mask': { get: 'One mask at DMZ Lv. 68. Find and extract the recipe separately.', use: 'Headgear that protects against gas and radiation.' },
   'painkillers': { get: 'Basic Triage Kit or Triage Kit.', use: 'Gives temporary health while wounded.' },
   'parachutes': { get: 'Fire Stations, or print a Disposable Parachute from DMZ Lv. 55.', use: 'Deploy it to break a fall.', spots: [{ layer: 'fire', where: 'Fire Stations' }] },
   'self-revive-kit': { get: 'Triage Kit or Advanced SERE Kit. Recipe at DMZ Lv. 48.', use: 'Revive yourself while downed.' },
-  'radiation-blockers': { get: 'Basic Triage Kit.', use: 'Temporary radiation protection.' },
+  'radiation-blockers': { get: 'Open a Basic Triage Kit or check Jin-Tae’s loot for a possible drop.', use: 'Temporary radiation protection.' },
   'smelling-salts': { get: 'Reported in loot. It also has a Printer recipe.', use: 'Consumable applied on revive by Numb the Pain.' },
-  'night-vision-goggles': { use: 'See in unpowered interiors.' },
+  'night-vision-goggles': { get: 'Finish Operation Shopping Hacks for the goggles. Underground 1/2 awards the recipe.', use: 'See in unpowered interiors.' },
   'recon-equipment-kit': { use: 'Contains recon equipment and a key. The key differs between the two rewards.' },
   'irradiated-container': { get: 'Look in the reactor’s radiated areas.', use: 'Open it at the decontamination machine in Reactor 02.', spots: [{ pin: 'haneul-nuclear-reactor', where: 'Reactor 02 decontamination machine' }] },
   'encrypted-drive': { get: 'Care package in Operation Dead Man’s Cache.', use: 'Objective item for Dead Man’s Cache.' },
   'operator-rescue-beacon': { get: 'Some Orders pages, Advanced SERE Kit or Vault Edition Deployment Kit.', use: 'Recover an MIA operator.' },
-  'w-m-d-manifest': { get: 'Possible drop from The Chemist, based on a single report.', use: 'Sell at the FOB. Check your upgrade costs before selling.', spots: [{ pin: 'haneul-nuclear-reactor', where: 'Reported at Reactor 01' }] },
+  'w-m-d-manifest': { get: 'Search safes at Wolves Stadium or Compound Delta. One player reported a Chemist drop.', use: 'Sell at the FOB. Check your upgrade costs before selling.', spots: [{ pin: 'wolves-stadium', where: 'Check safes' }, { pin: 'compound-delta', where: 'Check safes' }, { pin: 'haneul-nuclear-reactor', where: 'Reported at Reactor 01' }] },
   'weapon-insurance-contract': { get: 'Some Orders pages, Advanced SERE Kit or Vault Edition Deployment Kit.', use: 'Insure a weapon against a failed extraction.' },
   'lieutenant-dog-tag-case': { get: 'Dropped by slain Lieutenants. Other players can see it on the Tac-Map.', use: 'Turn it in for Boss Board progression.' },
   'uav-fire-support': { get: 'Epic reward at DMZ Lv. 13 and 65. Recipe at Lv. 31.', use: 'Reveals nearby operators on the Tac-Map.' },
@@ -166,7 +170,7 @@ function lootItem(entry) {
 const valuables = entries.get('valuables')
 const goldUse = 'Sell for $25,000 at the FOB, or keep it for upgrades that ask for one.'
 const valuableItems = [
-  { id: 'gold-bar', name: 'Gold Bar', rarity: 'Ultra', get: 'One was found in a safe at Cheonwang Peak Array.', use: goldUse, locations: ['Cheonwang Peak Array', 'safe'], spots: [{ map: lootMap({ pin: 'cheonwang-peak-array' }) }] },
+  { id: 'gold-bar', name: 'Gold Bar', rarity: 'Ultra', get: 'Complete Operation Silent Ledger. A safe at Cheonwang Peak Array also yielded a bar.', use: goldUse, locations: ['Cheonwang Peak Array', 'safe'], spots: [{ map: lootMap({ pin: 'cheonwang-peak-array' }) }] },
   { id: 'gold-skull', name: 'Gold Skull', rarity: 'Ultra', get: 'Reported in a Counting Room Vault safe and at Cheonwang Peak Array.', use: goldUse, locations: ['Counting Room Vault', 'Heavenly Luck Casino', 'Cheonwang Peak Array', 'safe'], spots: [{ where: 'Counting Room Vault, Heavenly Luck Casino', map: lootMap({ report: 'counting-room-vault-heavenly-luck-casino' }) }, { where: 'Cheonwang Peak Array', map: lootMap({ pin: 'cheonwang-peak-array' }) }] },
 ].map(item => ({ ...item, kind: 'Valuable', intel: valuables.id, sources: valuables.sources }))
 
@@ -204,16 +208,26 @@ const printOnlyItems = recipeItems.filter(item => recipeStation(entries.get(item
       id: itemLookupId(name), name, kind: 'Item', detailType: recipeCategory(entry), recipe: item.recipe,
       get: `Print at the FOB. ${item.spots.some(spot => spot.map) ? `Recipe reported in ${item.spots.find(spot => spot.map).map.label}.` : item.get || 'Recipe unlock unknown.'}`,
       use: purposeFrom(entry.summary), intel: item.intel,
-      spots: item.spots.map(spot => ({ ...spot, map: spot.map && { ...spot.map, action: 'Show recipe area' } })),
+      spots: item.recipe === 'disposable-parachute-recipe'
+        ? [{ where: 'Fire Stations', map: lootMap({ layer: 'fire', where: 'Fire Stations' }) }]
+        : item.spots.map(spot => ({ ...spot, map: spot.map && { ...spot.map, action: 'Show recipe area' } })),
       locations: item.locations, sources: item.sources,
     }
   })
 const seen = new Set()
-export const dmzLookupItems = [...materialItems, ...valuableItems, ...lootItems, ...printOnlyItems, ...recipeItems]
+const added = extraLoot.map(item => {
+  const spots = item.spots.map(spot => ({ ...spot, map: lootMap(spot) }))
+  const recipe = recipesByItem.get(normalizeLookup(item.name))
+  return { ...item, spots, recipe: recipe?.id, locations: spots.flatMap(spot => [spot.map?.label, spot.map?.square]) }
+})
+export const dmzLookupItems = [...materialItems, ...valuableItems, ...lootItems, ...added, ...printOnlyItems, ...recipeItems]
   .filter(item => !seen.has(item.id) && seen.add(item.id))
+  .map(enrichLoot)
+
+const materialsOnly = dmzLookupItems.filter(item => item.material)
 
 export function searchLookupItems(query, { materials = false } = {}) {
-  const entries = materials ? materialItems : dmzLookupItems
+  const entries = materials ? materialsOnly : dmzLookupItems
   if (!query.trim()) return entries.map(item => ({ item, score: 0 }))
   return entries.map(item => ({
     item,

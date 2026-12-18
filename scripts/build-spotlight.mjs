@@ -12,6 +12,8 @@ import { x01Areas } from '../shared/dmz-x01.mjs'
 import { dmzPages, dmzBriefingSections, dmzOrders, dmzStations } from '../shared/dmz.mjs'
 import { dmzIntel, intelCategory } from '../shared/dmz-intel.mjs'
 import { dmzLookupItems, itemLookupAliases } from '../shared/dmz-item-lookup.mjs'
+import { traitList, traitById } from '../shared/dmz-traits.mjs'
+import { upgradeLines } from '../shared/dmz-upgrades.mjs'
 import { dmzKeys, roomSearchNames } from '../shared/dmz-keys.mjs'
 import { intelHome, intelHomeLabel, intelNeed, intelStations, intelEverything } from '../shared/dmz-stations.mjs'
 import { hajinReports, hajinPins, hajinLayer, hajinRoutes, routeStopLabel } from '../shared/dmz-map.mjs'
@@ -164,8 +166,15 @@ for (const run of hajinRoutes) add(run.name, 'dmz-place', `/dmz/hajin?pin=${run.
 for (const order of dmzOrders) add(order.name, 'dmz-order', `/dmz/orders#order-${order.id}`, { context: `DMZ · ${order.map === 'x01' ? 'X01' : 'Hajin'} Orders · ${order.chapter}`, keywords: `order ${order.map} ${order.chapter} ${words(order.tasks.map(task => task.text).join(' '), order.name)}`, preview: order.tasks.map(task => task.text).join(' · ') })
 const keyIntel = new Set(dmzKeys.map(key => key.intel).filter(Boolean))
 for (const key of dmzKeys) add(key.name, 'dmz-key', `/dmz/stash#key-${key.id}`, { context: `DMZ · Key tracker${key.rarity ? ` · ${key.rarity}` : ''}`, keywords: `key ${key.type} locked room ${key.rooms.flatMap(room => [room.name, room.placeName, room.areaName, ...(room.squares || []), ...roomSearchNames(room)]).join(' ')}`, badge: key.type === 'Locked room' ? 'Locked room' : 'Key', preview: key.rooms[0]?.guide?.where || key.summary })
-for (const item of dmzLookupItems) add(item.name, 'dmz-item', `/dmz/stash#item-${item.id}`, {
-  context: `DMZ · Keys & loot · ${item.kind}`,
+for (const trait of traitList) add(trait.name, 'dmz-trait', `/dmz/traits#trait-${trait.id}`, {
+  context: `DMZ · ${trait.tree || traitById(trait.base)?.tree} · ${trait.kind}`,
+  keywords: words(`traits ${trait.kind} ${trait.tree || ''} ${trait.effect}`, trait.name), preview: trait.effect,
+})
+for (const line of upgradeLines) add(line.name, 'dmz-section', `/dmz/upgrades#upgrade-${line.id}`, {
+  context: 'DMZ · FOB upgrade', keywords: 'FOB upgrade cost requirements', badge: 'Upgrade', preview: line.effect,
+})
+for (const item of dmzLookupItems) add(item.name, 'dmz-item', `/dmz/items#item-${item.id}`, {
+  context: `DMZ · Items & loot · ${item.kind}`,
   keywords: words([item.kind, ...itemLookupAliases(item), ...(item.locations || [])].join(' '), item.name),
   preview: [item.get, item.use].filter(Boolean).join(' · '),
 })

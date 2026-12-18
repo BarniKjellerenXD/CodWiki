@@ -28,10 +28,12 @@ function pick(id: string, scroll = false) {
     <DmzPageHead title="Progression guide" :icon="icon" :checked="GUIDE_CHECKED" :status="`${guideTiers.length} stages · ${stepCount} steps · ticks saved on this device`">
       <p class="g-lede">Choose a stage for a suggested Hajin checklist. DMZ level unlocks stay with your account. Dog Tag levels and Prestige belong to each Active Duty Operator.</p>
     </DmzPageHead>
-    <p class="g-lede">For Story Missions, choose Neutral Hajin. Both Hajin lobbies support Orders and Side Ops. Contested adds Danger Pay and 20% more player and weapon XP. The <NuxtLink :to="{ path: '/dmz/x01' }">X01 Black Site</NuxtLink> has its own <NuxtLink :to="{ path: '/dmz/orders', hash: '#page-x01-1-5' }">five Orders pages</NuxtLink> and always uses Contested rules.</p>
-    <DmzGuideSources :ids="['mw4-season-1-patch-notes']" label="Deployment sources" />
-    <DmzLevels />
-    <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="g-stuck" />
+    <nav class="fg-categories" aria-label="Progression tools">
+      <NuxtLink to="/dmz/upgrades">FOB upgrades</NuxtLink>
+      <NuxtLink to="/dmz/intel/missions">Story routes</NuxtLink>
+      <NuxtLink to="/dmz/orders">Order tracker</NuxtLink>
+      <NuxtLink to="/dmz/operators#traits">Trait planner</NuxtLink>
+    </nav>
 
     <section class="g-ask" aria-labelledby="g-ask">
       <h2 id="g-ask" class="g-question">Where are you in DMZ?</h2>
@@ -47,6 +49,7 @@ function pick(id: string, scroll = false) {
       </div>
     </section>
 
+    <DmzLevels />
     <div ref="plan" class="g-plan">
       <DmzGuideTier :key="tier.id" :tier="tier.id" fold />
 
@@ -60,6 +63,9 @@ function pick(id: string, scroll = false) {
         </div>
       </aside>
     </div>
+    <p class="g-lede">Choose Neutral Hajin for Story Missions. Both Hajin lobbies support Orders and Side Ops. Contested adds Danger Pay and 20% more player and weapon XP. The <NuxtLink to="/dmz/x01">X01 Black Site</NuxtLink> has its own <NuxtLink to="/dmz/orders#page-x01-1-5">five Orders pages</NuxtLink> and always uses Contested rules.</p>
+    <DmzGuideSources :ids="['mw4-season-1-patch-notes']" label="Deployment sources" />
+    <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="g-stuck" />
   </div>
 </template>
 

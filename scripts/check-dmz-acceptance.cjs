@@ -41,9 +41,18 @@ async function check(browser, mobile) {
     }, name)
   }
   try {
-    await visit('/dmz/stash')
-    const field = p.getByRole('searchbox', { name: /Search keys/ })
+    await visit('/dmz')
+    const field = p.getByRole('searchbox', { name: /Search the DMZ field guide|Search keys|Search items/ })
     const result = p.locator('.lookup-result').first()
+    const openFirst = async query => {
+      if (await p.locator('dialog.fg-detail[open]').count()) {
+        await hit(p.getByRole('button', { name: 'Close details' }))
+        await p.locator('dialog.fg-detail').waitFor({ state: 'detached' })
+      }
+      await field.fill(query)
+      await field.blur()
+      await hit(p.locator('.fg-result').first())
+    }
     for (const [query, wanted] of [
       ['Counting Room Vault key', /Counting Room/],
       ['Nenshin IT', /Netshin IT/],
@@ -55,10 +64,9 @@ async function check(browser, mobile) {
       ['PCB', /Printed Circuit/],
       ['Rigid Syn', /Rigid Synthetics/],
     ]) {
-      await field.fill(query)
-      await field.blur()
+      await openFirst(query)
       await result.locator('h3').filter({ hasText: wanted }).waitFor()
-      assert.match(await result.innerText(), /Get it/)
+      assert.match(await result.innerText(), /Get it/i)
       assert.equal(await result.locator('details[open]').count(), 0)
       const link = result.locator('.lr-map')
       await link.waitFor()
@@ -79,18 +87,16 @@ async function check(browser, mobile) {
     await p.waitForURL((u) => u.pathname.startsWith('/dmz/hajin') && !!u.searchParams.get('pin'))
     await p.locator('.tm-canvas .is-on').first().waitFor()
     console.log(profile, 'first-screen lookup and material area link passed')
-    await visit('/dmz/stash')
-    await field.fill('Structural Alloy')
-    await field.blur()
+    await visit('/dmz/items')
+    await openFirst('Structural Alloy')
     await result.locator('h3', { hasText: 'Structural Alloy' }).waitFor()
     await shot('structural')
     await hit(result.locator('.lr-map'))
     await p.waitForURL((u) => u.searchParams.get('pin') === 'bubun-yard')
     await p.locator('[data-pin="bubun-yard"]').first().waitFor()
     await shot('yard')
-    await visit('/dmz/stash')
-    await field.fill('Nenshin Comms Module')
-    await field.blur()
+    await visit('/dmz/items')
+    await openFirst('Nenshin Comms Module')
     await result.locator('h3', { hasText: 'Comms Module' }).waitFor()
     await shot('netshin-item')
     await hit(result.locator('.lr-map'))
@@ -303,16 +309,18 @@ async function check(browser, mobile) {
     }
     await visit('/dmz/x01?floor=vault#areas')
     await floor('vault')
-    await hit(canvas.locator('.area[title="Medical Wing"]'))
+    await hit(canvas.locator('.area[title="Medical Wing"] .x-label'))
     await p.waitForURL((u) => u.searchParams.get('area') === 'medical-wing')
     const shaft = canvas.locator('.door[title^="Medical Wing shaft"]')
-    for (let i = 0; i < 4 && !(await shaft.count()) && !(await canvas.locator('.area.active[title*="+"]').count()); i++) {
+    for (let i = 0; i < 4 && !(await shaft.count()) && !(await canvas.locator('.area.active[title*="Medical Wing shaft"]').count()); i++) {
       await hit(canvas.getByRole('button', { name: 'Zoom in' }))
     }
     if (await shaft.count()) await hit(shaft.locator('.x-symbol'))
     else {
       await hit(canvas.locator('.area.active .x-symbol'))
-      await hit(canvas.locator('.x-neighbours button', { hasText: 'Medical Wing shaft' }))
+      const nearby = p.getByRole('dialog', { name: 'Nearby locations' })
+      await hit(nearby.getByRole('button', { name: /Medical Wing shaft/i }))
+      await nearby.waitFor({ state: 'hidden' })
     }
     await activePoint('vault', 'Medical Wing shaft')
     for (const [query, title, layer, id] of [
@@ -325,8 +333,7 @@ async function check(browser, mobile) {
       ['Vault DRC locker', 'DRC locker', 'vault-wing', 'vault-core'],
     ]) {
       await visit('/dmz/stash')
-      await field.fill(query)
-      await field.blur()
+      await openFirst(query)
       await hit(result.locator('.lr-map'))
       await activePoint(layer, title)
       if (id.startsWith('vault-')) {
@@ -337,7 +344,7 @@ async function check(browser, mobile) {
       await shot(id)
       if (id === 'cargo-shaft' || id === 'data-encoder') {
         await hit(p.locator('.readout a[href*="#key-"]').first())
-        await hit(p.locator('.lookup-result.is-target .lr-map'))
+        await hit(p.locator('.fg-detail[open] .lookup-result .lr-map'))
         await activePoint(layer, title)
       }
       if (id === 'supply-encoder') {
@@ -368,10 +375,13 @@ async function check(browser, mobile) {
     await p.reload()
     await activePoint('vault-wing', 'Room 106')
     await visit('/dmz/stash#key-x01-archive-closet')
-    await hit(p.locator('#key-x01-archive-closet .lr-map'))
+    const archiveLink = p.locator('#key-x01-archive-closet .lr-map')
+    await archiveLink.filter({ hasText: 'Find Archive Closet' }).waitFor()
+    await hit(archiveLink)
     await floor('vault')
-    await waypoint.filter({ hasText: 'Server-room search area' }).waitFor()
-    assert.equal(await canvas.locator('.door.active .x-symbol').evaluate(el => el.firstChild.textContent), '?')
+    await waypoint.filter({ hasText: 'Approximate approach' }).waitFor()
+    assert.match(await waypoint.innerText(), /red no-entry sign/)
+    await canvas.locator('.door.active[data-layer="keys"] .map-badge').waitFor()
     for (const [order, title, layer, id] of [
       ['first-win', 'Tech Lab lift', 'vault', 'tech-lift'],
       ['first-win', 'Assembly lift', 'vault', 'assembly-lift'],
@@ -433,8 +443,14 @@ async function shortPhone(browser) {
           if (getComputedStyle(label).visibility !== 'visible') return false
           const s = label.parentElement.getBoundingClientRect(), r = label.getBoundingClientRect()
           const x = s.left + s.width / 2, y = s.top + s.height / 2
-          return x < frame.left || x > frame.right || y < frame.top || y > frame.bottom
-            || r.left > s.right + 7 || r.right < s.left - 7 || r.top > s.bottom + 7 || r.bottom < s.top - 7
+          if (x < frame.left || x > frame.right || y < frame.top || y > frame.bottom) return true
+          if (r.left <= s.right + 7 && r.right >= s.left - 7 && r.top <= s.bottom + 7 && r.bottom >= s.top - 7) return false
+          // A displaced title must have a visible leader from its true position that reaches this label.
+          const line = label.parentElement.querySelector('.x-leader:not([hidden])')
+          if (!line) return true
+          const matrix = new DOMMatrix(getComputedStyle(line).transform)
+          const end = new DOMPoint(line.offsetWidth, 0).matrixTransform(matrix)
+          return x + end.x < r.left || x + end.x > r.right || y + end.y < r.top || y + end.y > r.bottom
         }).map(label => label.textContent)
       })
       assert.deepEqual(detached, [], query + ' has detached labels: ' + detached.join(', '))

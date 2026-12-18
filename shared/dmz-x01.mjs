@@ -55,6 +55,7 @@ export const x01Stairs = [[291,465], [296,607], [464,539], [655,402], [798,401],
 
 // Player position beside a door, inferred from a compass-aligned HUD.
 // Only entries with separate visual evidence get a marker of their own.
+/** @type {Record<string, [number, number]>} */
 export const x01Approaches = {
   'x01-chol-mins-stash-room-site-1': [472, 935],
   'x01-executive-room-site-1': [271, 575],

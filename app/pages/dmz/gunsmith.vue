@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { dmzStations } from '#shared/dmz.mjs'
+import { Check, Copy } from '@lucide/vue'
+import { normalizeLookup } from '#shared/dmz-lookup-search.mjs'
 import { dmzWeapons, weaponClasses, weaponWays, siteTierLists, siteConsensus, weaponById, redditMeta, weaponTips, REDDIT_META, WEAPONS_CHECKED } from '#shared/dmz-weapons.mjs'
 
 // Gunsmith station: what players on r/DMZ call meta, four guide-site tier
@@ -14,15 +16,65 @@ const tierName = (list: typeof siteTierLists[number], rank: number | null) => (r
 const siteName = (list: typeof siteTierLists[number]) => `${list.site}${list.mode.includes('PvE') ? ' PvE' : ''}`
 const siteSources = siteTierLists.map(list => list.source)
 const cls = ref('all')
-const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWeapons.filter(weapon => weapon.class === name) }))
+const query = ref('')
+const route = useRoute()
+const copied = ref('')
+const canCopy = ref(true)
+const builds: [string, string, string, string][] = [
+  ['M4', 'Long range', 'A05-Y1MY9-5QU91-1', 'Both December lists put this rifle in their top group. A starting point for open stretches of Hajin.'],
+  ['VEL 46', 'Close range · Apex', 'S03-45J1L-RQ11', 'A close-range option for room clears. COD Central also places it in the upper two tiers.'],
+  ['Patriot XMR', 'Long range · Apex', 'B04-Y1MVA-PVJ31-1', 'A second long-range build. COD Central rates this lower than CODMunity. Try it before buying a full set of attachments.'],
+  ['WZ.55 Striga', 'Close range · Apex', 'S04-3K9YD-EQDHB-BN11', 'For a close-range secondary. The two guides disagree on its place in the rankings.'],
+]
+async function copyBuild(code: string) {
+  try { await navigator.clipboard.writeText(code); copied.value = code }
+  catch { canCopy.value = false }
+}
+function revealWeapon() {
+  if (!route.hash.startsWith('#weapon-')) return
+  query.value = ''
+  cls.value = 'all'
+  nextTick(() => document.getElementById(route.hash.slice(1))?.scrollIntoView({ block: 'center' }))
+}
+watch(() => route.hash, revealWeapon)
+onMounted(revealWeapon)
+const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWeapons.filter(weapon => weapon.class === name &&
+    normalizeLookup([weapon.name, weapon.class, weapon.get].join(' ')).includes(normalizeLookup(query.value))) }))
   .filter(group => group.weapons.length && (cls.value === 'all' || cls.value === group.name)))
 </script>
 
 <template>
   <div class="dmz-page">
-    <DmzPageHead title="Launch rankings" :icon="icon" :checked="WEAPONS_CHECKED" :status="`${dmzWeapons.length} launch weapons · ${siteTierLists.length} site lists · ${REDDIT_META.threadsRead} Reddit threads read`">
-      <p class="dz-lede">These October rankings predate Season 1 balance changes. Treat them as a launch snapshot. See the <a href="https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes" style="text-decoration: underline">December DMZ patch notes</a> for subsequent changes.</p>
+    <DmzPageHead title="Weapons &amp; builds" :icon="icon" checked="18 Dec 2026" status="Season 1 · Gunsmith">
+      <p class="dz-lede">Pick a build for your route, then check the <NuxtLink to="/dmz/items#item-weapon-manual">Weapon Manual</NuxtLink> locations and <NuxtLink to="/dmz/upgrades#upgrade-gunsmith">Gunsmith discounts</NuxtLink>.</p>
     </DmzPageHead>
+    <nav class="fg-categories" aria-label="Gunsmith sections">
+      <a href="#builds">December builds</a>
+      <a href="#get">Getting weapons</a>
+      <a href="#weapons">Weapon prices</a>
+      <a href="#reddit">Launch archive</a>
+    </nav>
+    <section id="builds" class="dz-group">
+      <h2 class="dz-h2">December builds</h2>
+      <p class="fg-quiet">Build codes from <a href="https://codmunity.gg/mw4-dmz" target="_blank" rel="noopener noreferrer">CODMunity · 15 Dec ↗</a>. Compare <a href="https://codcentral.net/mw4-meta/" target="_blank" rel="noopener noreferrer">COD Central’s DMZ list · 17 Dec ↗</a> before investing.</p>
+      <div class="fg-builds">
+        <article v-for="[weapon, role, code, why] in builds" :key="code" class="fg-panel">
+          <p class="fg-code">{{ role }}</p>
+          <h3>{{ weapon }}</h3>
+          <p>{{ why }}</p>
+          <button type="button" :aria-label="'Copy ' + weapon + ' build code ' + code" @click="copyBuild(code)">
+            <code>{{ code }}</code><Check v-if="copied === code" :size="16" /><Copy v-else :size="16" />
+          </button>
+          <span v-if="copied === code" class="sr-only" role="status">Copied</span>
+        </article>
+      </div>
+      <p v-if="!canCopy" class="fg-quiet" role="alert">Select the code to copy it manually. Clipboard access is unavailable.</p>
+      <p class="fg-quiet">For close fights, players also suggested the X-58 NYX. One Cronen Osprey setup pairs a large magazine with a thermal sight. <a href="https://www.reddit.com/r/DMZ/comments/1ylm250/if_you_could_only_run_one_gun_in_dmz_20_which/" target="_blank" rel="noopener noreferrer">r/DMZ discussion ↗</a></p>
+    </section>
+
+    <details class="fg-archive" :open="['#reddit', '#sites'].includes(route.hash)">
+      <summary>Launch rankings and player comments · {{ WEAPONS_CHECKED }}</summary>
+      <p class="fg-quiet">These launch opinions predate the <a href="https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes">Season 1 balance changes</a>. The early discussion covered {{ REDDIT_META.threadsRead }} threads.</p>
 
     <section id="reddit" class="dz-group" aria-labelledby="reddit-title">
       <header class="dz-group-head">
@@ -66,7 +118,7 @@ const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWea
               <th scope="row"><span>{{ row.weapon.name }}</span><span class="gs-class dmz-mono">{{ row.weapon.class }}</span></th>
               <td v-for="(list, index) in siteTierLists" :key="list.source + list.mode">
                 <span v-if="row.ranks[index] !== null" class="gs-tier" :class="`is-${Math.min(row.ranks[index]!, 3)}`">{{ tierName(list, row.ranks[index]!) }}</span>
-                <span v-else class="gs-none" aria-label="Not listed">–</span>
+                <span v-else class="gs-none"><span aria-hidden="true">–</span><span class="sr-only">Unlisted</span></span>
               </td>
             </tr>
           </tbody>
@@ -76,6 +128,7 @@ const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWea
       <DmzGuideSources :ids="siteSources" />
     </section>
 
+    </details>
     <section id="get" class="dz-group" aria-labelledby="get-title">
       <header class="dz-group-head">
         <h2 id="get-title" class="dz-h2">How to get guns in DMZ</h2>
@@ -95,14 +148,16 @@ const listed = computed(() => weaponClasses.map(name => ({ name, weapons: dmzWea
         <h2 id="weapons-title" class="dz-h2">Launch weapons <span class="dmz-mono">{{ dmzWeapons.length }}</span></h2>
         <p>Gunsmith prices as guides read them from the menu, and the extra ways to get each gun. Every base gun needs its Weapon Manual extracted first.</p>
       </header>
+      <DmzFieldSearch v-model="query" label="Search weapons" placeholder="Search weapons or unlocks…" />
       <div class="dz-chips gs-filter" role="group" aria-label="Weapon class">
         <button type="button" class="dz-chip" :aria-pressed="cls === 'all'" @click="cls = 'all'">All</button>
         <button v-for="name in weaponClasses" :key="name" type="button" class="dz-chip" :aria-pressed="cls === name" @click="cls = name">{{ name }}</button>
       </div>
+      <div v-if="!listed.length" class="fg-empty">No matches for this weapon class.<button class="fg-link" @click="query = ''; cls = 'all'">Show all weapons</button></div>
       <div v-for="group in listed" :key="group.name" class="gs-class-group">
         <h3 class="gs-class-h dmz-mono">{{ group.name }} · {{ group.weapons.length }}</h3>
         <ul class="gs-list">
-          <li v-for="weapon in group.weapons" :key="weapon.id">
+          <li v-for="weapon in group.weapons" :id="'weapon-' + weapon.id" :key="weapon.id">
             <span class="gs-wname">{{ weapon.name }}</span>
             <span v-if="weapon.price" class="gs-price dmz-mono">{{ weapon.price }}</span>
             <p v-if="weapon.get">{{ weapon.get }}</p>

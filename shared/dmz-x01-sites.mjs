@@ -1,15 +1,19 @@
 // Additional X01 observations in CodWiki's shared floor frame.
 // Capture references and measurement limits are recorded in docs/dmz-x01-sites.md.
+import { x01Transit } from './dmz-x01-transit.mjs'
+
 export const x01SurveySources = {
   'floor-icons': ['Mission Key · original X01 Tac Map layers', 'https://missionkey.io/mw4/dmz/maps/?map=x01'],
-  'x01-map': ['COD Central · X01 map observations', 'https://codcentral.net/blog/mw4-dmz-map/#x01'],
+  'x01-map': ['COD Central · X01 map observations', 'https://codcentral.net/blog/mw4-dmz-map/#x01-map'],
+  'x01-starts': ['COD Central · X01 starts by floor', 'https://codcentral.net/blog/mw4-dmz-spawn-locations/#x01-spawn-locations'],
   'archive-tooltip': ['Mission Key · Archive Closet tooltip', 'https://missionkey.io/mw4/dmz/loot/keys/archive-closet/'],
   'archive-door': ['DMZ Codex · Archive Closet door sightings', 'https://dmzcodex.com/guides/x01-archive-closet-guide/'],
+  'archive-route': ['COD Central · Archive Closet approach and door footage', 'https://codcentral.net/blog/mw4-dmz-x01-archive-closet-key/'],
   'x01-bounty': ['COD Central · X01 Bounty Station Tac Map', 'https://codcentral.net/blog/mw4-dmz-bounty-system/#bounties-in-x01'],
   'x01-patch': ['Infinity Ward · Season 1 patch notes', 'https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes'],
   'generator-guide': ['Mission Key · Power Generators and crank gate', 'https://missionkey.io/mw4/dmz/x01/areas/power-generators/'],
   'x01-exfil-map': ['DMZMap · X01 exfil observations', 'https://dmzmap.com/x01/map'],
-  'x01-entry': ['COD Central · Data Center arrival capture', 'https://codcentral.net/blog/mw4-dmz-how-to-get-into-x01/#when-you-arrive'],
+  'x01-entry': ['COD Central · X01 starts and arrival capture', 'https://codcentral.net/blog/mw4-dmz-how-to-get-into-x01/#arrival'],
   'x01-motor-hatch': ['COD Central · Motor Pool hatch footage', 'https://codcentral.net/blog/mw4-dmz-x01-motor-pool-hidden-room/'],
   'x01-motor-wall': ['COD Central · Motor Pool cracked wall footage', 'https://codcentral.net/blog/mw4-dmz-x01-motor-pool-tank-wall-room/'],
   'x01-admin-duct': ['COD Central · Admin Offices ventilation room footage', 'https://codcentral.net/blog/mw4-dmz-x01-admin-offices-hidden-room/'],
@@ -71,11 +75,11 @@ export const x01SurveySites = [
     sources: ['x01-bounty', 'x01-map'],
   },
   {
-    id: 'archive-closet', area: 'data-center', at: [965, 558], kind: 'door',
-    name: 'Archive Closet', grid: 'H5', precision: 'Server-room search area',
-    where: 'Go upstairs inside the Data Center server rooms. Look for grey double doors and confirm the Archive Closet prompt.',
-    aliases: ['Archive Closet keycard', 'server room', 'grey double doors', 'green card reader'],
-    keySites: ['x01-archive-closet-site-1'], sources: ['archive-tooltip', 'archive-door', 'plans'],
+    id: 'archive-closet', area: 'data-center', at: [983, 642], kind: 'door',
+    name: 'Archive Closet', grid: 'H5', precision: 'Approximate approach',
+    where: 'Go upstairs in the Data Center. From the stacked crates, head east along the shelving. Pass the window on your left and check the grey door with a red no-entry sign. Confirm the Archive Closet prompt.',
+    aliases: ['Archive Closet keycard', 'server room', 'grey double doors', 'green card reader', 'no entry sign'],
+    keySites: ['x01-archive-closet-site-1'], sources: ['archive-route', 'x01-map', 'archive-tooltip', 'archive-door', 'plans'],
   },
   {
     id: 'generator-console', area: 'power-generators', floor: 'vault', at: [884, 374], kind: 'objective',
@@ -192,9 +196,10 @@ export const x01SurveySites = [
   {
     id: 'data-south-arrival', area: 'data-center', at: [922, 733], kind: 'spawn',
     name: 'South Data Center arrival', grid: 'H6', precision: 'Observed arrival',
-    where: 'One recorded start was at the south doors. Your arrival point can vary.',
-    aliases: ['Data Center spawn', 'Fresh Start', 'infil', 'orange double doors'],
+    where: 'Look for the orange doors at the south end of the server wing. The H6 resupply is just east of here.',
+    next: 'ammo-data-south', aliases: ['South Data Center start', 'Data Center spawn', 'Fresh Start', 'infil', 'orange double doors'],
     orders: ['x01-fresh-start'], sources: ['x01-entry'],
   },
   ...ammoCaches,
+  ...x01Transit,
 ]

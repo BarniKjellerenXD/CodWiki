@@ -11,8 +11,9 @@ const props = defineProps<{ station: string }>()
 const query = ref('')
 const station = computed(() => intelStation(props.station)!)
 const all = computed(() => stationEntries(station.value))
-const tracked = computed(() => all.value.filter(entry => entry.tracked))
-const shown = computed(() => filterIntel(all.value.filter(entry => !entry.tracked), { query: query.value }))
+const isTracked = (entry: Entry) => 'tracked' in entry && entry.tracked
+const tracked = computed(() => all.value.filter(isTracked))
+const shown = computed(() => filterIntel(all.value.filter(entry => !isTracked(entry)), { query: query.value }))
 const groups = computed(() => {
   const byType = station.value.categories.length === 1
   const list: { id: string, title: string, desc?: string, entries: Entry[] }[] = []
@@ -39,7 +40,7 @@ const groupId = (id: string) => station.value.categories.length > 1 ? id : `type
       <a v-for="group in groups" :key="group.id" :href="`#${groupId(group.id)}`" class="dz-chip">{{ group.title }}<span class="dmz-mono">{{ group.entries.length }}</span></a>
     </nav>
     <p v-if="tracked.length" class="ish-tracked">
-      <span class="w-semi">{{ tracked.length }} DMZ Orders are not listed here: tick off their tasks on the DMZ Orders station.</span>
+      <NuxtLink to="/dmz/orders">Track all {{ tracked.length }} DMZ Orders and their rewards →</NuxtLink>
     </p>
     <section v-for="group in groups" :id="groupId(group.id)" :key="group.id" class="dz-group" :aria-labelledby="`${groupId(group.id)}-title`">
       <header class="dz-group-head">

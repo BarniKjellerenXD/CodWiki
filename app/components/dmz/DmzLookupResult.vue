@@ -19,7 +19,7 @@ defineProps<{
       <div><p class="lr-kind">{{ kind }}</p><h3>{{ name }}</h3></div>
     </header>
     <dl class="lr-facts">
-      <div><dt>Get it</dt><dd>{{ get }}</dd></div>
+      <div><dt>Get it</dt><dd>{{ get }}<slot name="pickup" /></dd></div>
       <div v-if="use"><dt>{{ useLabel || 'Use' }}</dt><dd>{{ use }}</dd></div>
     </dl>
     <div v-if="map || $slots.actions" class="lr-actions">

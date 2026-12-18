@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { dmzIllustrations } from '#shared/dmz-illustrations.mjs'
 
-const props = defineProps<{ itemId: string, name: string }>()
+const props = defineProps<{ itemId: string, name: string, thumbnail?: boolean }>()
 const art = computed(() => dmzIllustrations.get(props.itemId))
 const dialog = ref<HTMLDialogElement>()
 const style = computed(() => {
@@ -17,7 +17,8 @@ const style = computed(() => {
 </script>
 
 <template>
-  <template v-if="art">
+  <span v-if="art && thumbnail" class="fg-thumb" aria-hidden="true" :style="style" />
+  <template v-else-if="art">
     <button type="button" class="item-art" :style="style" aria-haspopup="dialog"
       :aria-label="'Enlarge ' + name + ' illustration'" title="CodWiki illustration · enlarge and see reference" @click="dialog?.showModal()">
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5M5 8h6M8 5v6"/></svg>

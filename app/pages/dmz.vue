@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { dmzStations, dmzDock, dmzRailBreaks, dmzIntelShelves } from '#shared/dmz.mjs'
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import '@fontsource/barlow-condensed/latin-800.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import '~/assets/css/field-guide.css'
+import '~/assets/css/field-tools.css'
+import '~/assets/css/field-maps.css'
 
-// Shell for the DMZ pages: background, station rail on wide screens
-// (it opens in place over the page), and the dock plus station sheet on
-// phones. /dmz itself is the start screen.
+// Public pages share the field guide. The lab keeps its original shell.
 const route = useRoute()
 const path = computed(() => route.path.replace(/\/+$/, '') || '/')
 const isHub = computed(() => path.value === '/dmz')
 const isMapWorkspace = computed(() => route.meta.dmzMapWorkspace === true)
+const isMap = computed(() => /^\/dmz\/(?:hajin|x01)(?:\/|$)/.test(path.value))
+const field = computed(() => !/^\/dmz\/lab(?:\/|$)/.test(path.value))
 // Intel's shelves (/dmz/intel/missions …) light up the Intel station.
-const current = computed(() => dmzStations.find(station => station.route === path.value)?.id || (path.value.startsWith('/dmz/intel/') ? 'intel' : ''))
+const current = computed(() => isMapWorkspace.value ? 'deploy' : dmzStations.find(station => station.route === path.value)?.id || (path.value.startsWith('/dmz/intel/') ? 'intel' : ''))
 // 'page' on the station's own page; 'true' on Intel while on one of its shelves.
 function ariaCurrent(station: { id: string, route?: string }) {
   return station.route === path.value ? 'page' : current.value === station.id ? 'true' : undefined
@@ -30,8 +37,7 @@ let returnFocus: HTMLElement | null = null
 // window at 899.5px never gets one from CSS and the other from script.
 let narrow: MediaQueryList | undefined
 
-// The same station screen as /dmz opens above either map. Native modality
-// keeps the underlying page mounted, including Leaflet's view and the rail.
+// Keep the underlying page and Leaflet view mounted while the menu is open.
 const stationDialog = ref<HTMLDialogElement>()
 const menuSearch = ref(false)
 function openMenu(id?: string) {
@@ -49,7 +55,9 @@ function closeMenu(restore = true) {
   if (!menuOpen.value) return
   menuOpen.value = false
   stationDialog.value?.close()
-  const back = returnFocus?.isConnected ? returnFocus : narrow?.matches ? dockMenu.value?.[0] : emblem.value
+  const back = returnFocus?.isConnected ? returnFocus
+    : isMap.value ? document.querySelector<HTMLElement>('.map-menu, .tm-main-menu, .tm-workspace-filters')
+      : narrow?.matches ? dockMenu.value?.[0] : emblem.value
   returnFocus = null
   if (restore) nextTick(() => back?.focus({ preventScroll: true }))
 }
@@ -145,7 +153,11 @@ function revealCurrent() {
 // shortcuts. Actual dialogs own Escape. X01's expanded map is a workspace
 // and can host the station menu above it without leaving the current floor.
 function onKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || isHub.value) return
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || (field.value && !isMap.value)) return
+  // Let the active navigation disclosure or the map search handle Escape.
+  if (document.querySelector('.fg-bar [aria-expanded="true"]') ||
+    (event.target instanceof Element && event.target.closest('.tm--matching .tm-panel-body, .x-tools .matches')) ||
+    (event.target instanceof HTMLInputElement && event.target.type === 'search' && event.target.value)) return
   if (event.repeat) { event.preventDefault(); event.stopPropagation(); return }
   if (menuOpen.value || spotlightOpen.value || intelOpen.value ||
     document.querySelector('dialog[open]:not(#x01-full), [aria-modal="true"]:not(#x01-full)')) return
@@ -173,7 +185,11 @@ onMounted(() => {
   // Nuxt leaves the first load's #hash to the browser, which jumps before the
   // condensed webfont swaps in. Settle on the section once the fonts are ready.
   const hash = location.hash.slice(1)
-  if (hash) document.fonts.ready.then(() => document.getElementById(decodeURIComponent(hash))?.scrollIntoView({ behavior: 'instant' }))
+  if (hash && !/^(?:key|item|trait)-/.test(hash)) {
+    document.fonts.ready.then(() => {
+      if (location.hash.slice(1) === hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' })
+    })
+  }
 })
 onBeforeUnmount(() => {
   closeMenu(false)
@@ -184,24 +200,29 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="dmz" :class="{ 'dmz--hub': isHub, 'dmz--workspace': isMapWorkspace }">
-    <DmzBackdrop v-if="!isMapWorkspace" :grid="!isHub" />
+  <div class="dmz" :class="{ 'dmz--hub': isHub, 'dmz--workspace': isMapWorkspace, 'dmz--map': isMap, field }">
+    <DmzFieldNav v-if="field && !isMapWorkspace" />
+    <DmzBackdrop v-else-if="!isMapWorkspace" grid />
 
-    <template v-if="!isHub && !isMapWorkspace">
+    <template v-if="!field && !isMapWorkspace">
       <nav id="dmz-rail" ref="rail" class="dmz-rail" :class="{ 'is-open': railOpen }" aria-label="DMZ stations" @keydown="onRailKey" @focusout="onRailFocusOut" @transitionend="updateRailMore">
         <div class="dmz-rail-head">
-          <button ref="emblem" type="button" class="dmz-emblem" aria-label="Station sidebar" :aria-expanded="railOpen ? 'true' : 'false'" aria-controls="dmz-rail" @click="toggleRail"><span aria-hidden="true">CW</span></button>
+          <button ref="emblem" type="button" class="dmz-emblem" aria-label="Station sidebar" :aria-expanded="railOpen ? 'true' : 'false'" aria-controls="dmz-rail" @click="toggleRail"><img src="/icons/codwiki-192.png" width="36" height="36" alt=""></button>
           <span class="dmz-rail-mode dmz-mono" aria-hidden="true">MODE</span>
           <span class="dmz-rail-mode-name" aria-hidden="true">DMZ</span>
         </div>
         <ul ref="railList" class="dmz-rail-list" :class="{ 'has-more': railMore }" @scroll.passive="updateRailMore">
+          <li><NuxtLink to="/dmz" class="dmz-rail-link" title="DMZ field guide" @click="onRailLinkClick">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8 M5 10v11h5v-7h4v7h5V10"/></svg>
+            <span class="dmz-rail-text"><span class="dmz-rail-name">Home</span><span class="dmz-rail-sub dmz-mono">DMZ field guide</span></span>
+          </NuxtLink></li>
           <li v-for="station in dmzStations" :key="station.id" :class="{ 'is-break': dmzRailBreaks.includes(station.id) }">
             <!-- The word is the name; the job name is the tooltip, and the subline once open. -->
             <NuxtLink v-if="station.route" :to="station.route" class="dmz-rail-link" :aria-current="ariaCurrent(station)" :title="railOpen ? undefined : station.title" @click="onRailLinkClick">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="station.icon" /></svg>
               <span class="dmz-rail-text"><span class="dmz-rail-name">{{ station.label }}</span><span class="dmz-rail-sub dmz-mono"><span class="sr-only">, </span>{{ station.title }}</span></span>
             </NuxtLink>
-            <span v-else class="dmz-rail-link is-locked" :title="station.lockNote">
+            <span v-else class="dmz-rail-link is-locked" title="Station locked">
               <span class="dmz-rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="station.icon" /></svg><DmzLock class="dmz-rail-lock" /></span>
               <span class="dmz-rail-text"><span class="dmz-rail-name">{{ station.label }}</span><span class="sr-only">, locked</span></span>
             </span>
@@ -232,7 +253,7 @@ onBeforeUnmount(() => {
 
       <nav class="dmz-dock" aria-label="DMZ stations">
         <template v-for="station in dock" :key="station?.id || 'menu'">
-          <button v-if="!station" ref="dockMenu" type="button" class="dmz-dock-menu" aria-label="Open DMZ menu" aria-keyshortcuts="Escape" aria-haspopup="dialog" @click="openMenu()"><span class="dmz-dock-disc" aria-hidden="true">CW</span><span class="dmz-dock-word" aria-hidden="true">DMZ menu</span></button>
+          <button v-if="!station" ref="dockMenu" type="button" class="dmz-dock-menu" aria-label="Open DMZ menu" aria-keyshortcuts="Escape" aria-haspopup="dialog" @click="openMenu()"><span class="dmz-dock-disc"><img src="/icons/codwiki-192.png" width="36" height="36" alt=""></span><span class="dmz-dock-word" aria-hidden="true">DMZ menu</span></button>
           <NuxtLink v-else-if="station.route" :to="station.route" class="dmz-dock-link" :aria-current="ariaCurrent(station)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="station.icon" /></svg>
             <span>{{ station.short || station.label }}</span>
@@ -247,11 +268,8 @@ onBeforeUnmount(() => {
 
     <div class="dmz-main"><NuxtPage /></div>
 
-    <dialog v-if="!isHub" id="dmz-main-menu" ref="stationDialog" aria-labelledby="dmz-menu-title" @cancel.prevent="closeMenu()">
-      <template v-if="menuOpen">
-        <DmzBackdrop />
-        <DmzStationMenu overlay :start="menuStart" :current="current" :can-search="menuSearch" @close="closeMenu()" />
-      </template>
+    <dialog v-if="!field || isMap" id="dmz-main-menu" ref="stationDialog" :aria-labelledby="menuOpen ? 'dmz-menu-title' : undefined" @cancel.prevent="closeMenu()" @click.self="closeMenu()">
+      <DmzStationMenu v-if="menuOpen" :start="menuStart" :current="current" :can-search="menuSearch" @close="closeMenu()" />
     </dialog>
     <LazyDmzIntelDrawer v-if="intelOpen" />
   </div>
@@ -285,8 +303,8 @@ onBeforeUnmount(() => {
   font-size: 1rem;
   line-height: 1.55;
 }
-#dmz-main-menu { position: fixed; inset: 0; isolation: isolate; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--dz-bg); color: var(--dz-ink); overscroll-behavior: contain; }
-#dmz-main-menu::backdrop { background: var(--dz-bg); }
+#dmz-main-menu { position: fixed; inset: 0; isolation: isolate; width: min(48rem, 100vw - 1.25rem); max-width: none; height: fit-content; max-height: calc(100dvh - 1.25rem); overflow: auto; margin: auto; padding: 0; border: 1px solid #42474e; border-radius: .52rem; background: #14171b; color: #f4f5f6; overscroll-behavior: contain; scrollbar-width: thin; box-shadow: 0 1.5rem 5rem #0009; }
+#dmz-main-menu::backdrop { background: #05070acc; }
 html:has(#dmz-main-menu[open]) { overflow: hidden; }
 .dmz a { color: var(--dz-ink); }
 .dmz a:hover { color: #fff; }
@@ -324,6 +342,7 @@ html:has(#dmz-main-menu[open]) { overflow: hidden; }
 .dmz-rail-list > li.is-break { margin-top: 0.375rem; padding-top: 0.375rem; border-top: 1px solid var(--dz-line); }
 .dmz-emblem, .dmz-dock-disc { display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(233, 230, 214, 0.5); background: rgba(10, 12, 11, 0.6); color: var(--dz-accent); font-family: inherit; font-weight: 800; font-variation-settings: 'wdth' 125; }
 .dmz-emblem { flex: none; width: 4rem; height: 4rem; font-size: 1.25rem; cursor: pointer; }
+.dmz-emblem img, .dmz-dock-disc img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .dmz-emblem:hover, .dmz-dock-menu:hover .dmz-dock-disc { border-color: var(--dz-ink); }
 .dmz-rail-mode { margin-top: 0.25rem; font-size: 0.625rem; letter-spacing: 0.1em; color: var(--dz-muted); }
 .dmz-rail-mode-name { font-weight: 700; font-size: 1.25rem; line-height: 1; letter-spacing: 0.04em; font-variation-settings: 'wdth' 75; }
@@ -385,11 +404,11 @@ html:has(#dmz-main-menu[open]) { overflow: hidden; }
 
 .dmz-main { min-width: 0; }
 .dmz--workspace, .dmz--workspace .dmz-main { height: 100%; min-height: 0; }
-.dmz:not(.dmz--hub, .dmz--workspace) .dmz-main { padding-left: var(--dz-rail); }
+.dmz:not(.field, .dmz--workspace) .dmz-main { padding-left: var(--dz-rail); }
 
 @media (max-width: 899px) {
   .dmz-rail, .dmz-rail-scrim { display: none; }
-  .dmz:not(.dmz--hub, .dmz--workspace) .dmz-main { padding-left: 0; padding-bottom: calc(var(--dz-dock) + 1.5rem + env(safe-area-inset-bottom)); }
+  .dmz:not(.field, .dmz--workspace) .dmz-main { padding-left: 0; padding-bottom: calc(var(--dz-dock) + 1.5rem + env(safe-area-inset-bottom)); }
   .dmz-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 0.5rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); background: rgba(28, 32, 30, 0.74); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--dz-line); border-radius: 1.75rem 1.75rem 0 0; }
   .dmz-dock-link { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: 14px; background: transparent; color: #d6d3c4 !important; text-decoration: none; font: 600 .8rem/1.2 system-ui, sans-serif; cursor: pointer; }
   .dmz-dock-link svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

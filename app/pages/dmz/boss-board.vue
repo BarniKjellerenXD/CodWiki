@@ -5,6 +5,8 @@ import { dmzIntel, DMZ_INTEL_CHECKED } from '#shared/dmz-intel.mjs'
 import { bossGroups, intelDetail, intelEntry, entryPlaces, placeLink } from '#shared/dmz-stations.mjs'
 import { bossPlaybook, LIEUTENANT_VIDEOS } from '#shared/dmz-playbooks.mjs'
 import { STUCK_VIDEOS } from '#shared/dmz-sightings.mjs'
+import { bossKeys, matchesBoss } from '#shared/dmz-objectives.mjs'
+import { KeyRound, Bookmark } from '@lucide/vue'
 
 // Boss Board station: the named targets with where players find them and what
 // they drop, then the forces that escalate around you. A card with a playbook
@@ -17,6 +19,9 @@ const groups = bossGroups()
 const board = intelEntry('boss-board')
 const zones = ['All zones', 'Hajin', 'X01'] as const
 const zone = ref<typeof zones[number]>('All zones')
+const query = ref('')
+const { saved, toggle, failed } = useDmzField()
+const matches = (entry: Entry) => matchesBoss(entry, query.value)
 const encounterZone = (entry: Entry) => intelDetail(entry, 'Zone') || 'Hajin'
 const x01Sightings: Record<string, string> = {
   'commander-the-captain': 'captain-sighting',
@@ -27,9 +32,14 @@ const x01Sightings: Record<string, string> = {
 }
 const roster = computed(() => groups
   .filter(group => group.id !== 'forces')
-  .map(group => ({ ...group, entries: group.entries.filter(entry => zone.value === 'All zones' || zone.value === encounterZone(entry)) }))
+  .map(group => ({ ...group, entries: group.entries.filter(entry => (zone.value === 'All zones' || zone.value === encounterZone(entry)) && matches(entry)) }))
   .filter(group => group.entries.length))
-const forces = computed(() => zone.value === 'X01' ? undefined : groups.find(group => group.id === 'forces'))
+const forces = computed(() => {
+  const group = groups.find(group => group.id === 'forces')
+  if (!group || zone.value === 'X01') return
+  const entries = group.entries.filter(matches)
+  if (entries.length) return { ...group, entries }
+})
 const count = (id: string) => groups.find(group => group.id === id)?.entries.length || 0
 const JUMP: Record<string, string> = { lieutenants: 'Lieutenants', commanders: 'Commanders', named: 'Named', forces: 'Forces' }
 const jumps = computed(() => [...roster.value, ...(forces.value ? [forces.value] : [])].map(group => ({ id: group.id, label: JUMP[group.id] || group.title, count: group.entries.length })))
@@ -47,6 +57,7 @@ function toggleHow(id: string, open: boolean) {
 function openTarget(hash: string) {
   const id = hash.startsWith('#boss-') ? hash.slice('#boss-'.length) : ''
   const entry = id && intelEntry(id)
+  if (entry && !matches(entry)) query.value = ''
   if (entry && zone.value !== 'All zones' && encounterZone(entry) !== zone.value) {
     zone.value = 'All zones'
     nextTick(() => document.getElementById(`boss-${id}`)?.scrollIntoView())
@@ -64,13 +75,16 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
 <template>
   <div class="dmz-page">
     <DmzPageHead title="Boss Board" :icon="icon" :checked="DMZ_INTEL_CHECKED" :status="`${count('lieutenants')} Lieutenants · ${count('commanders')} Commanders and bosses · ${count('named') + count('forces')} more enemy types`">
-      <p v-if="board" class="dz-lede">{{ board.summary }} <DmzIntelLink :id="board.id" anchor class="bb-more">How the Boss Board works</DmzIntelLink></p>
+      <p v-if="board" class="dz-lede">Check reported sightings, possible key drops and encounter routes. <DmzIntelLink :id="board.id" anchor class="bb-more">How the Boss Board works</DmzIntelLink></p>
     </DmzPageHead>
-    <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="bb-stuck" />
-
-    <div class="dz-chips bb-zones" role="group" aria-label="Filter bosses by zone">
-      <button v-for="item in zones" :key="item" type="button" class="dz-chip" :aria-pressed="zone === item" @click="zone = item">{{ item }}</button>
+    <div class="fg-filterbar">
+      <DmzFieldSearch v-model="query" label="Search bosses" placeholder="Search a boss, grid, key drop or location…" />
+      <div class="fg-categories" role="group" aria-label="Filter bosses by zone">
+        <button v-for="item in zones" :key="item" type="button" :aria-pressed="zone === item" @click="zone = item">{{ item }}</button>
+      </div>
     </div>
+    <p v-if="failed" class="fg-save-error" role="alert">Bookmarks are available for this visit only.</p>
+    <div v-if="!jumps.length" class="fg-empty">No matches in this zone.<button type="button" class="fg-link" @click="query = ''; zone = 'All zones'">Show all bosses</button></div>
     <nav class="bb-jump" aria-label="On this page">
       <a v-for="jump in jumps" :key="jump.id" :href="`#${jump.id}`" class="bb-jump-link dmz-mono">{{ jump.label }}<span class="sr-only">, </span><span>{{ jump.count }}</span></a>
     </nav>
@@ -78,17 +92,22 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
     <section v-for="group in roster" :id="group.id" :key="group.id" class="dz-group" :aria-labelledby="`${group.id}-title`">
       <header class="dz-group-head">
         <h2 :id="`${group.id}-title`" class="dz-h2">{{ group.title }}<span class="dmz-mono">{{ group.entries.length }}</span></h2>
-        <p v-if="group.intro">{{ group.intro.summary }} <DmzIntelLink :id="group.intro.id" anchor class="bb-more">More on {{ group.title.toLowerCase() }}</DmzIntelLink></p>
-        <DmzVideoGuides v-if="zone !== 'X01' && group.id === 'lieutenants'" :refs="LIEUTENANT_VIDEOS" />
+        <p v-if="group.intro"><DmzIntelLink :id="group.intro.id" anchor class="bb-more">More on {{ group.title.toLowerCase() }}</DmzIntelLink></p>
       </header>
       <div class="bb-grid">
         <article v-for="entry in group.entries" :id="`boss-${entry.id}`" :key="entry.id" class="dz-card bb-card" :data-intel="entry.id">
           <header class="bb-card-head">
             <span class="dz-kind dmz-mono">{{ intelDetail(entry, 'Type') || entry.type }} · {{ encounterZone(entry) }}</span>
+            <button v-if="group.id !== 'named'" type="button" class="fg-book" :aria-label="'Save ' + entry.name" :aria-pressed="saved.includes('boss-' + entry.id)" @click="toggle('boss-' + entry.id)">
+              <Bookmark :size="17" :fill="saved.includes('boss-' + entry.id) ? 'currentColor' : 'none'" />
+            </button>
           </header>
           <h3 class="dz-h3">{{ entry.name }}</h3>
           <p class="bb-summary">{{ entry.summary }}</p>
-          <DmzSightings v-if="bossPlaybook(entry.id)?.where?.length" :rows="bossPlaybook(entry.id)!.where" compact />
+          <div v-if="bossKeys(entry.id).length" class="fg-ingredients">
+            <NuxtLink v-for="key in bossKeys(entry.id)" :key="key.id" class="fg-btn" :to="'/dmz/stash#key-' + key.id"><KeyRound :size="14" />{{ key.name }}</NuxtLink>
+          </div>
+          <DmzSightings v-if="bossPlaybook(entry.id)?.where?.length" :rows="bossPlaybook(entry.id)?.where || []" compact />
           <div v-else-if="entryPlaces(entry).length" class="bb-places">
             <span class="dmz-mono">Seen at</span>
             <NuxtLink v-for="place in entryPlaces(entry).slice(0, 4)" :key="place.id" :to="placeLink(place.id)" class="bb-place">{{ place.name }}<span class="dmz-mono">{{ place.square }}</span></NuxtLink>
@@ -118,6 +137,8 @@ const tier = (entry: Entry) => intelDetail(entry, 'Tier') ? `Tier ${intelDetail(
         <li v-for="entry in forces.entries" :key="entry.id"><DmzIntelRow :entry="entry" :meta="tier(entry)" /></li>
       </ul>
     </section>
+    <DmzVideoGuides v-if="zone !== 'X01'" :refs="LIEUTENANT_VIDEOS" />
+    <DmzVideoGuides variant="strip" :refs="STUCK_VIDEOS" class="bb-stuck" />
   </div>
 </template>
 

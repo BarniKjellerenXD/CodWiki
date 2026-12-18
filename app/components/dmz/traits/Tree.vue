@@ -17,7 +17,7 @@ const trees = computed(() => traitTrees.map(tree => {
   const rows = traitRows.map(({ row, kind }) => {
     const letters = rowChoices(row)
     const nodes = letters.map((letter, index) => {
-      const trait = kind === 'major' ? majorPair(tree.id, row)[index] : null
+      const trait = kind === 'major' ? majorPair(tree.id, row)[index] ?? null : null
       const picked = text[row - 1] === letter
       const state = picked ? 'picked' : row <= text.length ? 'out' : props.plan && canPick(props.build, tree.id, row) ? 'next' : 'idle'
       return { letter, trait, kind, state, x: xs[letters.length]![index]!, y: yOf(row) }

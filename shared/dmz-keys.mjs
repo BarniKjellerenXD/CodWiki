@@ -4,11 +4,12 @@
 
 import { x01Square, x01Approaches } from './dmz-x01.mjs'
 import { x01PointForSite } from './dmz-x01-points.mjs'
+import { centralDoors, centralItems } from './dmz-reference.mjs'
 import { dmzIntel } from './dmz-intel.mjs'
 import { hajinPins, hajinPin, hajinReport, hajinReports } from './dmz-map.mjs'
 import { locationSearch, normalizeLookup, rankLookup } from './dmz-lookup-search.mjs'
 
-export const DMZ_KEYS_CHECKED = '6 Dec 2026'
+export const DMZ_KEYS_CHECKED = '18 Dec 2026'
 
 // Intel `keys` entries about keys and doors in general, or doors that no key
 // is known to open. The tracker links them instead of listing them as keys.
@@ -69,7 +70,10 @@ const fromReports = keyRooms.filter(report => !fromIntel.some(key => key.intel =
 const areaOf = key => key.rooms.find(room => room.area)?.area || key.place
 const areaRank = id => id ? (majors.includes(id) ? majors.indexOf(id) : majors.length) : majors.length + 1
 export const dmzKeys = [...fromIntel, ...fromReports]
-  .map(key => ({ ...key, area: areaOf(key) }))
+  .map(key => ({
+    ...key, area: areaOf(key), rarity: key.rarity || centralDoors[key.id]?.rarity || centralItems[key.id]?.rarity,
+    sell: centralItems[key.id]?.sell,
+  }))
   .sort((a, b) => areaRank(a.area) - areaRank(b.area) || (a.area || '').localeCompare(b.area || '') || a.name.localeCompare(b.name))
 
 // The key that opens a reported room, so the Tac-Map can show held and used keys.
@@ -92,22 +96,27 @@ const keyDetail = (key, label) => intelById.get(key.intel)?.details?.find(([name
 // Short forms of the acquisition evidence preserved in the Intel entries and
 // map reports. Generic loot, competing reports and named rewards stay distinct.
 const pickups = {
+  'silo-control-room': 'No dedicated pickup is verified. Players have used Door Breacher Charges. The loose side-room key may only open the inner bunker room.',
+  'shopping-drc-locker': 'A player found one in the server-building safe at Cheonwang Peak Array. Other field containers can also roll it.',
+  'x01-archive-closet': 'Search X01 containers and check the backpack of Blix. The card is a possible drop.',
+  'boathouse-key': 'In Operation Fallen Ember, finish the warhead objective, then loot the nearby Colossus.',
+  'helicopter-key': 'During Sky Heist, defeat the pilot at The Grid. Take the key to the heavy chopper in Cheongun Outskirts.',
   'k9-core-terminal-room-citadel-east-wing': 'Loot robot dogs in the Citadel East Wing. The final terminal needs four cores.',
   'kangs-arms-incinerator': 'Reported drop from The Warden.',
-  'prison-encampment-storage': 'Loot containers. No fixed pickup is known.',
+  'prison-encampment-storage': 'Search duffels in Deadtown and farmhouses in Imjin Farmland. Both are reported finds.',
   'silo-01-bunker-room-north-of-14th-political-prison': 'The sources disagree on how to open this bunker.',
-  'south-block-armory-the-citadel': 'Reported on the counter by the computer in the Main Control Room.',
+  'south-block-armory-the-citadel': 'After opening the Main Control Room, check the counter near the computer. The key can be absent.',
   'the-citadel-main-control-room': 'Reported by the monitor beyond the East Wing K9 Core Terminal.',
   'the-citadel-secondary-control-room': 'Restore South Wing power and check the side room by the two monitors.',
   'citadel-south-wing-supply-room': 'Loot containers or a reported drop from prison guards.',
-  'air-base-access-card-multi-use': 'Search the marked areas in Operation Iron Citadel.',
-  'air-base-drc-weapons-locker': 'Random loot; no fixed pickup is known.',
-  'airbase-armory-keycard': 'Upgrade the multi-use card at the Server Room terminal in Operation Iron Citadel.',
-  'commandant-office': 'Field loot. One turned up in a jacket in Cheongun Outskirts.',
+  'air-base-access-card-multi-use': 'Search the objective areas during Iron Citadel. Leave a backpack slot free. Also found in a jacket.',
+  'air-base-drc-weapons-locker': 'Random loot. A duffel in Imjin Farmland held one.',
+  'airbase-armory-keycard': 'Take a multi-use Air Base Access Card to the upgrade terminal at Admin Complex No. 2. This produces a single-use card.',
+  'commandant-office': 'Reported in a jacket in Cheongun Outskirts and a duffel at the Re-Education Center.',
   'field-depot': 'Field loot. One was found in a bunk-side duffel in the North Korean Wilderness.',
   'supreme-leader-access-card': 'Reported from Operation Iron Citadel or a drop from Lt. Bale.',
-  'weapons-mod-workshop': 'Random loot; no fixed pickup is known.',
-  'haksan-school-armory': 'Random loot; no fixed pickup is known.',
+  'weapons-mod-workshop': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
+  'haksan-school-armory': 'Random loot. An X01 player found one in a jacket in Lt. Chol-Min’s Stash Room.',
   're-education-center-annex': 'Random loot, including reported finds on the moving train.',
   'underground-equipment-storage-deadtown': 'Reported in containers in the Re-Education Center.',
   'underground-propaganda-store-room': 'Random loot, including reported finds on the moving train.',
@@ -115,66 +124,75 @@ const pickups = {
   'hoesik-supply-room-key': 'Field loot. One was filmed in a kitchen duffel at Namjin Riverside.',
   'imjin-mill-foremans-office': 'Reported drop from AI enemies in Imjin Farmland.',
   'mill-explosives-lab': 'Reported on an upper mill control-room desk. Sources disagree on the room.',
-  'rice-mill-bunker': 'Reported in industrial lockers around Imjin Farmland.',
-  'counting-room-vault-key': 'Finish Operation Silent Ledger. Field loot has also been reported.',
-  'fire-station-storage': 'Reported in downstairs briefing or utility rooms at fire stations.',
-  'gun-store-weapons-locker-key': 'Explosives Equipment Kit (Lv. 16) or Trap Equipment Kit (Lv. 42).',
+  'rice-mill-bunker': 'Check industrial lockers at Imjin Farmland. A player also found one in the X01 Medical Wing.',
+  'counting-room-vault-key': 'Finish Operation Silent Ledger. For another copy, try Haksan School Armory or the locker on the Rice Mill catwalk.',
+  'fire-station-storage': 'Check the station itself. Try Cheongun’s briefing table, the sink and bench at NuriGo, or under the stairs at Imjin.',
+  'gun-store-weapons-locker-key': 'Open an Explosives Equipment Kit (Lv. 16) or Trap Equipment Kit (Lv. 42). Also reported as field loot.',
   'jin-taes-private-lounge': 'Reported drop from Lt. Jin-Tae.',
   'mechanics-shack': 'Random loot. A military locker on the passenger train is one reported find.',
-  'train-depot-storageroom': 'Random loot; no fixed pickup is known.',
-  'vault-armory': 'Field loot. Reported finds include a duffel at Songdo Wharf and the casino floor.',
+  'train-depot-storageroom': 'Random loot. Check lockers in Deadtown for a reported pickup.',
+  'vault-armory': 'Reported in a Songdo Wharf duffel, loose on the casino carpet and inside a processed Irradiated Container.',
   'hazard-storehouse': 'Field loot. One was found in a Field Depot military locker.',
   'reactor-drc-locker': 'Reported from Operation Fallen Ember. One also turned up in an air base bag.',
-  'reactor-02-control-room': 'Random loot; no fixed pickup is known.',
+  'reactor-02-control-room': 'One card was found in a duffel in the Commandant Office at Chang-san Air Base. Loot varies.',
   'the-chemists-secure-armory': 'Can drop from The Chemist at Haneul Nuclear Reactor.',
-  'knrp-reactor-01': 'Field loot, with no fixed pickup reported.',
-  'hospital-chemical-lab-mirae-general-hospital': 'Reported on floor 7, in rooms 701–703 or the small conference room.',
-  'hospital-chemical-lockers-mirae-general-hospital': 'Search surfaces around the underground lab and morgue.',
+  'knrp-reactor-01': 'Random loot. One was found in a jacket in Hajin City.',
+  'hospital-chemical-lab-mirae-general-hospital': 'On hospital floor 7, go through the wooden double doors by the offices 701–712 sign. Check the desk and dark shelves.',
+  'hospital-chemical-lockers-mirae-general-hospital': 'Check the steel tables in the morgue, then the underground lab benches beside the test tubes.',
   'the-doctors-command-office': 'Can drop from The Doctor at Mirae General Hospital.',
   'design-center-directors-office-hanwoori-design-complex': 'Filmed near the roof of Minsok Art School. The pickup can vary.',
-  'executive-arms-auction': 'Random loot; no fixed pickup is known.',
-  'gas-station-electrical-room': 'Random loot; no fixed pickup is known.',
-  'hanex-guard-station': 'Random loot; no fixed pickup is known.',
+  'executive-arms-auction': 'Random loot. Try the safe in the south office at Cheonwang Peak Array.',
+  'gas-station-electrical-room': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
+  'hanex-guard-station': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
   'hanwoori-art-records-room': 'Random loot. One turned up in a jacket in Admin Complex No. 2.',
   'hotel-lucera-lobby': 'The lock prompt is documented. Reports disagree whether its key exists.',
-  'lucera-suite-703-bedroom-key': 'Random loot; no fixed pickup is known.',
+  'lucera-suite-703-bedroom-key': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
   'nenshin-it-room': 'One player found it in an apartment locker. No fixed pickup is known.',
   'netshin-security-office': 'Reported in rooms at Hotel Lucera.',
   'the-grid-side-access': 'Random container loot, including a reported find in X01.',
   'old-barber-shop': 'Random loot. One reported find was in the Imjin Mill Foreman’s Office.',
-  'rozes-high-rise-armory': 'Reported in Roze’s cache. Some guides also list Operation Grid Assault.',
-  'bank-branch-vault-access': 'Reported on a teller counter at a Songdo Wharf bank and at Wolves Stadium.',
+  'rozes-high-rise-armory': 'Complete Operation Grid Assault or check Roze’s loot. The drop can vary.',
+  'bank-branch-vault-access': 'Search behind the teller windows, including the floor near the cash. Look for a car battery and a three-digit note in the same branch.',
   'shop-records-room': 'One find in a military bag in a Compound Charlie bunkhouse.',
   'militia-arms-depot-key': 'Reported in a duffel bag in the Citadel East Wing (B3).',
-  'police-weapon-depository': 'Random loot; no fixed pickup is known.',
+  'police-weapon-depository': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
   'gangbyeon-apartment-a-compound-echo': 'Key pickup disputed. Players enter through the car park.',
-  'gangbyeon-apartment-b-stronghold-compound-echo': 'Reported in a desk drawer in Apartment A. Also turns up as field loot.',
-  'haejeok-radio-station-imjin-suburb': 'Random loot; no fixed pickup is known.',
-  'black-market-weapons-locker-key': 'Recon Equipment Kit (Lv. 46).',
-  'police-station-armory': 'Search desks, shelves and containers inside the police station.',
+  'gangbyeon-apartment-b-stronghold-compound-echo': 'Search Compound Echo’s apartments via the car park. Check bookshelves southwest of B and desk drawers in A.',
+  'haejeok-radio-station-imjin-suburb': 'Search jackets, residential containers and bags across Hajin. No fixed pickup is known.',
+  'black-market-weapons-locker-key': 'Open the Lv. 46 Recon Equipment Kit, or try lockers, jackets and duffels. Finds include the casino and Compound Charlie.',
+  'police-station-armory': 'Search inside the station. Check tables upstairs and the office behind reception, including the floor.',
   'police-station-key': 'Recon Equipment Kit (Lv. 19).',
   'x01-deep-vault-106': 'Reported drop from Tae-Hyun in the Data Center.',
   'x01-deep-vault-301': 'Can drop from The Captain.',
-  'x01-deep-vault-406': 'Look on the Executive Room desk.',
+  'x01-deep-vault-406': 'Use Executive Access in Admin Offices and check the desk inside. The card also appears as random loot.',
   'x01-executive-room': 'Encode a blank keycard for Executive Access at the Supply Depot.',
   'x01-maintenance-room': 'Encode for Maintenance Access at the Supply Depot. Also reported as field loot.',
   'x01-small-test-chamber': 'Encode a blank keycard for Engineering Access at the Data Center.',
   'x01-audit-room': 'Encode for Audit Officer Access at the Data Center. Also reported as field loot.',
-  'x01-superintendents-office': 'Random X01 loot. One turned up in a jacket in the Motor Pool.',
-  'x01-chol-mins-stash-room': 'Reported drop from Tae-Hyun in the Data Center.',
-  'x01-vault-drc-locker-key': 'Random X01 field loot; no fixed pickup is known.',
+  'x01-superintendents-office': 'Check the backpack of Blix or search X01 jackets. One card turned up in the Motor Pool.',
+  'x01-chol-mins-stash-room': 'Players report a drop from Tae-Hyun. Guides disagree on whether Chol-Min also drops it.',
+  'x01-vault-drc-locker-key': 'Random X01 loot. Players also report a possible drop from Blix. Keep a spare for the locker Order.',
   'x01-staff-emergency-exfil-keycard': 'X01 loot or craft at the X01 field printer.',
   'x01-encodable-blank-keycard': 'X01 Orders or craft at the X01 field printer.',
   'x01-super-user-data-access-keycard': 'Reported in the flooded barracks under the Supply Depot.',
 }
 
 export const keyPickupEvidence = {
-  'air-base-drc-weapons-locker': ['dmzmap-keys'],
+  ...Object.fromEntries(Object.keys(centralDoors).map(id => [id, ['codcentral-mw4-dmz-keys']])),
+  'boathouse-key': ['mw4-season-1-patch-notes', 'codcentral-mw4-dmz-keys'],
+  'helicopter-key': ['codcentral-mw4-dmz-keys'],
+  'fire-station-storage': ['codcentral-mw4-dmz-keys', 'reddit-clinics-banks'],
+  'south-block-armory-the-citadel': ['reddit-south-block'],
+  'silo-control-room': ['reddit-silo-breach'],
+  'x01-archive-closet': ['x01-central-archive'],
+  'x01-deep-vault-406': ['codcentral-mw4-dmz-keys'],
+  'x01-chol-mins-stash-room': ['codcentral-mw4-dmz-keys'],
+  'air-base-drc-weapons-locker': ['codcentral-mw4-dmz-keys', 'dmzmap-keys'],
   'field-depot': ['codcentral-mw4-dmz-keys'],
   'weapons-mod-workshop': ['codcentral-mw4-dmz-keys'],
   'hoesik-supply-room-key': ['codcentral-mw4-dmz-keys'],
   'mechanics-shack': ['dmzmap-keys'],
-  'train-depot-storageroom': ['dmzmap-keys'],
+  'train-depot-storageroom': ['codcentral-mw4-dmz-keys', 'dmzmap-keys'],
   'vault-armory': ['codcentral-mw4-dmz-keys'],
   'hazard-storehouse': ['codcentral-mw4-dmz-keys'],
   'hanex-guard-station': ['codcentral-mw4-dmz-keys'],
@@ -182,9 +200,9 @@ export const keyPickupEvidence = {
   'lucera-suite-703-bedroom-key': ['codcentral-mw4-dmz-keys'],
   'gangbyeon-apartment-a-compound-echo': ['codcentral-mw4-dmz-keys'],
   'nenshin-it-room': ['pcgamer-call-of-duty-modern-warfare'],
-  'bank-branch-vault-access': ['dmzmap-keys', 'ivanwarx-hajin-bank-vaults'],
-  'x01-superintendents-office': ['x01-central-superintendent'],
-  'x01-vault-drc-locker-key': ['x01-central-drc'],
+  'bank-branch-vault-access': ['codcentral-mw4-dmz-keys', 'reddit-clinics-banks', 'dmzmap-keys', 'ivanwarx-hajin-bank-vaults'],
+  'x01-superintendents-office': ['x01-central-superintendent', 'codcentral-mw4-dmz-keys'],
+  'x01-vault-drc-locker-key': ['x01-central-drc', 'reddit-drc-keys'],
 }
 
 export function keyPickup(key) {
@@ -341,6 +359,7 @@ export function filterKeys(keys, { query = '', mark = 'all', place = 'all', conf
 }
 
 export const DMZ_KEYS_KEY = 'codwiki-dmz-keys-v1'
+/** @type {Array<'held' | 'used'>} */
 export const KEY_MARKS = ['held', 'used']
 
 // Key IDs that research merges retired, and the key each one became, so saved marks carry over.

@@ -11,7 +11,7 @@ import { mapRoutes, routeSources } from './dmz-routes.mjs'
 import { bubunYard, deadtownUav, HAJIN_BANK_HQ, hajinBankBranches, hajinBankForReport, hajinBankTower, hajinBuildingSources, hajinX01Entrance, registeredServiceArt, reviewedClinics, reviewedFireStations, reviewedFuelSites, reviewedPoliceStations } from './dmz-map-buildings.mjs'
 import { hajinDbnHeadquarters, hajinThreatPlaces, hajinThreatSources } from './dmz-threat-places.mjs'
 
-export const HAJIN_MAP_CHECKED = '6 Dec 2026'
+export const HAJIN_MAP_CHECKED = '18 Dec 2026'
 
 export const hajinMap = {
   image: '/maps/mw4-hajin/tac-map.webp', width: 1166, height: 1080,
@@ -48,7 +48,8 @@ export const hajinLayers = [
   { id: 'lt-tower', group: 'Services', label: 'Lieutenant towers', one: 'Lieutenant tower', desc: 'Climb it and use the laptop at the top to locate a nearby Lieutenant. This also completes a Side Op.', on: false },
   { id: 'key-room', group: 'Reported', label: 'Key rooms', one: 'Key room', desc: 'A locked room that guides tie to a key. The in-game key card names its grid square.', on: false },
   { id: 'boss', group: 'Reported', label: 'Bosses', one: 'Boss', desc: 'Where guides have met a Lieutenant or Commander. Commanders roam, and some Lieutenants move between matches.', on: false },
-  { id: 'infil', group: 'Reported', label: 'Story Mission starts', one: 'Story Mission start', desc: 'Starting squares for six Neutral missions. The marker centers the square.', on: false },
+  { id: 'deploy', group: 'Reported', label: 'Free Roam & Dynamic Ops starts', one: 'Edge start', desc: 'Possible deployment spawns along the edge of the map. The game picks one for your squad.', on: false },
+  { id: 'infil', group: 'Reported', label: 'Story Mission starts', one: 'Story Mission start', desc: 'Spawn squares for six Neutral missions. The marker centers the square.', on: false },
   { id: 'exfil', group: 'Reported', label: 'Exfil sites', one: 'Exfil site', desc: 'Exfils switch on from a pool each match and show green smoke. Call the helicopter, then hold the site until it lands.', on: false },
   { id: 'sam', group: 'Reported', label: 'SAM sites', one: 'SAM site', desc: 'Hack the control computer and defend it. Once captured, it shoots down enemy aircraft, Deathstalkers included.', on: false },
   { id: 'loot', group: 'Reported', label: 'Loot spots', one: 'Loot spot', desc: 'Places guides and players name for high-value loot. Nothing in them is guaranteed.', on: false },
@@ -66,7 +67,7 @@ export const hajinLayers = [
 export const MAP_SECTIONS = [
   { id: 'keys', label: 'Keys and loot', layers: ['bank', 'key-room', 'loot', 'supply-drop'], open: true },
   { id: 'bosses', label: 'Bosses and objectives', layers: ['boss', 'sam', 'mission', 'op', 'uav', 'lt-tower', 'bounty'], open: true },
-  { id: 'out', label: 'Starts and exits', layers: ['infil', 'exfil', 'mission-exit', 'x01', 'station', 'route'], open: true },
+  { id: 'out', label: 'Starts and exits', layers: ['deploy', 'infil', 'exfil', 'mission-exit', 'x01', 'station', 'route'], open: true },
   { id: 'supplies', label: 'Supplies', layers: ['ammo', 'gas', 'marine-gas', 'police', 'clinic', 'fire'], open: false },
   { id: 'places', label: 'Places', layers: ['poi', 'fortress', 'compound', 'area', 'landmark'], open: false },
 ]
@@ -75,10 +76,11 @@ const SHORT = {
   poi: 'Major', fortress: 'Fortresses', area: 'Areas', compound: 'Compounds', police: 'Police', clinic: 'Clinics', fire: 'Fire', gas: 'Gas',
   'marine-gas': 'Marine gas', ammo: 'Ammo', uav: 'UAV', 'lt-tower': 'Lt. towers', 'key-room': 'Keys', boss: 'Bosses', infil: 'Story starts', exfil: 'Exfils',
   sam: 'SAM', loot: 'Loot', 'mission-exit': 'Mission exits', bounty: 'Bounty', station: 'Stations', landmark: 'Landmarks', route: 'Routes',
-  bank: 'Banks', mission: 'Missions', op: 'Ops', 'supply-drop': 'Supply drops', x01: 'X01',
+  bank: 'Banks', mission: 'Missions', op: 'Ops', 'supply-drop': 'Supply drops', x01: 'X01', deploy: 'Edge starts',
 }
-for (const layer of hajinLayers) Object.assign(layer, { section: MAP_SECTIONS.find(section => section.layers.includes(layer.id))?.id, short: SHORT[layer.id] || layer.label })
 export const hajinLayer = id => hajinLayers.find(layer => layer.id === id)
+export const layerShort = id => SHORT[id] || hajinLayer(id)?.label
+for (const layer of hajinLayers) Object.assign(layer, { section: MAP_SECTIONS.find(section => section.layers.includes(layer.id))?.id, short: layerShort(layer.id) })
 // The layer ids saved maps knew before layers had sections. A saved choice
 // without a `known` list covers exactly these; newer layers take their default.
 export const LEGACY_LAYERS = Object.freeze(['poi', 'fortress', 'area', 'compound', 'police', 'clinic', 'fire', 'gas', 'marine-gas', 'ammo', 'uav', 'lt-tower', 'key-room', 'boss', 'exfil', 'sam', 'loot', 'mission-exit', 'bounty', 'station', 'landmark', 'route'])
@@ -165,6 +167,7 @@ const slug = text => String(text).toLowerCase().normalize('NFKD').replace(/[Ì€-Í
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const wholeWord = name => new RegExp(`(?<![\\w-])${name === 'Citadel' ? '(?<!Iron )' : ''}${escape(name)}(?![\\w])`)
 
+/** @returns {[number, number]} */
 export function toArt([x, y]) {
   const { scale, x: dx, y: dy } = hajinMap.toArt
   return [x * scale + dx, y * scale + dy]
@@ -183,6 +186,7 @@ export function squareOf([x, y]) {
   return column >= 0 && column < columns.length && row >= 1 && row <= rows ? `${columns[column]}${row}` : null
 }
 // The middle of a square, in official units.
+/** @returns {[number, number]} */
 export function squareCentre(square) {
   const { left, top, cell, columns } = hajinMap.grid
   return [left + (columns.indexOf(square[0]) + 0.5) * cell, top + (Number(square.slice(1)) - 0.5) * cell]
@@ -295,7 +299,7 @@ const REPORT_INTEL = {
 // (dashed, standing for a whole place or square).
 export const PRECISIONS = [
   { id: 'building', tier: 'pinned', label: 'Building or compound', desc: 'The marker covers the building or compound. The exact entrance may be elsewhere within it.' },
-  { id: 'near', tier: 'approx', label: 'Rough spot', desc: 'Sources give a side and rough distance from a marked place, so the spot is approximate.' },
+  { id: 'near', tier: 'approx', label: 'Approximate spot', desc: 'Start at the marker and check the surrounding area. The circle shows the approximate search radius.' },
   { id: 'place', tier: 'area', label: 'Somewhere in a place', desc: 'Sources name the place but not the spot, so the marker stands for the whole place.' },
   { id: 'square', tier: 'area', label: 'Somewhere in a square', desc: 'Sources give only a grid square, so the marker sits in its middle.' },
 ]

@@ -15,7 +15,7 @@ const cases = [
   ...clinics.map((key) => ['clinic-' + key, '/dmz/hajin/map?pin=clinic-' + key + '&layer=clinic']),
   ['floor-lower', '/dmz/x01?area=deep-vault#areas'],
   ['floor-upper', '/dmz/x01?area=cargo-bay#areas'],
-  ['pcb', '/dmz/stash', 'PCB'],
+  ['pcb', '/dmz/items', 'PCB'],
   ['executive', '/dmz/stash', 'Executive Room keycard'],
   ['vault', '/dmz/x01?area=deep-vault#areas'],
   ['warehouse', '/dmz/x01?area=cargo-bay#areas'],
@@ -26,7 +26,7 @@ const cases = [
   ['alias', '/dmz/stash', 'Nenshin IT'],
   ['location', '/dmz/stash', 'Heavenly Luck'],
   ['partial', '/dmz/stash', 'fire stat'],
-  ['item', '/dmz/stash', 'Rigid Synthetics'],
+  ['item', '/dmz/items', 'Rigid Synthetics'],
   ['printer', '/dmz/printer', 'Rigid Synthetics'],
 ]
 async function capture(b, mobile) {
@@ -84,7 +84,7 @@ async function capture(b, mobile) {
         if (mobile && (await p.locator('.tm-workspace-hide').isVisible())) await p.locator('.tm-workspace-hide').click()
       }
     } else if (query) {
-      const field = p.getByRole('searchbox', { name: id === 'printer' ? /Filter recipes/i : /Search keys/i }).first()
+      const field = p.getByRole('searchbox', { name: id === 'printer' ? /Filter recipes/i : url === '/dmz/items' ? /Search items/i : /Search keys/i }).first()
       await field.fill(query)
       await field.blur()
       if ((await field.inputValue()) !== query) throw Error('Query reset: ' + query)
