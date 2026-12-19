@@ -1,25 +1,37 @@
 <template>
-  <section ref="rootRef" class="atlas" :class="{ 'atlas-expanded': expanded }" :aria-label="`${data.name} map`">
+  <section ref="rootRef" class="atlas" :class="{ 'atlas-expanded': expanded, 'z-field': fieldMap }" :aria-label="`${data.name} map`">
     <header v-if="!photoFinder" class="atlas-heading">
-      <div><span class="companion-label">Explore the map</span><h2>{{ data.name }}</h2></div>
+      <div v-if="fieldMap" class="z-title">
+        <h2>{{ data.name }}</h2><span>{{ data.locations.length }} locations<span v-if="data.layers.length > 1"> · {{ data.layers.length }} layers</span></span>
+      </div>
+      <div v-else><span class="companion-label">Explore the map</span><h2>{{ data.name }}</h2></div>
       <button v-if="canReturn" type="button" class="companion-button" @click="emit('back')">← Back to step</button>
     </header>
 
-    <div v-if="!photoFinder" class="atlas-fields">
+    <ZombieMapFilters v-if="fieldMap" ref="fieldFilters" v-model="checkedFilters" v-model:query="query" v-model:show-highlights="showHighlights"
+      :data="data" :options="filterOptions" :layer-id="layerId" :results="filteredLocations" :visible="visibleLocations"
+      :highlighted="selectedLocations" :outside="outsideFilterCount" :photo-mode="photoMode"
+      @layer="selectLayer" @photo="togglePhotoFinder" @results="openSearchResults" />
+    <div v-if="fieldMap && query.trim() && !photoMode" class="z-search-status" role="status">
+      <span>{{ filteredLocations.length }} {{ filteredLocations.length === 1 ? 'match' : 'matches' }} {{ searchAll ? 'across all filters' : 'in this view' }}</span>
+      <button v-if="searchAll" type="button" @click="searchAll = false">Use current filters</button>
+      <button v-else-if="otherMatches > 0" type="button" @click="searchAll = true">Search all locations (+{{ otherMatches }})</button>
+    </div>
+    <div v-if="!fieldMap && !photoFinder" class="atlas-fields">
       <label class="atlas-field atlas-search"><span>Find a location</span><input v-model="query" type="search" placeholder="Search rooms, items and landmarks…" autocomplete="off" /></label>
       <label v-if="data.layers.length > 1 && !data.cutaway" class="atlas-field atlas-layer-select"><span>Map layer</span><select v-model="layerId" @change="changeLayer"><option v-for="layer in data.layers" :key="layer.id" :value="layer.id">{{ layer.label }}{{ layerCount(layer.id) ? ` · ${layerCount(layer.id)} selected` : '' }}</option></select></label>
     </div>
 
-    <MapCompactFilters v-if="!photoFinder" v-model="checkedFilters" :data="data" :options="filterOptions" :layer-id="layerId" :query="query" @essentials="resetEssentials" @all="showAllFilters" />
-    <div v-if="!photoFinder" class="atlas-browse-status" aria-live="polite"><span>{{ browseLayerCount }} on this layer · {{ otherLayerCount }} on other layers</span><button v-if="selectedLocations.length" type="button" :aria-pressed="showHighlights" @click="showHighlights = !showHighlights">Guide highlight <span>{{ selectedLocations.length }}</span></button><span v-if="outsideFilterCount && showHighlights">+ {{ outsideFilterCount }} highlighted outside filters</span><button v-if="data.id === 'mw3-urzikstan'" type="button" :aria-pressed="photoMode" @click="togglePhotoFinder">USB photo finder</button><NuxtLink v-if="data.id === 'mw3-urzikstan'" class="atlas-portal-tool" to="/tools/mw3-rune-portals">Rune portal finder ↗</NuxtLink></div>
-    <p v-if="data.coverage" class="atlas-layer-note">{{ data.coverage.kind === 'schematic' ? 'Schematic · not to scale. ' : '' }}{{ data.coverage.note }}</p>
+    <MapCompactFilters v-if="!fieldMap && !photoFinder" v-model="checkedFilters" :data="data" :options="filterOptions" :layer-id="layerId" :query="query" @essentials="resetEssentials" @all="showAllFilters" />
+    <div v-if="!fieldMap && !photoFinder" class="atlas-browse-status" aria-live="polite"><span>{{ browseLayerCount }} on this layer · {{ otherLayerCount }} on other layers</span><button v-if="selectedLocations.length" type="button" :aria-pressed="showHighlights" @click="showHighlights = !showHighlights">Guide highlight <span>{{ selectedLocations.length }}</span></button><span v-if="outsideFilterCount && showHighlights">+ {{ outsideFilterCount }} highlighted outside filters</span><button v-if="data.id === 'mw3-urzikstan'" type="button" :aria-pressed="photoMode" @click="togglePhotoFinder">USB photo finder</button><NuxtLink v-if="data.id === 'mw3-urzikstan'" class="atlas-portal-tool" to="/tools/mw3-rune-portals">Rune portal finder ↗</NuxtLink></div>
+    <p v-if="!fieldMap && data.coverage" class="atlas-layer-note">{{ data.coverage.kind === 'schematic' ? 'Schematic · not to scale. ' : '' }}{{ data.coverage.note }}</p>
 
     <p v-if="unknownTarget" class="atlas-notice" role="status">That location is no longer in this map. Search the location list to find it.</p>
     <div class="atlas-workspace" :class="{ 'atlas-photo-mode': photoMode, 'atlas-cutaway-mode': !!data.cutaway }">
       <Mw3PhotoBoard v-if="photoMode" :selected="photoIds" :save-error="photoSaveError" @change="choosePhotos" @locate="revealPhotoMatches" />
       <MapShipCutaway v-if="data.cutaway" :data="data" :visible-locations="visibleLocations" :highlights="showHighlights ? selectedLocations : []" :focus-id="focusId" :query="query" @select="chooseLocation" />
       <div v-else class="atlas-map-column">
-        <div class="atlas-map-tools" role="group" aria-label="Map controls">
+        <div v-if="!fieldMap" class="atlas-map-tools" role="group" aria-label="Map controls">
           <div class="atlas-zoom-controls"><button type="button" aria-label="Zoom in" :disabled="!ready || atMaxZoom" @click="zoom(1)">+</button><button type="button" aria-label="Zoom out" :disabled="!ready || atMinZoom" @click="zoom(-1)">−</button></div>
           <button type="button" :disabled="!ready" @click="fitOverview">Fit map</button>
           <button v-if="selectedLocations.length" type="button" :disabled="!ready" @click="fitSelection">Fit selected</button>
@@ -32,15 +44,45 @@
           <div ref="canvasRef" class="atlas-canvas" role="region" :inert="imageError || mapError" :aria-hidden="imageError || mapError ? true : undefined" :aria-label="`${data.name}, ${activeLayer?.label || 'overview'}. Use arrow keys to pan and plus or minus to zoom.`" :aria-describedby="`${data.id}-map-help`" />
           <div v-if="imageError || mapError" class="atlas-image-error" role="status"><strong>{{ mapError ? 'The map viewer could not open.' : 'The map image could not load.' }}</strong><span>You can still search locations and read their descriptions below.</span><button v-if="!mapError" type="button" class="companion-button" @click="renderLayer">Try image again</button></div>
           <div v-else-if="imageLoading" class="atlas-image-loading" role="status">Loading map artwork…</div>
-          <div v-if="!imageError && !mapError" class="atlas-map-caption"><span>{{ activeLayer?.label }}</span><span>{{ visibleLocations.length }} {{ visibleLocations.length === 1 ? 'location' : 'locations' }}</span></div>
+          <template v-if="fieldMap && !imageError && !mapError">
+            <ZombieMapTools :ready="ready" :at-min="atMinZoom" :at-max="atMaxZoom" :selection="!!selectedLocations.length"
+              :expanded="expanded" :grid="!!data.grid" :show-grid="showGrid" :labels="showLabels"
+              @zoom="zoom" @fit="fitOverview" @locate="fitSelection" @expand="toggleExpand" @grid="showGrid = !showGrid" @labels="showLabels = !showLabels" />
+            <div v-if="!imageLoading && !visibleLocations.length" class="z-map-empty">
+              <strong>{{ otherLayerCount ? 'No matches on this layer' : query.trim() ? 'No matching locations' : 'All locations hidden' }}</strong>
+              <button v-if="otherLayerCount" type="button" @click="selectLayer(filteredLocations[0]!.layerId)">Go to {{ layerLabel(filteredLocations[0]!.layerId) }}</button>
+              <button v-else-if="otherMatches" type="button" @click="searchAll = true">Search all locations</button>
+              <button v-else-if="query.trim()" type="button" @click="query = ''">Clear search</button>
+              <button v-else type="button" @click="resetEssentials">Restore overview</button>
+            </div>
+            <div v-if="schematic" class="z-pin-note">Schematic · not to scale</div>
+            <div v-if="selectedLocations.length && !photoMode" class="z-pin-note z-selected-preview">
+              <button type="button" @click="showDetails">
+                <ZombieMapIcon :location="selectedLocations[0]" />
+                <span>{{ selectedTitle }}</span><strong>Details ↓</strong>
+              </button>
+              <button type="button" aria-label="Clear selection" @click="clearSelection">×</button>
+            </div>
+          </template>
+          <div v-else-if="!imageError && !mapError" class="atlas-map-caption"><span>{{ activeLayer?.label }}</span><span>{{ visibleLocations.length }} {{ visibleLocations.length === 1 ? 'location' : 'locations' }}</span></div>
         </div>
 
-        <div :id="`${data.id}-map-help`" class="atlas-map-help"><span>Drag to pan · Pinch or use + / − to zoom</span><span><i class="atlas-legend-point" aria-hidden="true" /> Pin <i class="atlas-legend-area" aria-hidden="true" /> Approximate area</span></div>
+        <div v-if="fieldMap" :id="`${data.id}-map-help`" class="atlas-map-help">
+          <span v-if="hasStacks"><b class="z-key-stack" aria-hidden="true">2</b> Select a count to see nearby locations</span>
+          <span v-if="hasAreas"><i class="atlas-legend-area" aria-hidden="true" /> Approximate area</span>
+          <span v-if="hasCandidates"><b class="z-key-candidate">?</b> Possible spawn</span>
+          <span v-if="selectedTarget?.kind === 'sequence' && showHighlights"><b class="z-key-step" aria-hidden="true">1</b> Quest order</span>
+          <label class="atlas-wheel"><input v-model="wheelZoom" type="checkbox" /> Scroll to zoom</label>
+        </div>
+        <div v-else :id="`${data.id}-map-help`" class="atlas-map-help"><span>Drag to pan · Pinch or use + / − to zoom</span><span><i class="atlas-legend-point" aria-hidden="true" /> Pin <i class="atlas-legend-area" aria-hidden="true" /> Approximate area</span></div>
+        <p v-if="fieldMap && data.coverage" class="atlas-layer-note">{{ data.coverage.note }}</p>
         <p v-if="activeLayer?.note" class="atlas-layer-note">{{ activeLayer.note }}</p>
       </div>
 
+      <ZombieMapStack v-if="fieldMap && overlapChoices.length" :items="overlapChoices" :can-zoom="!atMaxZoom"
+        @choose="chooseOverlap" @close="closeOverlap" @zoom="zoomOverlap" />
       <aside ref="panelRef" class="atlas-panel" aria-label="Map locations">
-        <section v-if="overlapChoices.length" class="atlas-selection" aria-label="Locations sharing this point"><div class="atlas-selection-head"><h3>Locations at this point</h3><button type="button" class="atlas-text-button" @click="closeOverlap">Close</button></div><ul class="atlas-location-list"><li v-for="location in overlapChoices" :key="location.id"><button type="button" @click="chooseOverlap(location)"><MapGlyph :name="typeInfo(locationType(location)).icon" /><span>{{ location.label }}<small>{{ typeInfo(locationType(location)).label }}</small></span></button></li></ul></section>
+        <section v-if="!fieldMap && overlapChoices.length" class="atlas-selection" aria-label="Locations sharing this point"><div class="atlas-selection-head"><h3>Locations at this point</h3><button type="button" class="atlas-text-button" @click="closeOverlap">Close</button></div><ul class="atlas-location-list"><li v-for="location in overlapChoices" :key="location.id"><button type="button" @click="chooseOverlap(location)"><MapGlyph :name="typeInfo(locationType(location)).icon" /><span>{{ location.label }}<small>{{ typeInfo(locationType(location)).label }}</small></span></button></li></ul></section>
         <section v-if="selectedLocations.length" class="atlas-selection" aria-label="Selected locations">
           <div class="atlas-selection-head"><span class="companion-label">{{ selectionKind }}</span><button type="button" class="atlas-text-button" @click="clearSelection">Clear</button></div>
           <h3 ref="selectionHeadingRef" tabindex="-1" aria-live="polite">{{ selectedTitle }}</h3>
@@ -53,7 +95,17 @@
 
           <ol class="atlas-selected-list">
             <li v-for="(location, index) in selectedLocations" :key="location.id" :class="{ 'atlas-location-focused': focusId === location.id }">
-              <button type="button" class="atlas-selected-location" :aria-pressed="focusId === location.id" :aria-label="`Locate ${location.label} on ${layerLabel(location.layerId)}`" @click="focusLocation(location)"><span class="atlas-location-number" aria-hidden="true"><template v-if="locationNumber(location, index)">{{ locationNumber(location, index) }}</template><MapGlyph v-else :name="typeInfo(locationType(location)).icon" /></span><span>{{ location.label }}<small>{{ layerLabel(location.layerId) }}{{ location.grid ? ` · Grid ${location.grid}` : '' }}{{ location.floor ? ` · ${location.floor}` : '' }}{{ location.state ? ` · ${location.state}` : '' }}</small></span><span class="atlas-locate-symbol" aria-hidden="true">⌖</span></button>
+              <button type="button" class="atlas-selected-location" :aria-pressed="focusId === location.id"
+                :aria-label="fieldMap ? undefined : `Locate ${location.label} on ${layerLabel(location.layerId)}`"
+                :title="fieldMap ? `Locate ${location.label} on ${layerLabel(location.layerId)}` : undefined" @click="focusLocation(location)">
+                <ZombieMapIcon v-if="fieldMap && !locationNumber(location, index)" :location="location" />
+                <span v-else class="atlas-location-number" :aria-hidden="!fieldMap">
+                  <template v-if="locationNumber(location, index)"><span v-if="fieldMap" class="sr-only">{{ stepLabel }} </span>{{ locationNumber(location, index) }}</template>
+                  <MapGlyph v-else :name="typeInfo(locationType(location)).icon" />
+                </span>
+                <span>{{ location.label }}<small>{{ layerLabel(location.layerId) }}{{ location.grid ? ` · Grid ${location.grid}` : '' }}{{ location.floor ? ` · ${location.floor}` : '' }}{{ location.state ? ` · ${location.state}` : '' }}</small></span>
+                <span class="atlas-locate-symbol" aria-hidden="true">⌖</span>
+              </button>
               <div class="atlas-location-description"><span v-if="location.precision === 'area'" class="atlas-precision">Approximate area</span><p>{{ location.description }}</p><NuxtLink v-if="data.id === 'mw3-urzikstan' && /^portals-(entry|exit)-m\d+$/.test(location.id)" :to="{ path: '/tools/mw3-rune-portals', query: { [location.id.startsWith('portals-exit-') ? 'to' : 'from']: location.id.split('-').at(-1) } }">{{ location.id.startsWith('portals-exit-') ? 'Show the rune code for this destination →' : 'Choose a destination from this entrance →' }}</NuxtLink><a v-if="sourceUrl(location.source)" :href="sourceUrl(location.source)" target="_blank" rel="noopener noreferrer">Location reference ↗</a></div>
             </li>
           </ol>
@@ -64,10 +116,26 @@
         </section>
 
         <template v-if="!photoMode || !photoIds.length">
-        <div class="atlas-results-heading"><h3>{{ query.trim() ? 'Search results' : 'Locations' }}</h3><span aria-live="polite">{{ filteredLocations.length }}</span></div>
-        <p v-if="selectedLocations.length && (query.trim() || checkedFilters.length)" class="atlas-results-note">Guide highlights stay visible when filters change. Clear the selection or turn off its highlight to hide them.</p>
-        <p v-if="!filteredLocations.length" class="atlas-no-results">No locations match the enabled filters. <button v-if="query.trim()" type="button" class="atlas-text-button" @click="showAllFilters">Search all locations</button><button v-else type="button" class="atlas-text-button" @click="clearFilters">Clear filters</button></p>
-        <ul v-else class="atlas-location-list"><li v-for="location in filteredLocations" :key="location.id"><button type="button" :aria-pressed="selectedIds.has(location.id)" @click="chooseLocation(location)"><span class="atlas-list-symbol" :data-family="typeInfo(locationType(location)).family" :class="{ 'atlas-list-area': location.precision === 'area' }" aria-hidden="true"><MapGlyph :name="typeInfo(locationType(location)).icon" /></span><span>{{ location.label }}<small>{{ layerLabel(location.layerId) }} · {{ typeInfo(locationType(location)).label }}</small></span><span v-if="selectedIds.has(location.id)" class="atlas-list-check" aria-hidden="true">✓</span></button></li></ul>
+        <div class="atlas-results-heading"><h3>{{ query.trim() ? 'Search results' : 'Locations' }}</h3><button v-if="fieldMap && !photoMode" type="button" class="z-list-edit" @click="fieldFilters?.openFilters()">Edit filters</button><span aria-live="polite">{{ filteredLocations.length }}</span></div>
+        <p v-if="!fieldMap && selectedLocations.length && (query.trim() || checkedFilters.length)" class="atlas-results-note">Guide highlights stay visible when filters change. Clear the selection or turn off its highlight to hide them.</p>
+        <p v-if="fieldMap && !filteredLocations.length" class="atlas-no-results">
+          {{ query.trim() ? 'No matching locations.' : 'No location types selected.' }}
+          <button v-if="otherMatches" type="button" class="atlas-text-button" @click="searchAll = true">Search all locations</button>
+          <button v-else-if="query.trim()" type="button" class="atlas-text-button" @click="query = ''">Clear search</button>
+          <button v-else type="button" class="atlas-text-button" @click="resetEssentials">Restore overview</button>
+        </p>
+        <p v-else-if="!filteredLocations.length" class="atlas-no-results">No locations match the enabled filters. <button v-if="query.trim()" type="button" class="atlas-text-button" @click="showAllFilters">Search all locations</button><button v-else type="button" class="atlas-text-button" @click="clearFilters">Clear filters</button></p>
+        <ul v-else class="atlas-location-list">
+          <li v-for="location in listedLocations" :key="location.id">
+            <button type="button" :aria-pressed="selectedIds.has(location.id)" @click="chooseFromList(location, $event)"
+              @mouseenter="previewPin(location.id)" @mouseleave="previewPin('')" @focus="previewPin(location.id)" @blur="previewPin('')">
+              <ZombieMapIcon v-if="fieldMap" :location="location" />
+              <span v-else class="atlas-list-symbol" :data-family="typeInfo(locationType(location)).family" :class="{ 'atlas-list-area': location.precision === 'area' }" aria-hidden="true"><MapGlyph :name="typeInfo(locationType(location)).icon" /></span>
+              <span>{{ location.label }}<small>{{ layerLabel(location.layerId) }} · {{ typeInfo(locationType(location)).label }}<template v-if="fieldMap && location.grid"> · {{ location.grid }}</template><template v-if="fieldMap && location.availability === 'candidate'"> · Possible spawn</template></small></span>
+              <span v-if="selectedIds.has(location.id)" class="atlas-list-check" aria-hidden="true">✓</span>
+            </button>
+          </li>
+        </ul>
         </template>
       </aside>
     </div>
@@ -81,6 +149,9 @@ import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import mapIcons from '~/data/mapIcons.json'
 import { buildMapFilters, defaultMapFilters, filterMapLocations, migrateMapFilters, locationType, typeInfo } from '~/utils/mapFilters.mjs'
+import { buildFieldFilters, fieldOverview, searchFieldMap, usesFieldMap } from '~/utils/zombieMap.mjs'
+import { groupPins, samePoint } from '~/utils/zombieLayout.mjs'
+import { decorateFieldPin, placeFieldLabels } from '~/utils/zombieMarkers.mjs'
 import type { MapDataset, MapLayer, MapLocation, MapTarget } from '~/types/map'
 import { normalizeBoardPhotos, photoTargetId, photosFromTarget, photoMapTarget, redWormPhotoAtlas, PHOTO_BOARD_KEY } from '~/utils/mw3PhotoBoard.mjs'
 
@@ -92,7 +163,13 @@ const panelRef = ref<HTMLElement | null>(null)
 const selectionHeadingRef = ref<HTMLElement | null>(null)
 const layerId = ref(props.data.defaultLayer)
 const query = ref('')
-const filterOptions = computed(() => buildMapFilters(props.data))
+const fieldMap = computed(() => usesFieldMap(props.data, props.photoFinder))
+const fieldFilters = ref<{ openFilters: () => void } | null>(null)
+const searchAll = ref(false)
+const showLabels = ref(true)
+const hasStacks = ref(false)
+const filterOptions = computed(() => fieldMap.value ? buildFieldFilters(props.data) : buildMapFilters(props.data))
+const allTypes = computed(() => filterOptions.value.filter(option => option.id.startsWith('type:')).map(option => option.id))
 const checkedFilters = ref<string[]>(defaultMapFilters(props.data))
 const showHighlights = ref(true)
 const photoBoardOpen = ref(false)
@@ -112,6 +189,7 @@ const atMinZoom = ref(false)
 const atMaxZoom = ref(false)
 const copyMessage = ref('')
 const activeLayer = computed(() => props.data.layers.find(layer => layer.id === layerId.value) || props.data.layers[0])
+const schematic = computed(() => props.data.coverage?.kind === 'schematic' || /^schematic\b/i.test(activeLayer.value?.note || ''))
 const locationIndex = computed(() => new Map(props.data.locations.map(location => [location.id, location])))
 const photoMode = computed(() => props.data.id === 'mw3-urzikstan' && (props.photoFinder || photoBoardOpen.value) && !locationIndex.value.has(props.targetId))
 const requestedTarget = computed(() => props.data.targets.find(target => target.id === props.targetId) || (props.data.id === 'mw3-urzikstan' ? photoMapTarget(props.targetId) as MapTarget | undefined : undefined))
@@ -125,11 +203,25 @@ const selectedTitle = computed(() => selectedTarget.value?.title || selectedLoca
 const selectedLayers = computed(() => props.data.layers.filter(layer => layerCount(layer.id) > 0))
 const unknownTarget = computed(() => !!props.targetId && !requestedTarget.value && !locationIndex.value.has(props.targetId))
 const selectionKind = computed(() => selectedTarget.value?.kind === 'candidates' ? 'Possible locations' : selectedTarget.value?.kind === 'sequence' ? 'Quest stops' : selectedLocations.value.length > 1 ? 'Selected locations' : 'Selected location')
-const filteredLocations = computed(() => {
+const allMatches = computed<MapLocation[]>(() => fieldMap.value && query.value.trim() && !photoMode.value
+  ? searchFieldMap(props.data, filterOptions.value, allTypes.value, query.value) : [])
+const filteredLocations = computed<MapLocation[]>(() => {
   if (photoMode.value && photoIds.value.length) return selectedLocations.value.filter(location => !query.value.trim() || [location.label, location.grid].join(' ').toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()))
   const checked = props.photoFinder ? ['activity:red-worm:usb-devices'] : checkedFilters.value
+  if (fieldMap.value) {
+    if (searchAll.value && query.value.trim() && !photoMode.value) return allMatches.value
+    return searchFieldMap(props.data, filterOptions.value, checked, query.value)
+  }
   return filterMapLocations(props.data, filterOptions.value, checked, query.value)
 })
+const otherMatches = computed(() => Math.max(0, allMatches.value.length - filteredLocations.value.length))
+const listedLocations = computed<MapLocation[]>(() => {
+  const items = filteredLocations.value
+  if (!fieldMap.value || query.value.trim() || props.data.layers.length < 2) return items
+  return [...items.filter(item => item.layerId === layerId.value), ...items.filter(item => item.layerId !== layerId.value)]
+})
+const hasAreas = computed(() => visibleLocations.value.some(item => item.precision === 'area'))
+const hasCandidates = computed(() => visibleLocations.value.some(item => item.availability === 'candidate' || item.perkType === 'mister-peeks'))
 const browseLayerCount = computed(() => filteredLocations.value.filter(location => location.layerId === layerId.value).length)
 const otherLayerCount = computed(() => filteredLocations.value.length - browseLayerCount.value)
 const outsideFilterCount = computed(() => selectedLocations.value.filter(location => location.layerId === layerId.value && !filteredLocations.value.some(item => item.id === location.id)).length)
@@ -163,8 +255,11 @@ let lastCanvasWidth = 0
 let lastCanvasHeight = 0
 let pendingSelectionFocus = false
 
-function resetEssentials() { checkedFilters.value = defaultMapFilters(props.data, filterOptions.value) }
-function showAllFilters() { checkedFilters.value = filterOptions.value.filter(option => option.id.startsWith('type:')).map(option => option.id) }
+function resetEssentials() {
+  checkedFilters.value = fieldMap.value ? fieldOverview(props.data, filterOptions.value) : defaultMapFilters(props.data, filterOptions.value)
+}
+function showAllFilters() { checkedFilters.value = [...allTypes.value] }
+const stepLabel = computed(() => selectedTarget.value?.kind === 'photo-match' ? 'Photo' : 'Quest stop')
 function locationNumber(location: MapLocation, index: number) {
   if (selectedTarget.value?.kind === 'photo-match') return redWormPhotoAtlas.photos.find(photo => photo.locationId === location.id)?.number || index + 1
   return selectedTarget.value?.kind === 'sequence' ? index + 1 : ''
@@ -226,7 +321,25 @@ function zoom(direction: number) {
 }
 function fitOverview() {
   if (!map || !activeLayer.value) return
-  map.fitBounds(viewBounds(activeLayer.value), { padding: [20, 20], animate: false })
+  const layer = activeLayer.value
+  const points = fieldMap.value && !schematic.value
+    ? props.data.locations.filter(location => location.layerId === layer.id) : []
+  const narrow = fieldMap.value && (canvasRef.value?.clientWidth || 0) <= 620
+  if (points.length >= 3) {
+    // Several layers share a single image. Frame the active layer's playable
+    // extent, independent of the active filters, while keeping zoom-out access
+    // to the complete source image and room for the floating controls.
+    const extent = L.latLngBounds(points.map(item => coordinate(item, layer)))
+    const base = map.getBoundsZoom(viewBounds(layer), false, L.point(40, 40))
+    map.fitBounds(extent, {
+      paddingTopLeft: narrow ? [27, 76] : [31, 32], paddingBottomRight: narrow ? [27, 38] : [76, 32],
+      maxZoom: Math.min(map.getMaxZoom(), base + 1.5), animate: false,
+    })
+  } else if (fieldMap.value) {
+    map.fitBounds(viewBounds(layer), {
+      paddingTopLeft: narrow ? [20, 66] : [20, 20], paddingBottomRight: narrow ? [20, 48] : [70, 32], animate: false,
+    })
+  } else map.fitBounds(viewBounds(layer), { padding: [20, 20], animate: false })
   updateZoomButtons()
 }
 function frameLocations(locations: MapLocation[]) {
@@ -245,6 +358,37 @@ function fitSelection() {
   else fitOverview()
 }
 function clearFilters() { query.value = ''; showAllFilters() }
+function showDetails() {
+  selectionHeadingRef.value?.focus({ preventScroll: true })
+  selectionHeadingRef.value?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
+}
+function openSearchResults() {
+  const results = listedLocations.value
+  if (!query.value.trim()) return
+  if (results.length === 1) {
+    chooseLocation(results[0]!)
+    revealMobileMap()
+  }
+  else if (results.length) panelRef.value?.querySelector<HTMLButtonElement>('.atlas-location-list button')?.focus()
+}
+function revealMobileMap() {
+  if (!fieldMap.value || !rootRef.value || rootRef.value.clientWidth > 815) return
+  requestAnimationFrame(() => {
+    const canvas = canvasRef.value
+    if (disposed || !props.active || !canvas) return
+    const box = canvas.getBoundingClientRect()
+    if (box.top < 0 || box.bottom > window.innerHeight) {
+      canvas.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
+    }
+  })
+}
+function chooseFromList(location: MapLocation, event: MouseEvent) {
+  chooseLocation(location)
+  if (fieldMap.value && event.detail && rootRef.value && rootRef.value.clientWidth <= 815) {
+    pendingSelectionFocus = false
+    revealMobileMap()
+  }
+}
 function chooseLocation(location: MapLocation) {
   if (selectedTarget.value && selectedIds.value.has(location.id)) { focusLocation(location); return }
   if (props.targetId === location.id) { focusLocation(location); return }
@@ -261,6 +405,13 @@ async function chooseOverlap(location: MapLocation) {
   chooseLocation(location)
   await nextTick()
   selectionHeadingRef.value?.focus()
+}
+function zoomOverlap() {
+  if (!map || !activeLayer.value || !overlapChoices.value.length) return
+  const bounds = L.latLngBounds(overlapChoices.value.map(item => coordinate(item, activeLayer.value!)))
+  overlapChoices.value = []
+  map.fitBounds(bounds, { padding: [64, 64], maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 2), animate: false })
+  canvasRef.value?.focus({ preventScroll: true })
 }
 function focusLocation(location: MapLocation) {
   focusId.value = location.id
@@ -280,11 +431,23 @@ function changeLayer() {
   savePreferences()
 }
 function selectLayer(id: string) { layerId.value = id; changeLayer() }
-function renderMarkers() {
-  if (!map || !markers || !activeLayer.value) return
-  const focusedMarkerId = (document.activeElement as HTMLElement | null)?.dataset?.mapLocation
-  markers.clearLayers()
-  const layer = activeLayer.value
+const pinElements = new Map<string, HTMLElement>()
+let previewElement: HTMLElement | undefined
+function previewPin(id: string) {
+  if (!fieldMap.value) return
+  previewElement?.classList.remove('z-preview')
+  previewElement = pinElements.get(id)
+  previewElement?.classList.add('z-preview')
+}
+function refreshLabels() {
+  if (fieldMap.value && pinElements.size && showLabels.value && props.active) placeFieldLabels(canvasRef.value)
+}
+function markerGroups(layer: MapLayer, selected: Set<string>, touch: boolean) {
+  if (fieldMap.value) {
+    const zoom = map?.getZoom()
+    if (zoom == null) return []
+    return groupPins(visibleLocations.value, layer, zoom, selected, focusId.value, touch)
+  }
   const positions = new Map<string, MapLocation[]>()
   for (const location of visibleLocations.value) {
     const key = `${location.x.toFixed(5)}:${location.y.toFixed(5)}`
@@ -292,47 +455,86 @@ function renderMarkers() {
     group.push(location)
     positions.set(key, group)
   }
-  const drawnPositions = new Set<string>()
-  for (const entry of visibleLocations.value) {
-    const key = `${entry.x.toFixed(5)}:${entry.y.toFixed(5)}`
-    if (drawnPositions.has(key)) continue
-    drawnPositions.add(key)
-    const coincident = positions.get(key)!
-    const location = coincident.find(item => focusId.value === item.id) || coincident.find(item => selectedIds.value.has(item.id)) || entry
-    const selected = coincident.some(item => selectedIds.value.has(item.id))
-    const focused = coincident.some(item => focusId.value === item.id)
+  return [...positions.values()].map(members => ({ members, dx: 0, dy: 0 }))
+}
+function renderMarkers() {
+  if (!map || !markers || !activeLayer.value) return
+  const focusedMarkerId = (document.activeElement as HTMLElement | null)?.dataset?.mapLocation
+  markers.clearLayers()
+  const layer = activeLayer.value
+  pinElements.clear()
+  previewElement = undefined
+  const highlights = fieldMap.value && !showHighlights.value ? new Set<string>() : selectedIds.value
+  const touch = fieldMap.value && window.matchMedia('(pointer: coarse)').matches
+  const size = fieldMap.value ? (touch ? 42 : 36) : 44
+  const groups = markerGroups(layer, highlights, touch)
+  hasStacks.value = fieldMap.value && groups.some(group => group.members.length > 1)
+  for (const group of groups) {
+    const { dx, dy } = group
+    const coincident: MapLocation[] = group.members
+    const location = coincident.find(item => focusId.value === item.id && highlights.has(item.id)) || coincident.find(item => highlights.has(item.id)) || coincident[0]!
+    const selected = coincident.some(item => highlights.has(item.id))
+    const focused = coincident.some(item => focusId.value === item.id && (!fieldMap.value || selected))
     const index = selectedLocations.value.findIndex(item => item.id === location.id)
     const position = coordinate(location, layer)
     const areas = coincident.filter(item => item.precision === 'area')
-    const area = areas.find(item => selectedIds.value.has(item.id)) || areas[0]
+    const area = areas.find(item => highlights.has(item.id)) || (!fieldMap.value || samePoint(coincident) ? areas[0] : undefined)
     if (area) {
-      const selectedArea = selectedIds.value.has(area.id)
-      L.circle(position, { radius: Math.min(layer.width, layer.height) * (area.areaRadius || 0.03), className: selectedArea ? 'atlas-area atlas-area-selected' : 'atlas-area', weight: selectedArea ? 2 : 1, dashArray: '5 5', fillOpacity: selectedArea ? 0.18 : 0.07, interactive: false }).addTo(markers)
+      const selectedArea = highlights.has(area.id)
+      L.circle(fieldMap.value ? coordinate(area, layer) : position, { radius: Math.min(layer.width, layer.height) * (area.areaRadius || 0.03), className: selectedArea ? 'atlas-area atlas-area-selected' : 'atlas-area', weight: selectedArea ? 2 : 1, dashArray: '5 5', fillOpacity: selectedArea ? 0.18 : 0.07, interactive: false }).addTo(markers)
     }
     const symbol = document.createElement('span')
-    symbol.className = `atlas-marker-symbol${selected ? ' atlas-marker-selected' : ''}${focused ? ' atlas-marker-focused' : ''}${location.precision === 'area' ? ' atlas-marker-area' : ''}`
+    symbol.className = `${fieldMap.value ? 'z-pin' : 'atlas-marker-symbol'}${selected ? ' atlas-marker-selected' : ''}${focused ? ' atlas-marker-focused' : ''}${location.precision === 'area' ? ' atlas-marker-area' : ''}`
     const identity = typeInfo(locationType(location))
     symbol.dataset.family = identity.family
-    // Icon markup comes only from the local, licensed static icon registry.
-    symbol.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ((mapIcons as Record<string,string>)[identity.icon] || mapIcons.MapPin) + '</svg>'
+    if (fieldMap.value) decorateFieldPin(symbol, location, coincident, dx, dy, selected, showLabels.value)
+    else {
+      // Icon markup comes only from the local, licensed static icon registry.
+      symbol.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ((mapIcons as Record<string,string>)[identity.icon] || mapIcons.MapPin) + '</svg>'
+    }
     const number = selected ? locationNumber(location, index) : ''
-    if (number) { const badge = document.createElement('small'); badge.className = 'atlas-marker-number'; badge.textContent = String(number); symbol.append(badge) }
+    if (number) {
+      const badge = document.createElement('small')
+      badge.className = 'atlas-marker-number'
+      badge.textContent = String(number)
+      if (fieldMap.value) symbol.prepend(badge, ' ')
+      else symbol.append(badge)
+    }
     if (location.availability === 'candidate' || location.perkType === 'mister-peeks') symbol.classList.add('atlas-marker-candidate')
-    if (coincident.length > 1) { const badge = document.createElement('small'); badge.className = 'atlas-marker-stack'; badge.textContent = `×${coincident.length}`; symbol.append(badge) }
+    if (!fieldMap.value && coincident.length > 1) { const badge = document.createElement('small'); badge.className = 'atlas-marker-stack'; badge.textContent = `×${coincident.length}`; symbol.append(badge) }
     symbol.setAttribute('aria-hidden', 'true')
-    const marker = L.marker(position, { icon: L.divIcon({ html: symbol, className: 'atlas-marker', iconSize: [44, 44], iconAnchor: [22, 22] }), title: `${location.label}${location.precision === 'area' ? ' (approximate area)' : ''}`, keyboard: true, riseOnHover: true, zIndexOffset: selected ? 500 + (focused ? 100 : 0) : 0 })
+    const pile = fieldMap.value && coincident.length > 1
+    const title = pile ? `${coincident.length} ${samePoint(coincident) ? 'at this point' : 'nearby'} · ${location.label}` : `${location.label}${location.precision === 'area' ? ' (approximate area)' : ''}`
+    const marker = L.marker(position, {
+      icon: L.divIcon({ html: symbol, className: 'atlas-marker', iconSize: [size, size], iconAnchor: [size / 2 - dx, size / 2 - dy] }),
+      title, keyboard: true, riseOnHover: true, zIndexOffset: selected ? 500 + (focused ? 100 : 0) : 0,
+    })
     const label = document.createElement('span')
-    label.textContent = location.label
+    label.textContent = fieldMap.value ? (pile ? title : `${location.label} · ${identity.label}`) : location.label
     marker.bindTooltip(label, { direction: 'top', offset: [0, -15], className: 'atlas-tooltip' })
     const activate = () => {
-      if (coincident.length > 1) { overlapTriggerId = location.id; overlapChoices.value = coincident; nextTick(() => { if (panelRef.value) panelRef.value.scrollTop = 0; panelRef.value?.querySelector<HTMLButtonElement>('.atlas-location-list button')?.focus() }) }
-      else { overlapChoices.value = []; chooseLocation(location) }
+      if (coincident.length > 1) {
+        overlapTriggerId = location.id
+        overlapChoices.value = coincident
+        nextTick(() => {
+          if (panelRef.value) panelRef.value.scrollTop = 0
+          if (!fieldMap.value) panelRef.value?.querySelector<HTMLButtonElement>('.atlas-location-list button')?.focus()
+        })
+      }
+      else { overlapChoices.value = []; chooseLocation(location); revealMobileMap() }
     }
     marker.on('click', activate)
     marker.addTo(markers)
     const element = marker.getElement()
     element?.setAttribute('data-map-location', location.id)
-    element?.setAttribute('aria-label', coincident.length > 1 ? `${coincident.length} locations at this point: ${coincident.map(item => item.label).join(', ')}` : `${location.label}, ${typeInfo(locationType(location)).label}${location.precision === 'area' ? ', approximate area' : ''}`)
+    if (element && fieldMap.value) {
+      element.dataset.count = String(coincident.length)
+      for (const item of coincident) pinElements.set(item.id, element)
+    }
+    const pinName = fieldMap.value && number ? `${stepLabel.value} ${number} ${location.label}` : location.label
+    element?.setAttribute('aria-label', coincident.length > 1
+      ? `${coincident.length} locations ${fieldMap.value && !samePoint(coincident) ? 'nearby' : 'at this point'}: ${coincident.map(item => item.id === location.id ? pinName : item.label).join(', ')}`
+      : `${pinName}, ${identity.label}${location.precision === 'area' ? ', approximate area' : ''}`)
     element?.setAttribute('aria-pressed', String(selected))
     // These markers use tooltips rather than Leaflet popups, so activate both
     // native button keys explicitly.
@@ -340,9 +542,10 @@ function renderMarkers() {
       const onActivateKey = (event: Event) => { if ([' ', 'Enter'].includes((event as KeyboardEvent).key)) { event.preventDefault(); L.DomEvent.stopPropagation(event); activate() } }
       L.DomEvent.on(element, 'keydown', onActivateKey)
       marker.on('remove', () => L.DomEvent.off(element, 'keydown', onActivateKey))
-      if (props.active && focusedMarkerId === location.id) element.focus({ preventScroll: true })
+      if (props.active && (focusedMarkerId === location.id || (fieldMap.value && coincident.some(item => item.id === focusedMarkerId)))) element.focus({ preventScroll: true })
     }
   }
+  refreshLabels()
 }
 function removeArtwork() {
   const previous = artwork
@@ -376,7 +579,11 @@ function renderLayer() {
   imageError.value = false
   imageLoading.value = true
   map.setMinZoom(-8)
-  map.setMaxBounds(viewBounds(layer).pad(0.35))
+  // Changing bounds while still centered on the previous image can start
+  // a pan into the wrong part of a differently sized layer. Fit first.
+  const bounds = viewBounds(layer).pad(0.35)
+  if (fieldMap.value) map.setMaxBounds(L.latLngBounds([]))
+  else map.setMaxBounds(bounds)
   artwork = L.imageOverlay(layer.image, layerBounds(layer), { alt: `${props.data.name} — ${layer.label}`, interactive: false })
   artwork.on('load', () => { if (!disposed && revision === layerRevision) { imageLoading.value = false; imageError.value = false } })
   artwork.on('error', () => { if (!disposed && revision === layerRevision) { imageLoading.value = false; imageError.value = true } })
@@ -386,6 +593,7 @@ function renderLayer() {
   renderGrid()
   renderMarkers()
   fitOverview()
+  if (fieldMap.value) map.setMaxBounds(bounds)
 }
 function selectTarget() {
   focusId.value = ''
@@ -430,6 +638,9 @@ function resizeMap() {
     lastCanvasHeight = box.height
     map.invalidateSize({ pan: false, animate: false })
     if (activeLayer.value) {
+      // getBoundsZoom clamps to the previous minimum. A wide desktop minimum
+      // would otherwise clip the first phone view after resizing.
+      if (fieldMap.value && dimensionsChanged) map.setMinZoom(-8)
       const minimum = map.getBoundsZoom(viewBounds(activeLayer.value), false, L.point(40, 40))
       if (Number.isFinite(minimum)) map.setMinZoom(minimum - 0.5)
     }
@@ -438,23 +649,26 @@ function resizeMap() {
       selectedLocations.value.length ? fitSelection() : fitOverview()
     }
     updateZoomButtons()
+    refreshLabels()
   })
 }
 async function toggleExpand() { expanded.value = !expanded.value; await nextTick(); resizeMap() }
 function preferenceKey() { return `codwiki-map-ui-v3:${props.data.id}` }
 function savePreferences() {
-  try { localStorage.setItem(preferenceKey(), JSON.stringify({ layer: layerId.value, checked: checkedFilters.value, wheelZoom: wheelZoom.value, ...(props.data.grid ? { showGrid: showGrid.value } : {}) })) } catch { /* Browsing remains usable without storage. */ }
+  try { localStorage.setItem(preferenceKey(), JSON.stringify({ layer: layerId.value, checked: checkedFilters.value, wheelZoom: wheelZoom.value, ...(fieldMap.value ? { showLabels: showLabels.value } : {}), ...(props.data.grid ? { showGrid: showGrid.value } : {}) })) } catch { /* Browsing remains usable without storage. */ }
 }
 function restorePreferences() {
   layerId.value = props.data.defaultLayer
   resetEssentials()
   wheelZoom.value = true
   showGrid.value = true
+  showLabels.value = true
   const readSaved = (key:string) => { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value && typeof value === 'object' && !Array.isArray(value) ? value : null } catch { return null } }
   const current = readSaved(preferenceKey())
   const v2 = readSaved(`codwiki-map-ui-v2:${props.data.id}`)
   const saved = current || v2 || readSaved(`codwiki-map-ui-v1:${props.data.id}`)
-  checkedFilters.value = migrateMapFilters(props.data, filterOptions.value, saved, !!current)
+  if (saved || !fieldMap.value) checkedFilters.value = migrateMapFilters(props.data, filterOptions.value, saved, !!current)
+  if (fieldMap.value && typeof saved?.showLabels === 'boolean') showLabels.value = saved.showLabels
   if (saved && props.data.layers.some(layer => layer.id === saved.layer)) layerId.value = saved.layer
   if ((current || v2) && typeof saved?.wheelZoom === 'boolean') wheelZoom.value = saved.wheelZoom
   if (props.data.grid && typeof saved?.showGrid === 'boolean') showGrid.value = saved.showGrid
@@ -481,7 +695,13 @@ function motionChanged(event: MediaQueryListEvent) {
 }
 
 watch(() => props.targetId, selectTarget)
-watch([query, checkedFilters, showHighlights, photoIds, photoBoardOpen], () => { renderMarkers(); savePreferences() })
+watch([query, checkedFilters], () => {
+  if (!fieldMap.value) return
+  if (!query.value.trim()) searchAll.value = false
+  if (panelRef.value) panelRef.value.scrollTop = 0
+})
+watch(checkedFilters, () => { searchAll.value = false })
+watch([query, checkedFilters, searchAll, showHighlights, showLabels, photoIds, photoBoardOpen], () => { renderMarkers(); savePreferences() })
 watch(wheelZoom, enabled => { if (enabled) map?.scrollWheelZoom.enable(); else map?.scrollWheelZoom.disable(); savePreferences() })
 watch(showGrid, () => { renderGrid(); savePreferences() })
 watch(() => props.active, async active => { if (active) { await nextTick(); resizeMap() } else { previouslyZeroSize = true; map?.stop() } })
@@ -512,6 +732,11 @@ onMounted(async () => {
     map = L.map(canvasRef.value, { crs: L.CRS.Simple, minZoom: -8, maxZoom: 3, zoomSnap: 0.25, zoomDelta: 0.5, zoomControl: false, attributionControl: false, scrollWheelZoom: wheelZoom.value, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: !reducedMotion, maxBoundsViscosity: 0.8, bounceAtZoomLimits: false })
     markers = L.layerGroup().addTo(map)
     map.on('zoomend', updateZoomButtons)
+    if (fieldMap.value) {
+      map.on('zoomend', renderMarkers)
+      map.on('moveend', refreshLabels)
+      if (typeof document !== 'undefined') document.fonts?.ready.then(() => { if (!disposed) refreshLabels() })
+    }
     renderLayer()
     selectTarget()
     if (photoMode.value && photoIds.value.length && !props.targetId) emit('select', photoTargetId(photoIds.value))
@@ -532,6 +757,11 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   motionQuery?.removeEventListener('change', motionChanged)
   canvasRef.value?.removeEventListener('wheel', preserveBrowserZoom, true)
+  if (fieldMap.value) {
+    map?.off('zoomend', renderMarkers)
+    map?.off('moveend', refreshLabels)
+  }
+  pinElements.clear()
   map?.stop()
   removeArtwork()
   markers?.clearLayers()

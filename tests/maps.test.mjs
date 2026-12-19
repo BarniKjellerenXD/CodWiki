@@ -8,6 +8,9 @@ import { parse as parseSfc, compileScript } from '@vue/compiler-sfc'
 import { transformSync } from 'esbuild'
 import * as Vue from 'vue'
 import * as mapFilters from '../app/utils/mapFilters.mjs'
+import * as zombieMap from '../app/utils/zombieMap.mjs'
+import * as zombieLayout from '../app/utils/zombieLayout.mjs'
+import * as zombieMarkers from '../app/utils/zombieMarkers.mjs'
 const mapIcons = JSON.parse(fs.readFileSync(new URL('../app/data/mapIcons.json', import.meta.url)))
 import * as mw3PhotoBoard from '../app/utils/mw3PhotoBoard.mjs'
 import { decodeGuideHash, mapAnchor, mapTargetFromAnchor, phaseForAnchor, readerView, readReaderContext } from '../app/utils/mapNavigation.mjs'
@@ -321,6 +324,9 @@ function viewerFixture(saved, storageFails = false, environment = {}) {
     if (name === 'leaflet/dist/leaflet.css') return {}
     if (name === '~/utils/mw3PhotoBoard.mjs') return mw3PhotoBoard
     if (name === '~/utils/mapFilters.mjs') return mapFilters
+    if (name === '~/utils/zombieMap.mjs') return zombieMap
+    if (name === '~/utils/zombieLayout.mjs') return zombieLayout
+    if (name === '~/utils/zombieMarkers.mjs') return zombieMarkers
     if (name === '~/data/mapIcons.json') return mapIcons
     throw new Error(`Unexpected runtime dependency in map logic test: ${name}`)
   }
@@ -531,9 +537,15 @@ test('map viewer avoids Leaflet zoom-transition teardown races and stops queued 
   let nextFrame = 1
   let options
   const fakeMap = {
-    options: {}, on() {},
+    options: {}, listeners: new Map(),
+    on(event, listener) { this.listeners.set(listener, event) },
     stop() { calls.push('stop') },
-    off(event) { assert.equal(event, 'zoomend', 'Keep Leaflet internal unload listeners intact'); calls.push('off') },
+    off(event, listener) {
+      assert.ok(['zoomend', 'moveend'].includes(event), 'Keep Leaflet internal unload listeners intact')
+      assert.equal(this.listeners.get(listener), event, 'Only unregister viewer-owned listeners')
+      this.listeners.delete(listener)
+      calls.push('off')
+    },
     remove() { calls.push('remove') },
   }
   const media = { matches: false, addEventListener() {}, removeEventListener() { calls.push('remove-motion-listener') } }
@@ -569,6 +581,7 @@ test('map viewer avoids Leaflet zoom-transition teardown races and stops queued 
   calls.length = 0
   lifecycle.beforeUnmount.forEach(callback => callback())
   assert.equal(frames.size, 0, 'Cancel the outstanding ResizeObserver animation frame')
+  assert.equal(fakeMap.listeners.size, 0, 'Clean up marker and label listeners on unmount')
   assert.ok(calls.indexOf('stop') < calls.indexOf('clear-layers'))
   assert.ok(calls.indexOf('clear-layers') < calls.indexOf('remove'))
   for (const action of ['disconnect-observer', 'remove-motion-listener', 'remove-wheel-listener', 'off', 'remove']) assert.ok(calls.includes(action), `Missing cleanup: ${action}`)
@@ -666,7 +679,11 @@ test('map viewer refits selected locations on responsive size changes without in
   props.targetId = ''
   width = 600
   resize()
-  assert.deepEqual(fits.at(-1), [[0, 0], [1000, 2000]], 'Without a selection, resized canvases fit the overview')
+  assert.deepEqual(fits.at(-1), [[...selection[0], { lat: 700, lng: 1400 }]], 'The overview fits every location on the active layer, including hidden types')
   resize()
   assert.equal(fits.length, 5, 'Ordinary overview panning remains unchanged')
+  props.data.coverage = { kind: 'schematic', note: '' }
+  width = 500
+  resize()
+  assert.deepEqual(fits.at(-1), [[0, 0], [1000, 2000]], 'Schematics retain the full drawing and margin notes')
 })

@@ -1,27 +1,39 @@
 const fs=require('node:fs/promises');const path=require('node:path');
-const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require('playwright');
 (async()=>{
  const base=process.argv[2]||'http://127.0.0.1:3000';
- const out='docs/map-expansion-research/implementation-previews';await fs.mkdir(out,{recursive:true});
- const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const out=process.argv[3]||'.cache/map-previews';await fs.mkdir(out,{recursive:true});
+ const browser=await chromium.launch({headless:true});
+ try {
  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const dialog=page.getByRole('dialog',{name:'Map filters'});
+ const open=()=>page.locator('.atlas').getByRole('button',{name:/^Filters,/}).click();
+ const apply=()=>dialog.getByRole('button',{name:'Apply filters'}).click();
+ async function preset(label){
+   await open();
+   await dialog.getByRole('button',{name:label,exact:true}).click();
+   await apply();
+ }
  await page.goto(base+'/guides/paradox-junction#map',{waitUntil:'networkidle'});
  await page.locator('.atlas-marker').first().waitFor({timeout:60000});
- await page.getByRole('button',{name:'Hide all',exact:true}).click();
+ await preset('Hide all');
  await page.waitForFunction(()=>document.querySelectorAll('.atlas-marker').length===0);
- const controls=page.locator('.map-toggle-row').first();
- await controls.getByRole('button',{name:/Perk machines,/}).click();
+ await open();
+ await dialog.getByRole('button',{name:'Show all in Perk machines'}).click();
+ await apply();
  const perks=await page.locator('.atlas-marker').count();
- await controls.getByRole('button',{name:/Pack-a-Punch,/}).click();
+ await open();
+ await dialog.getByRole('checkbox',{name:'Pack-a-Punch',exact:true}).check();
+ await apply();
  const combined=await page.locator('.atlas-marker').count();if(combined<=perks)throw Error('Mixed categories did not add markers');
  await page.locator('.atlas-marker').first().click();
  await page.locator('.atlas-selection').waitFor();
- await page.getByRole('button',{name:'Hide all',exact:true}).click();
+ await preset('Hide all');
  if(await page.locator('.atlas-marker').count()!==1)throw Error('Guide highlight was not preserved independently');
  await page.reload({waitUntil:'networkidle'});
  await page.locator('.atlas-marker').first().waitFor();
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('codwiki-map-ui-v3:paradox-junction')));if(stored.checked.length)throw Error('Empty checked preferences lost');
- await page.getByRole('button',{name:'All locations',exact:true}).click();
+ await preset('All locations');
  await page.screenshot({path:path.join(out,'paradox-desktop.png'),fullPage:false});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:path.join(out,'paradox-mobile.png'),fullPage:true});
@@ -29,8 +41,11 @@ const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-pri
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(base+'/guides/mw3-urzikstan#map',{waitUntil:'networkidle'});
  await page.locator('.atlas-marker').first().waitFor();
- await page.locator('.map-more-filters summary').click();
- await page.getByRole('button',{name:/^USB devices/}).click();
+ await open();
+ await dialog.getByRole('button',{name:/^Activities/}).click();
+ await dialog.getByRole('button',{name:'Only USB devices'}).click();
+ await apply();
+ if(await page.locator('.atlas-panel .atlas-location-list li').count()!==12)throw Error('USB filter did not isolate all 12 locations');
  if(await page.locator('.photo-board').count())throw Error('USB toggle opened photo board implicitly');
  await page.getByRole('button',{name:'USB photo finder',exact:true}).click();
  await page.locator('.photo-board').waitFor();
@@ -50,6 +65,7 @@ const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-pri
  await page.goto(base+'/guides/ashes-of-the-damned#map:tessie-upgrades',{waitUntil:'networkidle'});
  const marker=page.locator('[data-map-location="'+stop.id+'"]');await marker.waitFor();
  if(await marker.locator('.atlas-marker-number').textContent()!=='6')throw Error('Coincident pin obscures guide stop6');
+ if(!(await marker.getAttribute('aria-label')).includes('Quest stop 6 '+stop.label))throw Error('The accessible pin name is missing its quest number');
  if(!await marker.locator('.atlas-marker-stack').count()||!await marker.locator('.atlas-marker-area').count())throw Error('Coincident pin loses count or selected area identity');
  await page.locator('.atlas-panel').evaluate(el=>el.scrollTop=el.scrollHeight);
  await marker.focus();await marker.press('Space');
@@ -61,8 +77,8 @@ const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-pri
  await chooser.getByRole('button',{name:'Close',exact:true}).press('Enter');
  if(await page.evaluate(()=>document.activeElement?.dataset.mapLocation)!==stop.id)throw Error('Chooser close does not restore pin focus');
  await page.screenshot({path:path.join(out,'coincident-guide-stop.png')});
- await browser.close();
  if(errors.length)throw Error(errors.join('\n'));
  const report={checked:new Date().toISOString(),origin:base,checks:['real client map and image loaded','Hide all','mixed type union','independent selection highlight','v3 explicit-empty persistence','390px no horizontal overflow','Urzikstan USB toggle independent of photo finder','explicit photo workflow opens and closes','standalone photo tool preserves normal filters','coincident guide stop retains area and sequence number','chooser reveals itself and restores keyboard focus'],runtimeErrors:errors};
  await fs.writeFile(path.join(out,'browser-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
+ } finally { await browser.close() }
 })().catch(e=>{console.error(e);process.exit(1)});

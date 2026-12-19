@@ -1,0 +1,407 @@
+/* Loaded with the field controls. Existing guide themes provide surface,
+   text and accent colors. The art and marker key remain constant. */
+.atlas.z-field {
+  --z-title: 'Barlow Condensed', Impact, sans-serif;
+  --z-body: 'Inter Variable', system-ui, sans-serif;
+  --z-border: color-mix(in srgb, var(--line-strong) 70%, var(--line));
+  --z-map-height: clamp(440px, 68dvh, 790px);
+  padding-top: .45rem;
+  font-family: var(--z-body);
+  container: field-map / inline-size;
+}
+.atlas.z-field.atlas-expanded { --z-map-height: max(520px, 82dvh); }
+.z-field .z-title { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .85rem; min-width: 0; }
+.atlas.z-field .atlas-heading { margin: 0 0 .76rem; min-height: 42px; }
+.atlas.z-field .z-title h2 {
+  margin: 0;
+  text-transform: uppercase;
+  font: 800 clamp(1.65rem, 2.7cqw, 2.22rem)/1 var(--z-title);
+  letter-spacing: .006em;
+}
+.z-title > span { color: var(--muted); font-size: .72rem; padding: .08rem 0 .08rem .85rem; border-left: 1px solid var(--line-strong); }
+.z-field .atlas-heading .companion-button { flex: none; padding: .4rem .74rem; min-height: 38px; font-size: .75rem; font-weight: 580; }
+.z-field button, .z-field label, .z-field input { -webkit-tap-highlight-color: transparent; }
+.z-field button:disabled { opacity: .5; }
+.z-browser { margin-bottom: .78rem; }
+.z-browser button, .z-field .z-map-tools button, .z-field .z-stack .z-close, .z-field .z-stack .z-apply,
+.z-search-status button, .z-list-edit, .z-map-empty button, .z-portal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  padding: .45rem .64rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--z-border);
+  border-radius: 7px;
+  font: 610 .76rem/1.35 var(--z-body);
+  cursor: pointer;
+  text-decoration: none;
+}
+.z-browser button:disabled, .z-field .z-map-tools button:disabled { cursor: default; }
+.z-browser button svg, .z-context svg, .z-picker svg { flex: none; }
+.z-field .z-browser button:not(:disabled):hover, .z-field .z-list-edit:hover, .z-portal:hover { background-color: var(--surface-3); color: var(--text); }
+.z-toolbar { display: flex; align-items: stretch; gap: .55rem; }
+.z-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 11rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 .18rem 0 .75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--gold-bright);
+}
+.z-search:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; }
+.z-search > svg { flex: none; }
+.z-field .z-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: .55rem;
+  color: var(--text);
+  background: none;
+  border: none;
+  font: 450 .8rem/1.35 var(--z-body);
+  outline: none;
+}
+.atlas.z-field .z-search input:focus-visible { outline: none; }
+.z-search input::-webkit-search-cancel-button { display: none; }
+.z-search input::placeholder { color: var(--muted); opacity: 1; }
+.z-search button { padding: 0; width: 34px; height: 34px; flex: none; background: none; border: 0; color: var(--muted); }
+.z-views { display: flex; gap: .4rem; }
+.z-views button { position: relative; min-height: 44px; --icon-size: 23px; white-space: nowrap; padding: .42rem .61rem; }
+.z-views small, .z-layers small { color: var(--muted); font-size: .68rem; font-weight: 550; font-variant-numeric: tabular-nums; }
+.z-views button[aria-pressed=true], .z-field .z-browser .z-views button[aria-pressed=true]:hover,
+.z-open.z-active, .z-photo[aria-pressed=true] { border-color: var(--gold-border); background: var(--gold-dim); color: var(--gold-bright); }
+.z-views button[aria-pressed=true]::after {
+  content: ''; position: absolute; height: 3px; background: var(--gold);
+  left: .58rem; right: .58rem; bottom: -1px; border-radius: 3px 3px 0 0;
+}
+.z-open { flex: none; }
+.z-open b, .z-tabs b { padding: .14rem .34rem; border-radius: 4px; background: var(--surface-3); color: var(--text); font: 700 .67rem/1.1 var(--z-body); font-variant-numeric: tabular-nums; }
+.z-open.z-active b { background: var(--gold); color: var(--on-gold); }
+.z-context, .z-tags, .z-search-status {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem;
+  font-size: .74rem; color: var(--muted); margin-top: .5rem;
+}
+.z-tags { color: var(--gold-bright); font-weight: 580; }
+.z-tags button { min-height: 32px; max-width: min(19rem,100%); padding: .22rem .5rem; gap: .4rem; --icon-size: 21px; font-size: .7rem; }
+.z-tags button > span:not(.zombie-icon) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.z-tags button > svg { color: var(--muted); }
+.z-layers { display: flex; align-items: center; gap: .35rem; color: var(--muted); max-width: 100%; }
+.z-layers > svg { margin: 0 .22rem; }
+.z-layers button, .z-layers label, .z-photo, .z-portal { border-radius: 6px; padding: .44rem .64rem; min-height: 36px; font-size: .73rem; }
+.z-layers button[aria-pressed=true], .z-field .z-browser .z-layers button[aria-pressed=true]:hover { background: var(--gold); color: var(--on-gold); border-color: transparent; }
+.z-layers button[aria-pressed=true] small { color: inherit; }
+.z-layers label {
+  display: none; align-items: center; gap: .5rem; min-width: 0; position: relative;
+  border: 1px solid var(--gold-border); background: var(--gold-dim); color: var(--gold-bright);
+}
+.z-layers strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.z-layers select { cursor: pointer; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.z-layers label:focus-within { outline: 2px solid var(--gold); }
+.z-layers.z-many button { display: none; }
+.z-layers.z-many label { display: flex; }
+.z-count { margin-left: auto; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.z-highlight, .z-highlight label { display: flex; align-items: center; gap: .4rem; }
+.z-highlight { flex-wrap: wrap; }
+.z-highlight label { min-height: 34px; cursor: pointer; }
+.z-highlight input { width: 16px; height: 16px; accent-color: var(--gold); }
+.z-highlight > span { color: var(--gold-bright); }
+.z-search-status { margin: -.3rem 0 .65rem; }
+.z-search-status button, .z-list-edit { background: none; border: 0; color: var(--gold-bright); font-size: .72rem; min-height: 32px; padding: .25rem .4rem; }
+
+/* The canvas and location key share one baseline in the guide. */
+.atlas.z-field .atlas-workspace:not(.atlas-photo-mode) { grid-template-columns: minmax(0,1fr) clamp(275px, 26%, 345px); gap: .82rem; }
+.atlas.z-field .atlas-map-column { container: field-canvas / inline-size; }
+.atlas.z-field .atlas-map-frame { background: #10161a; border-color: var(--z-border); border-radius: 10px; }
+.atlas.z-field .atlas-canvas {
+  min-height: 0;
+  height: var(--z-map-height);
+  background-color: #10161a;
+  background-image: linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+  background-size: 32px 32px;
+}
+.atlas.z-field .atlas-panel {
+  max-height: calc(var(--z-map-height) + 2px);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-2) 43%, var(--surface));
+  border-color: var(--z-border);
+}
+.atlas.z-field .atlas-results-heading { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: .45rem; padding: .56rem .7rem .56rem .87rem; border-bottom: 1px solid var(--line); }
+.atlas.z-field .atlas-results-heading h3, .z-picker h3, .atlas.z-field .atlas-selection h3 {
+  margin: 0; font: 800 1.26rem/1.13 var(--z-title); letter-spacing: .01em; text-transform: uppercase;
+}
+.atlas.z-field .atlas-selection h3 { margin: .4rem 0; }
+.atlas.z-field .atlas-results-heading > span { grid-column: 2; grid-row: 1; color: var(--gold-bright); font-size: .78rem; font-weight: 680; }
+.z-list-edit { grid-column: 3; font-weight: 550; color: var(--muted); }
+.atlas.z-field .atlas-location-list { padding: .16rem .55rem .5rem; list-style: none; margin: 0; }
+.atlas.z-field .atlas-location-list li + li { border-top: 1px solid var(--line); }
+.atlas.z-field .atlas-location-list li { list-style: none; margin: 0; }
+.atlas.z-field .atlas-location-list button {
+  display: flex; align-items: center; width: 100%; min-height: 58px; padding: .55rem .42rem;
+  gap: .64rem; text-align: left; color: var(--text); background: none; border: 1px solid transparent;
+  border-radius: 6px; font: 630 .8rem/1.35 var(--z-body); cursor: pointer; overflow-wrap: anywhere;
+}
+.atlas.z-field .atlas-location-list button:hover { background: var(--surface-3); }
+.atlas.z-field .atlas-location-list button[aria-pressed=true] { background: var(--gold-dim); border-color: var(--gold-border); }
+.atlas.z-field .atlas-location-list button > span:nth-child(2) { flex: 1 1 auto; }
+.atlas.z-field .atlas-location-list small { display: block; margin-top: .16rem; font-size: .69rem; color: var(--muted); font-weight: 460; }
+.atlas.z-field .atlas-location-description p { font-size: .77rem; }
+.atlas.z-field .atlas-map-help { gap: .2rem .85rem; justify-content: flex-start; align-items: center; font-size: .7rem; margin: .36rem 0; }
+.atlas.z-field .atlas-map-help span { display: flex; align-items: center; gap: .36rem; }
+.atlas.z-field .atlas-legend-area { margin: 0; }
+.atlas.z-field .atlas-wheel { min-height: 30px; margin-left: auto; }
+.atlas.z-field .atlas-layer-note { margin-top: .5rem; font-size: .72rem; }
+.z-map-tools { position: absolute; right: .72rem; top: .72rem; z-index: 710; display: grid; gap: .45rem; }
+.z-map-tools > div { display: grid; border: 1px solid #586067; background: #171c21f5; border-radius: 6px; box-shadow: 0 1px 4px #0003; }
+.z-field .z-map-tools button {
+  width: 38px; height: 38px; padding: 0; background: transparent; color: #f3f5fa; border: 0; border-radius: 5px;
+}
+.z-map-tools button + button { box-shadow: 0 -1px #4f555b; }
+.z-map-tools button svg { width: 17px; height: 17px; }
+.z-field .z-map-tools button:not(:disabled):hover { background: #353e48; }
+.z-field .z-map-tools button[aria-pressed=true] { background: #503916; color: #ffcd6b; }
+.z-pin-note { position: absolute; left: 8px; bottom: 8px; background: #15191df0; border: 1px solid #ffffff28; padding: .3rem .55rem; color: #fff; font-size: .69rem; border-radius: 5px; z-index: 700; pointer-events: none; }
+.z-selected-preview { display: none; }
+.z-map-empty { display: flex; flex-direction: column; gap: .78rem; padding: 1rem; text-align: center; align-items: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 600; min-width: min(210px,60%); background: var(--surface); border: 1px solid var(--z-border); color: var(--text); font-size: .84rem; border-radius: 10px; }
+.z-map-empty button { color: var(--gold-bright); min-height: 38px; }
+
+/* Markers are rendered by Leaflet. Labels never take pointer events. */
+.z-field .z-pin { display: grid; place-items: center; position: relative; width: 33px; height: 33px; user-select: none; }
+.z-field .z-pin > svg {
+  width: 100%; height: 100%; overflow: visible;
+  /* Leaflet sets z-index: 200 on every SVG inside its map pane. */
+  z-index: 0;
+  filter: drop-shadow(0 1px 1px #000a) drop-shadow(0 0 .75px #fff9);
+}
+.atlas.z-field .atlas-marker:is(:hover, :focus-visible, .z-preview) { z-index: 9000 !important; }
+.atlas.z-field .atlas-marker:is(:hover, :focus-visible, .z-preview) .z-pin > svg { transform: scale(1.12); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #000); }
+.atlas.z-field .z-pin.atlas-marker-selected { border-radius: 50%; background: #15161b; box-shadow: 0 0 0 2px #ffcb5e, 0 0 0 4px #15161b; }
+.atlas.z-field .z-pin.atlas-marker-focused { outline: 2px solid #fff; outline-offset: 4px; }
+.z-field .z-leader {
+  position: absolute; left: 50%; top: calc(50% - 1px); z-index: -1; pointer-events: none;
+  height: 2px; transform-origin: left center; background: #fefefe; box-shadow: 0 0 0 1px #07090f;
+}
+.z-field .z-leader::after { content: ''; position: absolute; right: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #07090f; }
+.z-field .z-label {
+  visibility: hidden; position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; width: max-content; max-width: 155px; border-radius: 4px; padding: 2px 5px;
+  border: 1px solid #ffffff3b; color: #fff; background: #0c1017ef; font: 650 11px/1.23 var(--z-body);
+}
+.z-field .atlas-marker-selected .z-label { color: #ffd983; border-color: #ffc654; }
+.atlas.z-field .z-pin .atlas-marker-stack, .z-field .z-key-stack, .z-field .z-key-candidate, .z-field .z-key-step {
+  display: inline-grid; place-items: center; min-width: 19px; padding: 0 3px; height: 19px;
+  font: 800 11px/1 var(--z-body); color: #0c1017; border-radius: 10px;
+  background: #fff; border: 1.5px solid #0c1017;
+}
+.atlas.z-field .z-pin .atlas-marker-stack { top: -5px; left: auto; right: -5px; }
+.z-pin .atlas-marker-stack::before { content: attr(data-count); }
+.z-field .z-pin small, .z-field .z-pin.atlas-marker-candidate::after { z-index: 2; }
+.atlas.z-field .z-pin.atlas-marker-candidate::after, .z-field .z-key-candidate { border-radius: 4px; color: #fff; background: #191d23; border: 1px solid #fff; }
+.atlas.z-field .z-pin.atlas-marker-candidate::after { top: -1px; left: -4px; text-align: center; }
+.atlas.z-field .z-pin .atlas-marker-number, .z-field .z-key-step { font: 800 11px/1.4 var(--z-body); background: #ffcc5d; color: #10151c; border: 1.5px solid #10151c; border-radius: 4px; }
+.atlas.z-field .z-pin .atlas-marker-number { right: -4px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 2px; }
+.atlas.z-field .atlas-tooltip { width: max-content; max-width: min(225px, 60cqw); white-space: normal; background: #11151b; border-color: #747880; color: #fff; font: 560 .74rem/1.45 var(--z-body); }
+.atlas.z-field .atlas-area { stroke: #ffdb91; stroke-opacity: .79; fill: #ffc359; }
+.atlas.z-field .atlas-area-selected { stroke: #fff1ba; fill: #fddd78; }
+@container field-map (max-width: 1120px) {
+  .z-views button:nth-child(n+6) { display: none; }
+}
+@container field-map (max-width: 980px) {
+  .z-views button:nth-child(n+5) { display: none; }
+  .z-views small { display: none; }
+}
+@container field-map (max-width: 815px) {
+  .z-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .45rem; }
+  .z-toolbar .z-views { grid-column: 1 / -1; grid-row: 2; }
+  .z-views button { flex: 1; padding: .35rem .3rem; }
+  .z-views button:nth-child(5) { display: inline-flex; }
+  .z-layers button { display: none; }
+  .z-layers label { display: flex; }
+  .z-layers { max-width: calc(100% - 85px); }
+  .atlas.z-field .atlas-workspace:not(.atlas-photo-mode) { display: flex; flex-direction: column; }
+  .atlas.z-field .atlas-map-column, .atlas.z-field .atlas-panel { width: 100%; }
+  .atlas.z-field .atlas-panel { max-height: none; }
+  .atlas.z-field .atlas-canvas { height: 57dvh; min-height: 370px; }
+  .atlas.z-field.atlas-expanded .atlas-canvas { height: 80dvh; }
+  .atlas.z-field .atlas-location-list { max-height: 390px; overflow: auto; }
+  .z-pin-note:has(+ .z-selected-preview) { bottom: 62px; }
+  .z-selected-preview { --icon-size: 26px; display: flex; align-items: center; padding: 0; border-color: #ffffff55; right: 8px; pointer-events: auto; }
+  .z-selected-preview button { display: flex; align-items: center; gap: .5rem; min-width: 0; min-height: 44px; padding: .38rem .52rem; background: none; border: 0; color: #fff; font: 650 .75rem/1.4 var(--z-body); cursor: pointer; }
+  .z-selected-preview button:first-child { flex: 1; }
+  .z-selected-preview button:last-child { border-left: 1px solid #ffffff42; width: 42px; justify-content: center; font-size: 1.1rem; }
+  .z-selected-preview button span:not(.zombie-icon) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .z-selected-preview button strong { margin-left: auto; flex: none; color: #ffd17a; font-size: .7rem; }
+}
+@container field-map (max-width: 620px) {
+  .z-views button:nth-child(n+5) { display: none; }
+  .z-title > span { padding: .12rem 0 0; width: 100%; border: 0; font-size: .67rem; }
+  .atlas.z-field .atlas-heading { margin-bottom: .62rem; }
+  .atlas.z-field .atlas-heading .companion-button { font-size: .69rem; min-height: 40px; padding: .42rem .52rem; }
+  .z-toolbar .z-search input { font-size: 16px; }
+  .z-toolbar .z-search input::placeholder { font-size: .78rem; }
+  .z-browser { margin-bottom: .6rem; }
+  .z-count { font-size: .65rem; }
+  .z-layers label { min-height: 40px; }
+  .z-field .z-label { max-width: 116px; font-size: 10.5px; }
+  .atlas.z-field .atlas-map-help { font-size: .66rem; }
+  .atlas.z-field .atlas-wheel { display: none; }
+}
+@container field-canvas (max-width: 622px) {
+  .z-map-tools { display: flex; justify-content: space-between; top: .43rem; left: .43rem; right: .43rem; pointer-events: none; }
+  .z-map-tools > div { display: flex; pointer-events: auto; }
+  .z-field .z-map-tools button { width: clamp(30px, (100cqw - 31px) / 7, 42px); height: 40px; }
+  .z-map-tools button + button { box-shadow: -1px 0 #4f555b; }
+}
+@container field-map (max-width: 460px) {
+  .z-views button:nth-child(n+4) { display: none; }
+  .z-views { gap: .28rem; }
+  .z-views button { gap: .21rem; --icon-size: 21px; font-size: .7rem; }
+  .z-views button:nth-child(3) { flex-grow: 1.15; }
+  .z-tags button { min-height: 38px; }
+  .z-context { gap: .25rem; }
+}
+@container field-map (max-width: 340px) {
+  .z-open b { display: none; }
+  .z-views button { flex-direction: column; gap: .18rem; font-size: .65rem; padding: .35rem .08rem; }
+  .z-views button:nth-child(3) { white-space: normal; }
+  .atlas.z-field .z-title h2 { font-size: 1.4rem; }
+}
+/* Keep an active shortcut visible when a saved desktop view is reopened
+   on mobile. Overview stays first, then the most useful available views. */
+@container field-map (min-width: 981px) and (max-width: 1120px) {
+  .z-views:has(button:nth-child(6)[aria-pressed=true]) button:nth-child(5) { display: none; }
+}
+@container field-map (min-width: 816px) and (max-width: 980px) {
+  .z-views:has(button:nth-child(n+5)[aria-pressed=true]) button:nth-child(4) { display: none; }
+}
+@container field-map (min-width: 621px) and (max-width: 815px) {
+  .z-views:has(button:nth-child(6)[aria-pressed=true]) button:nth-child(5) { display: none; }
+}
+@container field-map (min-width: 461px) and (max-width: 620px) {
+  .z-views:has(button:nth-child(n+5)[aria-pressed=true]) button:nth-child(4) { display: none; }
+}
+@container field-map (max-width: 460px) {
+  .z-views:has(button:nth-child(n+4)[aria-pressed=true]) button:nth-child(3) { display: none; }
+}
+.z-field .z-views button[aria-pressed=true] { display: inline-flex; }
+
+/* Native dialogs keep keyboard and touch interactions off the map while
+   filters or overlapping locations are being reviewed. */
+html:has(.z-dialog[open]) { overflow: hidden; }
+.z-field .z-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  font: .8rem/1.4 var(--z-body);
+}
+.z-dialog::backdrop { background: #040609bd; }
+.z-picker { display: flex; flex-direction: column; min-height: 0; max-height: min(810px, 90dvh); }
+.z-picker > header, .z-picker > footer { display: flex; flex: none; align-items: center; justify-content: space-between; padding: .92rem 1.1rem; gap: .65rem; }
+.z-picker > header > div { display: flex; gap: .74rem; align-items: center; }
+.z-picker > header span { color: var(--muted); font-size: .78rem; }
+.z-picker h3 { font-size: 1.54rem; }
+.z-field .z-picker .z-close { padding: 0; width: 36px; height: 36px; flex: none; }
+.z-options { display: flex; gap: .6rem; align-items: stretch; padding: 0 1.1rem .72rem; flex: none; }
+.z-options .z-search { min-height: 40px; }
+.z-presets { display: flex; align-items: stretch; gap: .35rem; }
+.z-presets button { font-size: .73rem; }
+.z-tabs, .z-group-heading { display: flex; align-items: center; }
+.z-tabs { padding: 0 1.1rem; flex: none; border-bottom: 1px solid var(--line); }
+.z-tabs button { padding: .5rem .66rem; min-height: 42px; border: 0; border-radius: 4px 4px 0 0; color: var(--muted); background: none; gap: .55rem; }
+.z-tabs button[aria-pressed=true] { color: var(--gold-bright); box-shadow: inset 0 -2px var(--gold); }
+.z-tabs > span { margin-left: auto; font-size: .68rem; color: var(--muted); }
+.z-picker-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: .7rem 1.1rem 1.1rem; min-height: 130px; height: min(60dvh, 560px); }
+.z-picker-body:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.z-filter-empty { display: flex; gap: .5rem; justify-content: center; align-items: center; margin-top: 3rem; color: var(--muted); }
+.z-filter-group + .z-filter-group { margin-top: .8rem; }
+.z-group-heading { gap: .2rem; min-height: 38px; }
+.z-group-heading h4 { margin: 0 auto 0 0; font: 720 .69rem/1.25 var(--z-body); color: var(--gold-bright); letter-spacing: .08em; text-transform: uppercase; }
+.z-group-heading button, .z-option button { font-size: .7rem; color: var(--muted); background: none; border: 0; padding: .36rem .47rem; min-height: 32px; }
+.z-group-heading button:last-child { margin-right: -.32rem; }
+.z-option-list { display: grid; gap: .38rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.z-option-list.z-activities { grid-template-columns: minmax(0,1fr); }
+.z-option { display: flex; align-items: center; gap: .36rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); }
+.z-option.z-enabled { border-color: var(--gold-border); background: var(--gold-dim); }
+.z-option label { --icon-size: 26px; display: flex; align-items: center; flex: 1; align-self: stretch; min-width: 0; gap: .5rem; min-height: 49px; padding: .44rem .26rem .44rem .7rem; cursor: pointer; }
+.z-option input { flex: none; width: 16px; height: 16px; accent-color: var(--gold); margin: 0; cursor: pointer; }
+.z-option label > span:not(.zombie-icon) { font-weight: 560; font-size: .77rem; line-height: 1.42; overflow-wrap: anywhere; }
+.z-option b { color: var(--muted); font-size: .69rem; margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.z-option small { display: block; font-size: .68rem; margin-top: .25rem; font-weight: 450; color: var(--muted); }
+.z-option button { border-left: 1px solid var(--line-strong); border-radius: 0 4px 4px 0; padding: .33rem .7rem; }
+.z-option:hover { border-color: var(--gold-border); }
+.z-picker > footer { border-top: 1px solid var(--line); background: var(--surface-2); }
+.z-picker > footer strong { display: block; font-size: .79rem; }
+.z-picker > footer small { color: var(--muted); display: block; font-size: .7rem; margin-top: .13rem; }
+.z-field .z-picker .z-apply, .z-field .z-stack .z-apply, .z-field .z-picker .z-apply:not(:disabled):hover {
+  padding: .64rem .92rem; flex: none; background: var(--gold); color: var(--on-gold); border-color: var(--gold); min-height: 44px; font-weight: 710;
+}
+.z-field .z-picker .z-apply:not(:disabled):hover { filter: brightness(1.08); }
+.z-field .z-dialog.z-stack { width: min(450px, calc(100vw - 28px)); }
+.z-dialog.z-stack header { border-bottom: 1px solid var(--line); }
+.z-dialog.z-stack ul { overflow-y: auto; overscroll-behavior: contain; }
+.z-dialog.z-stack footer { justify-content: flex-end; }
+.z-stack .atlas-location-list button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+@media (max-width: 680px) {
+  .z-field .z-dialog { width: 100%; border-radius: 15px 15px 0 0; margin: auto 0 0; }
+  .z-field .z-dialog.z-stack { margin: auto; border-radius: 12px; }
+  .z-picker { max-height: 94dvh; }
+  .z-picker > header { padding: .55rem .78rem; }
+  .z-picker > header > div { flex-wrap: wrap; gap: .15rem .65rem; }
+  .z-picker h3 { font-size: 1.36rem; }
+  .z-picker > header span { font-size: .71rem; }
+  .z-field .z-picker .z-close { width: 40px; height: 40px; }
+  .z-options { flex-wrap: wrap; padding: 0 .78rem .35rem; gap: .38rem; }
+  .z-options .z-search { flex-basis: 100%; }
+  .z-options .z-search input { font-size: 16px; }
+  .z-presets { width: 100%; }
+  .z-presets button { flex: auto; min-height: 40px; padding: .4rem; }
+  .z-tabs { padding: 0 .78rem; }
+  .z-tabs button { flex: 1; }
+  .z-tabs > span { display: none; }
+  .z-picker-body { padding: .35rem .78rem .72rem; }
+  .z-option-list { grid-template-columns: minmax(0, 1fr); gap: .32rem; }
+  .z-option button { min-height: 40px; }
+  .z-option label { min-height: 50px; --icon-size: 27px; }
+  .z-group-heading button { min-height: 38px; padding-inline: .62rem; }
+  .z-picker > footer { padding: .65rem .78rem max(.65rem, env(safe-area-inset-bottom)); }
+  .z-picker > footer strong { font-size: .75rem; }
+  .z-picker > footer small { font-size: .65rem; }
+}
+@media (max-height: 510px) {
+  .z-picker { max-height: 98dvh; }
+  .z-picker > header, .z-picker > footer { padding-block: .3rem; }
+  .z-picker-body { min-height: 0; }
+  .z-options { flex-wrap: nowrap; padding-bottom: .25rem; }
+  .z-presets { width: auto; }
+  .z-presets button { font-size: .68rem; }
+}
+
+/* Leave the page actions accessible in the side margin, clear of pins.
+   The selector also switches off when the reader returns to the guide. */
+@media (max-width: 1280px) {
+  .app-shell:has(.guide-grid.showing-map .atlas.z-field) :is(.settings-trigger,.sp-trigger,.back-to-top) {
+    right: 0;
+    width: 29px;
+    border-radius: 9px 0 0 9px;
+  }
+}
+@media (min-width: 380px) and (max-width: 600px) {
+  .guide-grid.showing-map .guide-map-view:has(.atlas.z-field) { scroll-margin-top: 5.5rem; }
+}
