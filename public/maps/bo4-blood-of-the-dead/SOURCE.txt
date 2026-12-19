@@ -1,4 +1,17 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-blood-of-the-dead and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. Blood of the Dead only. Several spawn buildings and prison floors are grouped into regions. Paths represent the stated route with intermediate rooms omitted. Roof and Citadel exact stair connections are not drawn. PaP can move between its three areas.
+CodZMWiki | Blood of the Dead · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+Separate plans enlarge the western buildings, the cell tiers and the waterfront. Use the labeled crossings between them. The compact passages and item locations are approximate.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=zcpc4crEyzc
+CodZMWiki · Blood of the Dead guide  /guides/bo4-blood-of-the-dead
+PvtLoganator · Blood of the Dead layout  https://www.reddit.com/r/CODZombies/comments/ae5hjm/as_requested_here_is_the_map_layout_for_blood_of/
+COD Zombies Blog · Prison and docks diagrams  https://codzombified.blogspot.com/2019/03/blood-of-dead-map-layout-call-of-duty.html
+TrueAchievements · Blood of the Dead  https://www.trueachievements.com/game/Call-of-Duty-Black-Ops-4/walkthrough/12
+Community weapon table  https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/
+tatum · Lab, Dark Mechanism and Richtofen’s return  https://www.youtube.com/watch?v=mq_qIVd9bGA
+Absoulem · Spectral bird search  https://www.youtube.com/watch?v=EqAOTaa-I-I
+MMMrKennedy · Citadel keypad and song  https://mmmrkennedy.com/games/BO4/blood_of_the_dead/blood_of_the_dead_guide
+
+Individual references and restrictions are recorded in app/data/maps/bo4-blood-of-the-dead.json.
+The video recordings and third-party map illustrations are not redistributed.

@@ -1,703 +1,3100 @@
 {
   "id": "bo4-ix",
   "name": "IX",
-  "defaultLayer": "overview",
+  "defaultLayer": "sand",
   "coverage": {
     "kind": "schematic",
-    "note": "The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference."
+    "note": "Tower colors carry through three floors. Follow the outer tunnel ring to reach the Temple through the Pit or Flooded Crypt before Pack-a-Punch. Distances and search positions are approximate."
   },
   "sources": [
     {
-      "name": "CodWiki BO4 authored guide",
-      "url": "/guides/bo4-ix",
-      "note": "Guide passages supply named regions, service locations and explicitly described routes. Original CodWiki schematic; no external creator map image is copied."
+      "name": "Doughnuts · Zombies 101",
+      "url": "https://www.youtube.com/watch?v=dy3DHzd885o"
     },
     {
-      "name": "Guide reference 1",
-      "url": "https://www.reddit.com/r/CODZombies/wiki/ix/"
+      "name": "CodZMWiki · IX guide",
+      "url": "/guides/bo4-ix"
     },
     {
-      "name": "Guide reference 2",
-      "url": "https://mmmrkennedy.com/games/BO4/ix/ix_guide"
+      "name": "DownieHoofd · IX layout via COD Zombies Blog",
+      "url": "https://codzombified.blogspot.com/2019/03/ix-map-layout-for-call-of-duty-black.html"
     },
     {
-      "name": "Guide reference 3",
-      "url": "https://www.reddit.com/r/CODZombies/comments/9zou7t/complete_ix_easter_egg_written_guide_updated/"
+      "name": "PowerPyx · Champion and altar route",
+      "url": "https://www.powerpyx.com/cod-black-ops-4-zombies-ix-pack-a-punch-guide/"
+    },
+    {
+      "name": "ZFRR · IX wall weapons",
+      "url": "https://zfrr.me/hub/ix-weapons/"
+    },
+    {
+      "name": "JTtopcat · Elephant arena, Fury and Wrath",
+      "url": "https://www.youtube.com/watch?v=N8avDKCDHbk"
     }
   ],
   "layers": [
     {
-      "id": "overview",
-      "label": "Regions · schematic",
-      "image": "/maps/bo4-ix/overview.svg",
-      "width": 1400,
-      "height": 980,
-      "note": "Schematic, not to scale. Lines show regional routes with intermediate rooms omitted. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference."
+      "id": "sand",
+      "label": "Arena",
+      "width": 1100,
+      "height": 800,
+      "note": "From the spawn gate, Ra is on your right. Enter any tower at its middle floor.",
+      "image": "/maps/bo4-ix/overview.svg"
+    },
+    {
+      "id": "altars",
+      "label": "Altars & bridges",
+      "width": 1100,
+      "height": 800,
+      "note": "Only the paired towers connect at this height. Return to an entrance to switch sides.",
+      "image": "/maps/bo4-ix/altars.svg"
+    },
+    {
+      "id": "temple",
+      "label": "Underground",
+      "width": 1100,
+      "height": 800,
+      "note": "The outer ring joins all four towers. Amber bars mark the two shortcuts opened by Pack-a-Punch.",
+      "image": "/maps/bo4-ix/temple.svg"
+    },
+    {
+      "id": "elephants",
+      "label": "Elephant arena",
+      "width": 1000,
+      "height": 745,
+      "note": "Face the three high gates. Fury comes out on the left. Watch the opposite side for Wrath. Both can charge across the sand.",
+      "encounter": true,
+      "orientation": "Gates above · spectator stands to each side",
+      "image": "/maps/bo4-ix/elephants.svg"
     }
   ],
   "locations": [
     {
       "id": "area-arena",
       "label": "Arena",
-      "layerId": "overview",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
       "x": 0.5,
-      "y": 0.259,
-      "category": "area",
+      "y": 0.5,
+      "shape": "M230 400a320 254 0 1 0 640 0a320 254 0 1 0 -640 0Z",
+      "priority": 1,
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Spawn between Ra and Odin. The podium sits in the middle, with the boss gate across the sand.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=11s",
       "activityIds": [
         "navigation",
         "main-quest",
         "side-quests"
-      ],
-      "floor": "Surface",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "area-danu",
-      "label": "Danu tower",
-      "layerId": "overview",
-      "x": 0.17,
-      "y": 0.449,
-      "category": "area",
-      "typeId": "named-area",
-      "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
-      "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Three floors",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "area-ra",
-      "label": "Ra tower",
-      "layerId": "overview",
-      "x": 0.17,
-      "y": 0.7090000000000001,
-      "category": "area",
-      "typeId": "named-area",
-      "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
-      "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Three floors",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Build the Brazen Bull in The Pit; get Death of Orion and upgrade it.",
-      "source": "/guides/bo4-ix#guide-step-setup-2"
+      ]
     },
     {
       "id": "area-odin",
-      "label": "Odin tower",
-      "layerId": "overview",
-      "x": 0.83,
-      "y": 0.449,
-      "category": "area",
+      "label": "Odin Tower Entrance",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.163636,
+      "y": 0.1725,
+      "shape": "M62,70 88,45 240,45 240,78 295,78 295,203 235,203 235,231 95,231 95,181 62,181Z",
+      "short": "Odin Entrance",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The middle landing of Odin Tower. Use one flight for the altar or the other for the underground ring.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=141s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Three floors",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
       "id": "area-zeus",
-      "label": "Zeus tower",
-      "layerId": "overview",
-      "x": 0.83,
-      "y": 0.7090000000000001,
-      "category": "area",
+      "label": "Zeus Tower Entrance",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.836364,
+      "y": 0.1725,
+      "shape": "M1038,70 1012,45 860,45 860,78 805,78 805,203 865,203 865,231 1005,231 1005,181 1038,181Z",
+      "short": "Zeus Entrance",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The middle landing of Zeus Tower. Use one flight for the altar or the other for the underground ring.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=180s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Three floors",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
-      "id": "area-temple",
-      "label": "Temple",
-      "layerId": "overview",
+      "id": "area-ra",
+      "label": "Ra Tower Entrance",
+      "room": "ra",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.163636,
+      "y": 0.8275,
+      "shape": "M62,730 88,755 240,755 240,722 295,722 295,597 235,597 235,569 95,569 95,619 62,619Z",
+      "short": "Ra Entrance",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The middle landing of Ra Tower. Use one flight for the altar or the other for the underground ring.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=102s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-danu",
+      "label": "Danu Tower Entrance",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.836364,
+      "y": 0.8275,
+      "shape": "M1038,730 1012,755 860,755 860,722 805,722 805,597 865,597 865,569 1005,569 1005,619 1038,619Z",
+      "short": "Danu Entrance",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The middle landing of Danu Tower. Use one flight for the altar or the other for the underground ring.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=51s",
+      "activityIds": [
+        "navigation",
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-odin-altar",
+      "label": "Odin Altar Room",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.163636,
+      "y": 0.1725,
+      "shape": "M53,63 82,34 297,34 311,48 311,133 261,133 261,211 226,243 56,243Z",
+      "short": "Odin Altar",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Ring the gong, defeat the champion and keep the head for the Temple. The Odin statue serves your perk.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=148s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-odin-odin-altar",
+      "label": "Stairs → Odin Altar Room · Altars & bridges",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.097273,
+      "y": 0.11,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Follow the upper steps to the Odin perk statue.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=141s",
+      "overview": false,
+      "linkId": "odin-odin-altar"
+    },
+    {
+      "id": "via-odin-odin-altar-return",
+      "label": "Stairs → Odin Tower Entrance · Arena",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.086364,
+      "y": 0.0925,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=141s",
+      "overview": false,
+      "linkId": "odin-odin-altar"
+    },
+    {
+      "id": "odin-gong",
+      "label": "Odin gong",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.081818,
+      "y": 0.2475,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Ring the gong. Kill the champion to collect one of the four heads.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-zeus-altar",
+      "label": "Zeus Altar Room",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.836364,
+      "y": 0.1725,
+      "shape": "M1047,63 1018,34 803,34 789,48 789,133 839,133 839,211 874,243 1044,243Z",
+      "short": "Zeus Altar",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Ring the gong, defeat the champion and keep the head for the Temple. The Zeus statue serves your perk.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=186s",
+      "activityIds": [
+        "navigation",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "via-zeus-zeus-altar",
+      "label": "Stairs → Zeus Altar Room · Altars & bridges",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.902727,
+      "y": 0.11,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Follow the upper steps to the Zeus perk statue.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=180s",
+      "overview": false,
+      "linkId": "zeus-zeus-altar"
+    },
+    {
+      "id": "via-zeus-zeus-altar-return",
+      "label": "Stairs → Zeus Tower Entrance · Arena",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.913636,
+      "y": 0.0925,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=180s",
+      "overview": false,
+      "linkId": "zeus-zeus-altar"
+    },
+    {
+      "id": "zeus-gong",
+      "label": "Zeus gong",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.918182,
+      "y": 0.2475,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Ring the gong. Kill the champion to collect one of the four heads.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-ra-altar",
+      "label": "Ra Altar Room",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.163636,
+      "y": 0.8275,
+      "shape": "M53,737 82,766 297,766 311,752 311,667 261,667 261,589 226,557 56,557Z",
+      "short": "Ra Altar",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Ring the gong, defeat the champion and keep the head for the Temple. The Ra statue serves your perk.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=108s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-ra-ra-altar",
+      "label": "Stairs → Ra Altar Room · Altars & bridges",
+      "room": "ra",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.097273,
+      "y": 0.89,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Follow the upper steps to the Ra perk statue.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=102s",
+      "overview": false,
+      "linkId": "ra-ra-altar"
+    },
+    {
+      "id": "via-ra-ra-altar-return",
+      "label": "Stairs → Ra Tower Entrance · Arena",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.086364,
+      "y": 0.9075,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=102s",
+      "overview": false,
+      "linkId": "ra-ra-altar"
+    },
+    {
+      "id": "ra-gong",
+      "label": "Ra gong",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.081818,
+      "y": 0.7525,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Ring the gong. Kill the champion to collect one of the four heads.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-danu-altar",
+      "label": "Danu Altar Room",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.836364,
+      "y": 0.8275,
+      "shape": "M1047,737 1018,766 803,766 789,752 789,667 839,667 839,589 874,557 1044,557Z",
+      "short": "Danu Altar",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Ring the gong, defeat the champion and keep the head for the Temple. The Danu statue serves your perk.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=62s",
+      "activityIds": [
+        "navigation",
+        "main-quest"
+      ]
+    },
+    {
+      "id": "via-danu-danu-altar",
+      "label": "Stairs → Danu Altar Room · Altars & bridges",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.902727,
+      "y": 0.89,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Follow the upper steps to the Danu perk statue.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=51s",
+      "overview": false,
+      "linkId": "danu-danu-altar"
+    },
+    {
+      "id": "via-danu-danu-altar-return",
+      "label": "Stairs → Danu Tower Entrance · Arena",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.913636,
+      "y": 0.9075,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=51s",
+      "overview": false,
+      "linkId": "danu-danu-altar"
+    },
+    {
+      "id": "danu-gong",
+      "label": "Danu gong",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.918182,
+      "y": 0.7525,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Ring the gong. Kill the champion to collect one of the four heads.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-drawbridge",
+      "label": "Odin–Zeus Drawbridge",
+      "room": "drawbridge",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
       "x": 0.5,
-      "y": 0.599,
-      "category": "area",
+      "y": 0.12875,
+      "shape": "M377 65h346l9 9v58l-9 9h-346l-9 -9v-58Z",
+      "short": "Drawbridge",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Look beyond the outer wall for a possible Ra bull target.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=152s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Underground",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
-      "id": "area-pit",
-      "label": "The Pit",
-      "layerId": "overview",
-      "x": 0.37,
-      "y": 0.8390000000000001,
-      "category": "area",
+      "id": "area-stone-bridge",
+      "label": "Danu–Ra Stone Bridge",
+      "room": "stone-bridge",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.5,
+      "y": 0.87125,
+      "shape": "M377 659h346l9 9v58l-9 9h-346l-9 -9v-58Z",
+      "short": "Stone Bridge",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Look down from the bridge to read the fire arrow after shooting the bowl.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=114s",
       "activityIds": [
         "navigation",
-        "main-quest",
         "side-quests"
-      ],
+      ]
+    },
+    {
+      "id": "area-cauldron",
+      "label": "Odin Tower · Cauldron",
+      "room": "cauldron",
+      "layerId": "temple",
       "floor": "Underground",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Build the Brazen Bull in The Pit; get Death of Orion and upgrade it.",
-      "source": "/guides/bo4-ix#guide-step-setup-2"
+      "x": 0.223636,
+      "y": 0.13375,
+      "shape": "M125 38h241l20 20v91l-20 20h-241l-20 -20v-91Z",
+      "short": "Cauldron",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The large pot and hanging chain mark the room under Odin.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=163s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-bath",
+      "label": "Zeus Tower · Bath House",
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.776364,
+      "y": 0.13375,
+      "shape": "M734 38h241l20 20v91l-20 20h-241l-20 -20v-91Z",
+      "short": "Bath House",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Look for the shallow bath and mixing bowl under Zeus.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=198s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-burial",
+      "label": "Ra Tower · Burial Chamber",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.223636,
+      "y": 0.8675,
+      "shape": "M125 631h241l20 20v92l-20 20h-241l-20 -20v-92Z",
+      "short": "Burial Chamber",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The Bowie Knife and a possible box mark the bottom of Ra Tower.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=124s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-arboretum",
+      "label": "Danu Tower · Arboretum",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.776364,
+      "y": 0.8675,
+      "shape": "M734 631h241l20 20v92l-20 20h-241l-20 -20v-92Z",
+      "short": "Arboretum",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The two trees beside the water stand beneath the Danu entrance.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=78s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-oz",
+      "label": "Odin–Zeus Temple Entrance",
+      "room": "oz",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.5,
+      "y": 0.21,
+      "shape": "M434 121H666V189L624 216H476L434 189Z",
+      "short": "Odin–Zeus Gate",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Between the Cauldron and Bath House. The door directly into the Temple opens after Pack-a-Punch.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=274s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-crypts",
+      "label": "The Crypts",
+      "room": "crypts",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.706364,
+      "y": 0.29,
+      "shape": "M674 194H785L878 229V265H770L731 249H674Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Follow the KN-57 wall past the upper junction toward the Cursed Room.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=208s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-cursed",
+      "label": "Cursed Room",
+      "room": "cursed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.81,
+      "y": 0.37375,
+      "shape": "M819 265h144l8 8v42l-8 8h-144l-8 -8v-42Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Watch for the possible Mystery Box on the way down to Flooded Crypt.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=214s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-crypt",
       "label": "Flooded Crypt",
-      "layerId": "overview",
-      "x": 0.63,
-      "y": 0.8390000000000001,
-      "category": "area",
-      "typeId": "named-area",
-      "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
-      "activityIds": [
-        "navigation",
-        "main-quest"
-      ],
+      "room": "crypt",
+      "layerId": "temple",
       "floor": "Underground",
-      "description": "Region on an original schematic; spacing and angles are illustrative. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference. Find the blue-marked Temple skull → Specialist → Flooded Crypt grinder → collect bone meal.",
-      "source": "/guides/bo4-ix#guide-step-danu-1"
+      "x": 0.786364,
+      "y": 0.4975,
+      "shape": "M747 346h265l15 15v81l-15 15h-265l-15 -15v-81Z",
+      "priority": 1,
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The flooded eastern passage has a direct Temple entrance and three possible grinder recesses.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=217s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-danu-tunnel",
+      "label": "Danu Tunnel",
+      "room": "danu-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.74,
+      "y": 0.6725,
+      "shape": "M744 491H881V549L834 593H735V554H766V534H744Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Take the bend from Flooded Crypt to the Danu–Ra doorway. Watch the blade trap.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=227s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-dr",
+      "label": "Danu–Ra Temple Entrance",
+      "room": "dr",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.5,
+      "y": 0.79,
+      "shape": "M434 611L476 584H624L666 611V679H434Z",
+      "short": "Danu–Ra Gate",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Between the Arboretum and Burial Chamber. Look through the opening for the fire bowl.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=232s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-collapsed",
+      "label": "The Collapsed Tunnel",
+      "room": "collapsed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.304545,
+      "y": 0.70875,
+      "shape": "M302 516H330L370 544H423V613H331L279 567L282 545Z",
+      "short": "Collapsed Tunnel",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The MX9 is in the passage between the south gate and Fallen Hero.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=237s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-fallen",
+      "label": "Fallen Hero",
+      "room": "fallen",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.200909,
+      "y": 0.63625,
+      "shape": "M141 509a80 48 0 1 0 160 0a80 48 0 1 0 -160 0Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Find the pale statue and box site between the Pit and Collapsed Tunnel.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=242s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-pit",
+      "label": "The Pit",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.193636,
+      "y": 0.4975,
+      "shape": "M72 341h277l15 15v86l-15 15h-277l-15 -15v-86Z",
+      "priority": 1,
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The bench is tucked into the back corner. The metal grate is used for Odin’s defense.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=248s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-odin-tunnel",
+      "label": "Odin Tunnel",
+      "room": "odin-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.262727,
+      "y": 0.31,
+      "shape": "M223 233L259 193H366L404 227L348 286H224Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The Maddox marks the turn from the Pit toward the northern doorway.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=268s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-temple",
+      "label": "Temple",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.5,
+      "y": 0.5,
+      "shape": "M395 400a155 145 0 1 0 310 0a155 145 0 1 0 -310 0Z",
+      "priority": 1,
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Approach from the Pit or Flooded Crypt. Place four heads on the spikes around the central altar.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=281s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-odin-cauldron",
+      "label": "Stairs → Odin Tower · Cauldron · Underground",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.119091,
+      "y": 0.24375,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Odin Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=163s",
+      "overview": false,
+      "linkId": "odin-cauldron"
+    },
+    {
+      "id": "via-odin-cauldron-return",
+      "label": "Stairs → Odin Tower Entrance · Arena",
+      "room": "cauldron",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.129091,
+      "y": 0.105,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Odin Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=163s",
+      "overview": false,
+      "linkId": "odin-cauldron"
+    },
+    {
+      "id": "via-zeus-bath",
+      "label": "Stairs → Zeus Tower · Bath House · Underground",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.880909,
+      "y": 0.24375,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Zeus Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=198s",
+      "overview": false,
+      "linkId": "zeus-bath"
+    },
+    {
+      "id": "via-zeus-bath-return",
+      "label": "Stairs → Zeus Tower Entrance · Arena",
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.870909,
+      "y": 0.105,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Zeus Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=198s",
+      "overview": false,
+      "linkId": "zeus-bath"
+    },
+    {
+      "id": "via-ra-burial",
+      "label": "Stairs → Ra Tower · Burial Chamber · Underground",
+      "room": "ra",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.119091,
+      "y": 0.75625,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Ra Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=124s",
+      "overview": false,
+      "linkId": "ra-burial"
+    },
+    {
+      "id": "via-ra-burial-return",
+      "label": "Stairs → Ra Tower Entrance · Arena",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.129091,
+      "y": 0.895,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Ra Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=124s",
+      "overview": false,
+      "linkId": "ra-burial"
+    },
+    {
+      "id": "via-danu-arboretum",
+      "label": "Stairs → Danu Tower · Arboretum · Underground",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.880909,
+      "y": 0.75625,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Danu Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=78s",
+      "overview": false,
+      "linkId": "danu-arboretum"
+    },
+    {
+      "id": "via-danu-arboretum-return",
+      "label": "Stairs → Danu Tower Entrance · Arena",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.870909,
+      "y": 0.895,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take the lower flight between Danu Entrance and the tunnel level.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=78s",
+      "overview": false,
+      "linkId": "danu-arboretum"
+    },
+    {
+      "id": "spawn",
+      "label": "Spawn gate",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.250909,
+      "y": 0.5,
+      "category": "quest",
+      "typeId": "spawn-area",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Stand at the starting gate facing the podium. Ra is to the right and Odin to the left.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=11s",
+      "overview": true
     },
     {
       "id": "banners",
-      "label": "Challenge banners / podium",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.278,
+      "label": "Challenge banners & rewards",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.5,
+      "y": 0.5875,
       "category": "quest",
       "typeId": "challenge-starter",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Cut a banner rope and collect rewards at your podium. Three challenges give the Acid Trap cauldron.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
       "overview": true,
       "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Surface",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "danu-gong",
-      "label": "Danu gong & champion",
-      "layerId": "overview",
-      "x": 0.12300000000000001,
-      "y": 0.46799999999999997,
-      "category": "quest",
-      "typeId": "challenge-starter",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Three floors",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "ra-gong",
-      "label": "Ra gong & champion",
-      "layerId": "overview",
-      "x": 0.12300000000000001,
-      "y": 0.7280000000000001,
-      "category": "quest",
-      "typeId": "challenge-starter",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Three floors",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "odin-gong",
-      "label": "Odin gong & champion",
-      "layerId": "overview",
-      "x": 0.7829999999999999,
-      "y": 0.46799999999999997,
-      "category": "quest",
-      "typeId": "challenge-starter",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Three floors",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
-    },
-    {
-      "id": "zeus-gong",
-      "label": "Zeus gong & champion",
-      "layerId": "overview",
-      "x": 0.7829999999999999,
-      "y": 0.7280000000000001,
-      "category": "quest",
-      "typeId": "challenge-starter",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Three floors",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
+        "main-quest",
+        "side-quests"
+      ]
     },
     {
       "id": "pap",
-      "label": "Temple Pack-a-Punch altar",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.618,
+      "label": "Pack-a-Punch altar",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.5,
+      "y": 0.5,
       "category": "upgrade",
       "typeId": "pack-a-punch",
+      "availability": "conditional",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Ring the four tower gongs. Place the champion heads on the Temple spikes.",
+      "source": "/guides/bo4-ix#guide-step-setup-1",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Underground",
-      "availability": "conditional",
-      "description": "Cut a challenge-banner rope in the Arena with a melee attack. Complete its first three tasks and claim each reward at your podium; the third supplies a Pack-a-Punched Strife, and the central cauldron becomes available for the Acid Trap. Open the four towers, ring each altar-room gong and kill its summoned champion. Carry the four heads to the spikes around the Temple altar to reveal Pack-a-Punch. Danu and Ra share one tower pair; Zeus and Odin share the other. Take the bridges and underground corridors to reach all four altar rooms. Keep your crowd affinity positive until you have the jar for the Orion quest. Deliberately lowering it for Danu first creates extra work. Recommended loadout: a reliable bullet weapon for precise Ra kills, Serket’s Kiss for crowds, and a repaired shield. Dying Wish or Winter’s Wail can protect longer interactions. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-1"
+      ]
     },
     {
       "id": "shield-bench",
       "label": "Brazen Bull workbench",
-      "layerId": "overview",
-      "x": 0.323,
-      "y": 0.8580000000000001,
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.094545,
+      "y": 0.45375,
       "category": "equipment",
       "typeId": "workbench",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Build and repair the shield in the back corner of the Pit.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=248s",
       "overview": true,
       "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Underground",
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "area-champions",
+      "label": "Elephant arena",
+      "room": "champions",
+      "layerId": "elephants",
+      "floor": "Elephant arena",
+      "x": 0.491,
+      "y": 0.567785,
+      "shape": "M154 126Q192 65 295 65H700Q805 66 848 126Q946 352 841 578Q758 673 506 674Q228 673 158 578Q54 351 154 126Z",
+      "aliases": "boss final challenge fury wrath coliseum",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "This arena has no tower doors. Keep the three high arches in view and leave space to dodge sideways. The freestanding stone building breaks the open floor.",
+      "source": "https://www.youtube.com/watch?v=N8avDKCDHbk&t=10s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "fury",
+      "label": "Fury · left gate",
+      "room": "champions",
+      "layerId": "elephants",
+      "floor": "Elephant arena",
+      "x": 0.314,
+      "y": 0.158389,
+      "category": "quest",
+      "typeId": "boss-arena",
       "availability": "conditional",
-      "description": "Collect one shield part from each spawn group below, then build the Brazen Bull on the workbench in the back corner of The Pit. Obtain Death of Orion from its quest or the Mystery Box and Pack-a-Punch it into Serket’s Kiss. The shield’s gun is required for the Ra bull targets. Horns, Ra Altar Room: wall between the gong and stairs; pillar beside the Trebuchet wallbuy; or wall beside the zombie window closest to the perk statue. Blade, Zeus tower: Bath House ledge by the stairs; statue’s hand on Entrance level beside the Arena doorway; or statue base on Altar level by the nearby zombie window. Barrels, Odin tower: Cauldron pillar beside the Mystery Box; shield shelf at the top of the Entrance stairs; or around the corner from the Altar stairs. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-setup-2"
+      "precision": "area",
+      "description": "Defeat the opening waves. Stand clear of the left entrance and break the armor on the first elephant.",
+      "source": "https://www.youtube.com/watch?v=N8avDKCDHbk&t=217s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "wrath",
+      "label": "Wrath · right gate",
+      "room": "champions",
+      "layerId": "elephants",
+      "floor": "Elephant arena",
+      "x": 0.686,
+      "y": 0.158389,
+      "category": "quest",
+      "typeId": "boss-arena",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "After Fury falls, watch the other arch. Avoid standing in front of the second charge.",
+      "source": "https://www.youtube.com/watch?v=N8avDKCDHbk&t=459s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "stone-tower",
+      "label": "Stone tower",
+      "room": "champions",
+      "layerId": "elephants",
+      "floor": "Elephant arena",
+      "x": 0.342,
+      "y": 0.328859,
+      "category": "quest",
+      "typeId": "reference-landmark",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The square structure stands forward of the gates. Leave room to pass around either side.",
+      "source": "https://www.youtube.com/watch?v=N8avDKCDHbk&t=28s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "boss-gate",
+      "label": "Elephant arena portal",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.748182,
+      "y": 0.5,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The red portal opposite spawn opens for the final fight. Stock up before entering.",
+      "source": "/guides/bo4-ix#guide-step-zeus-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "perk-odin",
+      "label": "Odin",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.163636,
+      "y": 0.0825,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Odin slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=148s",
+      "overview": true
+    },
+    {
+      "id": "perk-zeus",
+      "label": "Zeus",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.836364,
+      "y": 0.0825,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Zeus slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=186s",
+      "overview": true
+    },
+    {
+      "id": "perk-ra",
+      "label": "Ra",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.163636,
+      "y": 0.9175,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Ra slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=108s",
+      "overview": true
+    },
+    {
+      "id": "perk-danu",
+      "label": "Danu",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.836364,
+      "y": 0.9175,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Danu slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=62s",
+      "overview": true
+    },
+    {
+      "id": "box-odin-altar",
+      "label": "Mystery Box · Odin Altar Room",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.120909,
+      "y": 0.28,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=145s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-zeus-altar",
+      "label": "Mystery Box · Zeus Altar Room",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.878182,
+      "y": 0.28,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=183s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-ra-altar",
+      "label": "Mystery Box · Ra Altar Room",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.09,
+      "y": 0.76625,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=107s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-danu-altar",
+      "label": "Mystery Box · Danu Altar Room",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.891818,
+      "y": 0.735,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=56s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-cauldron",
+      "label": "Mystery Box · Odin Tower · Cauldron",
+      "room": "cauldron",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.241818,
+      "y": 0.075,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=161s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-bath",
+      "label": "Mystery Box · Zeus Tower · Bath House",
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.8,
+      "y": 0.18375,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=197s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-burial",
+      "label": "Mystery Box · Ra Tower · Burial Chamber",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.306364,
+      "y": 0.9175,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=124s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-arboretum",
+      "label": "Mystery Box · Danu Tower · Arboretum",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.735455,
+      "y": 0.815,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=80s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-cursed",
+      "label": "Mystery Box · Cursed Room",
+      "room": "cursed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.768182,
+      "y": 0.36625,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=213s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-fallen",
+      "label": "Mystery Box · Fallen Hero",
+      "room": "fallen",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.228182,
+      "y": 0.635,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Look by the pale statue. This is a common initial box site.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=242s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "wall-strife",
+      "label": "Strife",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.282727,
+      "y": 0.36625,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Strife wall outline in Arena.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=28s",
+      "overview": false
+    },
+    {
+      "id": "wall-essex-model-07",
+      "label": "Essex Model 07",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.645455,
+      "y": 0.64125,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Check the face of the stone pedestal near Danu.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=34s",
+      "overview": false
+    },
+    {
+      "id": "wall-rk-7-garrison",
+      "label": "RK 7 Garrison",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.773636,
+      "y": 0.8025,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the RK 7 Garrison wall outline in Danu Tower Entrance.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=49s",
+      "overview": false
+    },
+    {
+      "id": "wall-escargot",
+      "label": "Escargot",
+      "room": "ra",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.174545,
+      "y": 0.9175,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Escargot wall outline in Ra Tower Entrance.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=101s",
+      "overview": false
+    },
+    {
+      "id": "wall-vapr-xkg",
+      "label": "VAPR-XKG",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.075455,
+      "y": 0.155,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the VAPR-XKG wall outline in Odin Tower Entrance.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=140s",
+      "overview": false
+    },
+    {
+      "id": "wall-icr-7",
+      "label": "ICR-7",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.779091,
+      "y": 0.10375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the ICR-7 wall outline in Zeus Tower Entrance.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=178s",
+      "overview": false
+    },
+    {
+      "id": "wall-mog-12",
+      "label": "MOG 12",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.915455,
+      "y": 0.80625,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MOG 12 wall outline in Danu Altar Room.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=60s",
+      "overview": false
+    },
+    {
+      "id": "wall-m1897-trebuchet",
+      "label": "M1897 Trebuchet",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.083636,
+      "y": 0.82375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the M1897 Trebuchet wall outline in Ra Altar Room.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=105s",
+      "overview": false
+    },
+    {
+      "id": "wall-auger-dmr",
+      "label": "Auger DMR",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.072727,
+      "y": 0.16125,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Auger DMR wall outline in Odin Altar Room.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=147s",
+      "overview": false
+    },
+    {
+      "id": "wall-titan",
+      "label": "Titan",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.914545,
+      "y": 0.22375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Titan wall outline in Zeus Altar Room.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=184s",
+      "overview": false
+    },
+    {
+      "id": "wall-bowie-knife",
+      "label": "Bowie Knife",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.319091,
+      "y": 0.84375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Bowie Knife wall outline in Ra Tower · Burial Chamber.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=121s",
+      "overview": false
+    },
+    {
+      "id": "wall-saug-9mm",
+      "label": "Saug 9mm",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.67,
+      "y": 0.8925,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Saug 9mm wall outline in Danu Tower · Arboretum.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=76s",
+      "overview": false
+    },
+    {
+      "id": "wall-kn-57",
+      "label": "KN-57",
+      "room": "crypts",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.756364,
+      "y": 0.29875,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the KN-57 wall outline in The Crypts.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=209s",
+      "overview": false
+    },
+    {
+      "id": "wall-gks",
+      "label": "GKS",
+      "room": "crypt",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.846364,
+      "y": 0.45625,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the GKS wall outline in Flooded Crypt.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=216s",
+      "overview": false
+    },
+    {
+      "id": "wall-mozu",
+      "label": "Mozu",
+      "room": "danu-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.739091,
+      "y": 0.6375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Mozu wall outline in Danu Tunnel.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=226s",
+      "overview": false
+    },
+    {
+      "id": "wall-mx9",
+      "label": "MX9",
+      "room": "collapsed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.286364,
+      "y": 0.67625,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MX9 wall outline in The Collapsed Tunnel.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=236s",
+      "overview": false
+    },
+    {
+      "id": "wall-spitfire",
+      "label": "Spitfire",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.221818,
+      "y": 0.535,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Spitfire wall outline in The Pit.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=254s",
+      "overview": false
+    },
+    {
+      "id": "wall-maddox-rfb",
+      "label": "Maddox RFB",
+      "room": "odin-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.26,
+      "y": 0.26625,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Maddox RFB wall outline in Odin Tunnel.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=265s",
+      "overview": false
+    },
+    {
+      "id": "wall-swordfish",
+      "label": "Swordfish",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.386364,
+      "y": 0.505,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Swordfish wall outline in Temple.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=293s",
+      "overview": false
+    },
+    {
+      "id": "horns-1",
+      "label": "Shield horns · stairs",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.087273,
+      "y": 0.7225,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the wall between the gong and stairs.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "horns-2",
+      "label": "Shield horns · pillar",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.11,
+      "y": 0.79625,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check the column beside the Trebuchet.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "horns-3",
+      "label": "Shield horns · window",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.220909,
+      "y": 0.88,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the window closest to the Ra perk.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "blade-1",
+      "label": "Shield blade · bath",
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.834545,
+      "y": 0.10375,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On a ledge by the Bath House stairs.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "blade-2",
+      "label": "Shield blade · hand",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.778182,
+      "y": 0.20375,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Examine the hand of the statue by the Arena exit.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "blade-3",
+      "label": "Shield blade · statue",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.786364,
+      "y": 0.155,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check the base near the altar window.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "barrels-1",
+      "label": "Shield barrels · pillar",
+      "room": "cauldron",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.286364,
+      "y": 0.0825,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the column beside the possible box.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "barrels-2",
+      "label": "Shield barrels · shelf",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.137273,
+      "y": 0.11875,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Look on the shield shelf at the top of the entrance stairs.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "barrels-3",
+      "label": "Shield barrels · corner",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.118182,
+      "y": 0.20125,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check around the corner from the altar stairs.",
+      "source": "/guides/bo4-ix#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "rod-0",
+      "label": "Zeus rod 1",
+      "room": "odin-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.292727,
+      "y": 0.315,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot the rod until it stops rising. Match the sightline in the guide.",
+      "source": "/guides/bo4-ix#guide-step-zeus-rods",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "rod-1",
+      "label": "Zeus rod 2",
+      "room": "cursed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.862727,
+      "y": 0.37625,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot the rod until it stops rising. Match the sightline in the guide.",
+      "source": "/guides/bo4-ix#guide-step-zeus-rods",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "rod-2",
+      "label": "Zeus rod 3",
+      "room": "danu-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.760909,
+      "y": 0.70625,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot the rod until it stops rising. Match the sightline in the guide.",
+      "source": "/guides/bo4-ix#guide-step-zeus-rods",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "rod-3",
+      "label": "Zeus rod 4",
+      "room": "collapsed",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.350909,
+      "y": 0.73125,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot the rod until it stops rising. Match the sightline in the guide.",
+      "source": "/guides/bo4-ix#guide-step-zeus-rods",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-0",
+      "label": "Ra bull sightline 1",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.394545,
+      "y": 0.305,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Face the stands and match the Arena photo. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-1",
+      "label": "Ra bull sightline 2",
+      "room": "danu-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.927273,
+      "y": 0.905,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Look out through the window. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-2",
+      "label": "Ra bull sightline 3",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.175455,
+      "y": 0.825,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Sight through the gap in the wall. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-3",
+      "label": "Ra bull sightline 4",
+      "room": "danu-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.714545,
+      "y": 0.67375,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check the opening along the curved passage. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-4",
+      "label": "Ra bull sightline 5",
+      "room": "crypt",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.906364,
+      "y": 0.4825,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Look beyond the walkable edge. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-5",
+      "label": "Ra bull sightline 6",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.409091,
+      "y": 0.46,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Aim near the Swordfish wall. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-6",
+      "label": "Ra bull sightline 7",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.112727,
+      "y": 0.5275,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check the opening in the Pit. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-7",
+      "label": "Ra bull sightline 8",
+      "room": "oz",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.484545,
+      "y": 0.1775,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check outside the northern gate. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bull-8",
+      "label": "Ra bull sightline 9",
+      "room": "drawbridge",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.498182,
+      "y": 0.10375,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Face the wall beyond the bridge. Use the shield gun. Four of the nine targets are active.",
+      "source": "/guides/bo4-ix#guide-step-ra-target-gallery",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "head-arboretum",
+      "label": "Stone head",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.780909,
+      "y": 0.89375,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "In the water. Check the fire arrow from the stone bridge first.",
+      "source": "/guides/bo4-ix#guide-step-orion-head",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "head-burial",
+      "label": "Stone head",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.149091,
+      "y": 0.92125,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Behind a fire bowl. Check the fire arrow from the stone bridge first.",
+      "source": "/guides/bo4-ix#guide-step-orion-head",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "head-bath",
+      "label": "Stone head",
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.846364,
+      "y": 0.14,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Bath corner near the stairs. Check the fire arrow from the stone bridge first.",
+      "source": "/guides/bo4-ix#guide-step-orion-head",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "head-cauldron",
+      "label": "Stone head",
+      "room": "cauldron",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.197273,
+      "y": 0.1525,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Beside the pot. Check the fire arrow from the stone bridge first.",
+      "source": "/guides/bo4-ix#guide-step-orion-head",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "acid-danu",
+      "label": "Acid Trap site",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.759091,
+      "y": 0.77375,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Build at the Arena door and place the head beneath the trap.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "acid-ra",
+      "label": "Acid Trap site",
+      "room": "ra",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.240909,
+      "y": 0.77375,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Build at the Arena door and place the head beneath the trap.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "acid-odin",
+      "label": "Acid Trap site",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.182727,
+      "y": 0.25625,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Build at the tower stairs and place the head beneath the trap.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "acid-zeus",
+      "label": "Acid Trap site",
+      "room": "zeus",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.813636,
+      "y": 0.25625,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Build at the tower stairs and place the head beneath the trap.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "blade-odin",
+      "label": "Blade trap · Odin Tunnel",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.205455,
+      "y": 0.445,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Watch the passage toward Odin.",
+      "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=253s",
+      "overview": false
+    },
+    {
+      "id": "blade-danu",
+      "label": "Blade trap · Danu Tunnel",
+      "room": "crypt",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.792727,
+      "y": 0.55,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Watch the bend toward Danu.",
+      "source": "https://codzombified.blogspot.com/2019/03/ix-map-layout-for-call-of-duty-black.html",
+      "overview": false
     },
     {
       "id": "skull-grinders",
-      "label": "Skull-grinder search area",
-      "layerId": "overview",
-      "x": 0.583,
-      "y": 0.8580000000000001,
+      "label": "Skull grinder · three recesses",
+      "room": "crypt",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.872727,
+      "y": 0.535,
       "category": "quest",
       "typeId": "quest-mechanism",
+      "availability": "candidate",
       "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
+      "description": "Look in all three wall recesses. Shoot the active grinder with charged Orion shots.",
+      "source": "/guides/bo4-ix#guide-step-danu-grinder-locations",
+      "overview": false,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Underground",
-      "availability": "conditional",
-      "description": "Three candidate recesses; consult the photographs. After Pack-a-Punch opens, inspect the skull walls in the Temple for the blue-marked skull shown below. Face it, activate your Specialist and interact; collect it from the floor. Put it in the active grinder in Flooded Crypt and fire fully charged Orion shots until it grinds. Take the bone meal from the bottom. Search below all four god emblems; the pillars in front of and behind Pack-a-Punch; both flanking walls; and the skull sections on each side of the upper stair exits. These cover the twelve documented spawn spots. The grinder has three possible positions, all in Flooded Crypt. Check the recessed wall sections around the room. The base Orion takes three fully charged shots; the upgraded version can finish sooner. Watch the grinder and collect its output rather than counting partial-charge shots. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-danu-1"
+      ]
     },
     {
-      "id": "danu-fertilizer",
-      "label": "Danu fertilizer ritual",
-      "layerId": "overview",
-      "x": 0.21700000000000003,
-      "y": 0.46799999999999997,
+      "id": "pyres",
+      "label": "Wooden pyres",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.666364,
+      "y": 0.495,
       "category": "quest",
-      "typeId": "ritual-site",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
+      "description": "Lure a Gladiator into throwing an axe through one of the two pyres.",
+      "source": "/guides/bo4-ix#guide-step-danu-wood",
+      "overview": false,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Three floors",
-      "availability": "conditional",
-      "description": "Place the prepared fertilizer between the two trees in Danu Tower: Arboretum. This starts a separate wait: allow two full non-special rounds until it emits green smoke. Trigger a Fire Bomb kill with a zombie standing directly over it. Blue cracks in the floor confirm the activation. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-danu-plant"
+      ]
+    },
+    {
+      "id": "charcoal",
+      "label": "Charcoal chain",
+      "room": "cauldron",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.23,
+      "y": 0.14,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Suspend the wood over the cauldron for two full rounds.",
+      "source": "/guides/bo4-ix#guide-step-danu-wood",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
     },
     {
       "id": "zeus-bowl",
       "label": "Fertilizer bowl",
-      "layerId": "overview",
-      "x": 0.877,
-      "y": 0.7280000000000001,
+      "room": "bath",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.78,
+      "y": 0.0775,
       "category": "quest",
       "typeId": "quest-mechanism",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
+      "description": "Mix the bone meal, charcoal and dung. Wait until the mixture is ready.",
+      "source": "/guides/bo4-ix#guide-step-danu-2",
+      "overview": false,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Three floors",
+      ]
+    },
+    {
+      "id": "obelisk",
+      "label": "Ra obelisk",
+      "room": "ra-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.160909,
+      "y": 0.825,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Interact together after the four souls reach Ra. Record the symbols in order.",
+      "source": "/guides/bo4-ix#guide-step-ra-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "stone",
+      "label": "Zeus podium stone",
+      "room": "arena",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.491818,
+      "y": 0.4975,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The entire team must interact to start the sequence.",
+      "source": "/guides/bo4-ix#guide-step-zeus-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "fire-bowl",
+      "label": "Fire bowl",
+      "room": "dr",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.5,
+      "y": 0.81875,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot through the broken opening after activating Pack-a-Punch.",
+      "source": "/guides/bo4-ix#guide-step-orion-head",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "sap",
+      "label": "Sap tree",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.811818,
+      "y": 0.8825,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Insert the Scorpion Key and leave the jar beneath the hole.",
+      "source": "/guides/bo4-ix#guide-step-orion-jar",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "boat",
+      "label": "Odin’s boat",
+      "room": "odin-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.194545,
+      "y": 0.1075,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Return the helmet, sword and cup. Throw Wraith Fire from Zeus.",
+      "source": "/guides/bo4-ix#guide-step-ix-perk",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "danu-fertilizer",
+      "label": "Danu fertilizer ritual",
+      "room": "arboretum",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.773636,
+      "y": 0.8775,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Plant between the trees. After the wait, trigger a Fire Bomb over the green smoke.",
+      "source": "/guides/bo4-ix#guide-step-danu-plant",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "grate",
+      "label": "Defense grate",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.095455,
+      "y": 0.5075,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Gather on the rear grate after all three symbol shots.",
+      "source": "/guides/bo4-ix#guide-step-odin-defense",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "symbols-0",
+      "label": "Odin symbols · line 1",
+      "room": "danu-tunnel",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.724545,
+      "y": 0.71375,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Line up three symbols with a single uncharged shot. Check the guide photo for the angle.",
+      "source": "/guides/bo4-ix#guide-step-zeus-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "symbols-1",
+      "label": "Odin symbols · line 2",
+      "room": "pit",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.254545,
+      "y": 0.46875,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Line up three symbols with a single uncharged shot. Check the guide photo for the angle.",
+      "source": "/guides/bo4-ix#guide-step-zeus-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "symbols-2",
+      "label": "Odin symbols · line 3",
+      "room": "crypts",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.687273,
+      "y": 0.27375,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Line up three symbols with a single uncharged shot. Check the guide photo for the angle.",
+      "source": "/guides/bo4-ix#guide-step-zeus-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "coin-burial",
+      "label": "Mad Hatter coin",
+      "room": "burial",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.273636,
+      "y": 0.92125,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Behind boxes by the Mystery Box.",
+      "source": "/guides/bo4-ix#guide-step-ix-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-danu",
+      "label": "Mad Hatter coin",
+      "room": "danu",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.902727,
+      "y": 0.79,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Through the window by the stairs.",
+      "source": "/guides/bo4-ix#guide-step-ix-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-odin",
+      "label": "Mad Hatter coin",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.099091,
+      "y": 0.1925,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Behind the grate near the stairs.",
+      "source": "/guides/bo4-ix#guide-step-ix-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-zeus-altar",
+      "label": "Mad Hatter coin",
+      "room": "zeus-altar",
+      "layerId": "altars",
+      "floor": "Altars & bridges",
+      "x": 0.862727,
+      "y": 0.245,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "At the statue base by the box.",
+      "source": "/guides/bo4-ix#guide-step-ix-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "skull",
+      "label": "Blue skull search",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.563636,
+      "y": 0.39375,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Examine the skull walls. Activate your Specialist in front of the marked skull.",
+      "source": "/guides/bo4-ix#guide-step-danu-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "chain",
+      "label": "Acid Trap chain",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.453636,
+      "y": 0.49,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "To the left as you face Pack-a-Punch.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "cog",
+      "label": "Acid Trap cog",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.543636,
+      "y": 0.49,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "To the right as you face Pack-a-Punch.",
+      "source": "/guides/bo4-ix#guide-step-orion-trap",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "helmet",
+      "label": "Helmet",
+      "room": "odin",
+      "layerId": "sand",
+      "floor": "Arena",
+      "x": 0.229091,
+      "y": 0.225,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Spear stand beside the Arena door.",
+      "source": "/guides/bo4-ix#guide-step-ix-perk",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "sword",
+      "label": "Sword",
+      "room": "crypts",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.728182,
+      "y": 0.2775,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Wall recess by the KN-57.",
+      "source": "/guides/bo4-ix#guide-step-ix-perk",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "cup",
+      "label": "Cup",
+      "room": "dr",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.426364,
+      "y": 0.81,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "By the stairs to Ra Burial Chamber.",
+      "source": "/guides/bo4-ix#guide-step-ix-perk",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "iron-top",
+      "label": "Iron Bull · ceiling piece",
+      "room": "temple",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.508182,
+      "y": 0.575,
+      "category": "quest",
+      "typeId": "quest-item",
       "availability": "conditional",
-      "description": "Lower crowd affinity to a full red thumbs-down and collect the dung gift the crowd throws into the Arena. Combine dung, bone meal and charcoal in the bowl at Zeus Tower: Bath House. Inspect it after a full non-special round and collect only when the mixture is ready; if it is not ready, allow another round. Running through Arena fire or throwing grenades into the crowd lowers affinity. Retrieve the jar for Orion first if using its quest. Dung costs points on pickup. Confirm you collected the gift instead of only seeing it land. Older walkthroughs budget two full bowl rounds. Readiness in your match is the deciding signal. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ix#guide-step-danu-2"
+      "precision": "area",
+      "description": "Shoot the glint overhead after igniting the three Zeus heads.",
+      "source": "/guides/bo4-ix#guide-step-iron-heads",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "iron-hand",
+      "label": "Iron Bull · statue hand",
+      "room": "oz",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.540909,
+      "y": 0.22625,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "In the broken statue’s hand after four different ignitions.",
+      "source": "/guides/bo4-ix#guide-step-iron-ignitions",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "iron-door",
+      "label": "Iron Bull · doorway",
+      "room": "fallen",
+      "layerId": "temple",
+      "floor": "Underground",
+      "x": 0.247273,
+      "y": 0.66125,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Above the passage to Collapsed Tunnel after the burning-blade kills.",
+      "source": "/guides/bo4-ix#guide-step-iron-final",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
     }
   ],
   "targets": [
     {
       "id": "guide-setup-1",
       "title": "Banner: complete three challenges. Ring four tower gongs; four heads into the Temple.",
-      "kind": "area",
+      "kind": "sequence",
       "locationIds": [
         "banners",
-        "danu-gong",
         "ra-gong",
+        "danu-gong",
         "odin-gong",
         "zeus-gong",
-        "pap",
-        "area-arena",
-        "area-danu",
-        "area-odin",
-        "area-zeus",
-        "area-temple"
+        "pap"
       ],
-      "guideAnchor": "guide-step-setup-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-1"
     },
     {
       "id": "guide-setup-2",
       "title": "Build the Brazen Bull in The Pit; get Death of Orion and upgrade it.",
       "kind": "area",
       "locationIds": [
+        "horns-1",
+        "horns-2",
+        "horns-3",
+        "blade-1",
+        "blade-2",
+        "blade-3",
+        "barrels-1",
+        "barrels-2",
+        "barrels-3",
         "shield-bench",
-        "area-arena",
-        "area-ra",
-        "area-odin",
-        "area-zeus",
-        "area-temple",
-        "area-pit"
+        "pap"
       ],
-      "guideAnchor": "guide-step-setup-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-2"
     },
     {
       "id": "guide-setup-3",
       "title": "Prepare Fire Bomb; begin the wood wait early. Save a bullet weapon for precision kills.",
       "kind": "area",
       "locationIds": [
-        "area-danu",
-        "area-zeus"
+        "pap",
+        "pyres"
       ],
-      "guideAnchor": "guide-step-setup-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-3"
     },
     {
       "id": "guide-danu-1",
       "title": "Find the blue-marked Temple skull → Specialist → Flooded Crypt grinder → collect bone meal.",
       "kind": "area",
       "locationIds": [
-        "skull-grinders",
-        "area-temple",
-        "area-crypt"
+        "skull",
+        "skull-grinders"
       ],
-      "guideAnchor": "guide-step-danu-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-1"
     },
     {
       "id": "guide-danu-grinder-locations",
       "title": "Flooded Crypt: locate the active grinder in one of these three recesses.",
       "kind": "area",
       "locationIds": [
-        "skull-grinders",
-        "area-crypt"
+        "skull-grinders"
       ],
-      "guideAnchor": "guide-step-danu-grinder-locations",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-grinder-locations"
     },
     {
       "id": "guide-danu-wood",
       "title": "Gladiator axe into a pyre → wood over Odin’s cauldron → wait and collect charcoal.",
       "kind": "area",
       "locationIds": [
-        "area-arena",
-        "area-odin"
+        "pyres",
+        "charcoal"
       ],
-      "guideAnchor": "guide-step-danu-wood",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-wood"
     },
     {
       "id": "guide-danu-2",
       "title": "Collect dung at minimum affinity; mix all three ingredients in Zeus’s Bath House bowl.",
       "kind": "area",
       "locationIds": [
-        "zeus-bowl",
         "area-arena",
-        "area-zeus"
+        "zeus-bowl"
       ],
-      "guideAnchor": "guide-step-danu-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-2"
     },
     {
       "id": "guide-danu-plant",
       "title": "Plant between Danu’s trees; wait for green smoke; Fire Bomb a zombie on top.",
       "kind": "area",
       "locationIds": [
-        "danu-fertilizer",
-        "area-danu"
+        "danu-fertilizer"
       ],
-      "guideAnchor": "guide-step-danu-plant",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-plant"
     },
     {
       "id": "guide-danu-3",
       "title": "Whole team on blue cracks → destroy red growth floor by floor → return teleport.",
-      "kind": "area",
+      "kind": "sequence",
       "locationIds": [
-        "area-danu"
+        "danu-fertilizer",
+        "area-danu",
+        "area-danu-altar"
       ],
-      "guideAnchor": "guide-step-danu-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-danu-3"
     },
     {
       "id": "guide-ra-1",
       "title": "Shield-shoot four bull targets; kill each summoned Gladiator.",
-      "kind": "area",
+      "kind": "candidates",
       "locationIds": [
-        "area-arena",
-        "area-danu",
-        "area-ra",
-        "area-odin",
-        "area-zeus",
-        "area-temple",
-        "area-pit",
-        "area-crypt"
+        "bull-0",
+        "bull-1",
+        "bull-2",
+        "bull-3",
+        "bull-4",
+        "bull-5",
+        "bull-6",
+        "bull-7",
+        "bull-8"
       ],
-      "guideAnchor": "guide-step-ra-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ra-1"
     },
     {
       "id": "guide-ra-target-gallery",
       "title": "Nine possible bull sightlines; only four are active in your match.",
-      "kind": "area",
+      "kind": "candidates",
       "locationIds": [
-        "area-arena"
+        "bull-0",
+        "bull-1",
+        "bull-2",
+        "bull-3",
+        "bull-4",
+        "bull-5",
+        "bull-6",
+        "bull-7",
+        "bull-8"
       ],
-      "guideAnchor": "guide-step-ra-target-gallery",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ra-target-gallery"
     },
     {
       "id": "guide-ra-2",
       "title": "Start at Ra’s obelisk; record four glyphs in the order they flash.",
       "kind": "area",
       "locationIds": [
-        "area-ra"
+        "obelisk"
       ],
-      "guideAnchor": "guide-step-ra-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ra-2"
+    },
+    {
+      "id": "guide-ra-3",
+      "title": "Follow the four-target order twice; clear the recorder for each fresh display.",
+      "kind": "area",
+      "locationIds": [
+        "obelisk"
+      ],
+      "guideAnchor": "guide-step-ra-3"
     },
     {
       "id": "guide-zeus-1",
       "title": "Central stone → raise four underground rods → stunned Kill-O-Watt kills inside four circles.",
       "kind": "area",
       "locationIds": [
-        "area-arena",
-        "area-danu",
-        "area-odin"
+        "stone",
+        "rod-0",
+        "rod-1",
+        "rod-2",
+        "rod-3"
       ],
-      "guideAnchor": "guide-step-zeus-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-zeus-1"
+    },
+    {
+      "id": "guide-zeus-rods",
+      "title": "Four rod positions: Odin Tunnel, Cursed Room, Danu Tunnel and Collapsed Tunnel.",
+      "kind": "area",
+      "locationIds": [
+        "rod-0",
+        "rod-1",
+        "rod-2",
+        "rod-3"
+      ],
+      "guideAnchor": "guide-step-zeus-rods"
     },
     {
       "id": "guide-zeus-2",
       "title": "Align and shoot three groups: Danu Tunnel, The Pit and The Crypts.",
       "kind": "area",
       "locationIds": [
-        "area-odin"
+        "symbols-0",
+        "symbols-1",
+        "symbols-2"
       ],
-      "guideAnchor": "guide-step-zeus-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-zeus-2"
     },
     {
       "id": "guide-odin-defense",
       "title": "All players on The Pit’s rear grate → clear lockdown waves → collect key.",
       "kind": "area",
       "locationIds": [
-        "area-pit"
+        "grate"
       ],
-      "guideAnchor": "guide-step-odin-defense",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-odin-defense"
     },
     {
       "id": "guide-zeus-3",
       "title": "Resupply before all players activate the red Arena portal.",
       "kind": "area",
       "locationIds": [
-        "area-arena"
+        "boss-gate"
       ],
-      "guideAnchor": "guide-step-zeus-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-zeus-3"
+    },
+    {
+      "id": "guide-boss-1",
+      "title": "Clear the opening wave → break Fury’s red side-armor points → shoot its forehead.",
+      "kind": "sequence",
+      "locationIds": [
+        "boss-gate",
+        "fury",
+        "stone-tower"
+      ],
+      "guideAnchor": "guide-step-boss-1"
+    },
+    {
+      "id": "guide-boss-2",
+      "title": "Repeat the full armor and head cycle on Wrath; defeat both elephants.",
+      "kind": "area",
+      "locationIds": [
+        "wrath"
+      ],
+      "guideAnchor": "guide-step-boss-2"
     },
     {
       "id": "guide-orion-trap",
       "title": "Three challenges give cauldron; Temple gives chain and cog; build Acid Trap.",
       "kind": "area",
       "locationIds": [
-        "area-arena",
-        "area-danu",
-        "area-odin",
-        "area-zeus",
-        "area-temple"
+        "banners",
+        "chain",
+        "cog",
+        "acid-danu",
+        "acid-ra",
+        "acid-odin",
+        "acid-zeus"
       ],
-      "guideAnchor": "guide-step-orion-trap",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-orion-trap"
     },
     {
       "id": "guide-orion-head",
       "title": "Knock over fire bowl → follow arrow to stone head → dissolve head → take key.",
       "kind": "area",
       "locationIds": [
-        "area-danu",
-        "area-ra",
-        "area-odin",
-        "area-zeus",
-        "area-temple"
+        "fire-bowl",
+        "area-stone-bridge",
+        "head-arboretum",
+        "head-burial",
+        "head-bath",
+        "head-cauldron"
       ],
-      "guideAnchor": "guide-step-orion-head",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-orion-head"
     },
     {
       "id": "guide-orion-jar",
       "title": "Keep full positive affinity for a whole round; tree key + jar; collect next round.",
       "kind": "area",
       "locationIds": [
-        "area-danu"
+        "area-arena",
+        "sap"
       ],
-      "guideAnchor": "guide-step-orion-jar",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-orion-jar"
     },
     {
       "id": "guide-orion-box",
       "title": "Poison the box’s side → next purchase gives Orion → Pack-a-Punch.",
-      "kind": "area",
+      "kind": "candidates",
       "locationIds": [
-        "area-temple"
+        "box-odin-altar",
+        "box-zeus-altar",
+        "box-ra-altar",
+        "box-danu-altar",
+        "box-cauldron",
+        "box-bath",
+        "box-burial",
+        "box-arboretum",
+        "box-cursed",
+        "box-fallen"
       ],
-      "guideAnchor": "guide-step-orion-box",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-orion-box"
     },
     {
       "id": "guide-iron-heads",
       "title": "Three Zeus bull heads → shoot and collect Temple ceiling component.",
       "kind": "area",
       "locationIds": [
-        "area-zeus",
-        "area-temple"
+        "area-zeus-altar",
+        "iron-top"
       ],
-      "guideAnchor": "guide-step-iron-heads",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-iron-heads"
     },
     {
       "id": "guide-iron-ignitions",
       "title": "Four distinct special types as ninth shield-melee kills; collect statue component.",
       "kind": "area",
       "locationIds": [
-        "area-odin",
-        "area-zeus",
-        "area-temple"
+        "iron-hand"
       ],
-      "guideAnchor": "guide-step-iron-ignitions",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-iron-ignitions"
     },
     {
       "id": "guide-iron-final",
       "title": "Burning-blade Gladiator + Brawler → Fallen Hero component → workbench.",
       "kind": "area",
       "locationIds": [
-        "area-pit"
+        "iron-door",
+        "shield-bench"
       ],
-      "guideAnchor": "guide-step-iron-final",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-iron-final"
     },
     {
       "id": "guide-ix-song",
       "title": "Shoot the four tower coins to play Mad Hatter.",
       "kind": "area",
       "locationIds": [
-        "area-danu",
-        "area-ra",
-        "area-odin",
-        "area-zeus"
+        "coin-burial",
+        "coin-danu",
+        "coin-odin",
+        "coin-zeus-altar"
       ],
-      "guideAnchor": "guide-step-ix-song",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ix-song"
     },
     {
       "id": "guide-ix-perk",
       "title": "Helmet + sword + cup onto Odin’s boat → ignite with Wraith Fire → wait seven rounds.",
       "kind": "area",
       "locationIds": [
-        "area-arena",
-        "area-danu",
-        "area-ra",
-        "area-odin",
-        "area-zeus",
-        "area-temple"
+        "helmet",
+        "sword",
+        "cup",
+        "boat",
+        "area-zeus-altar"
       ],
-      "guideAnchor": "guide-step-ix-perk",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ix-perk"
     }
   ],
   "quickLinks": {
@@ -713,10 +3110,14 @@
     "ra-1": "guide-ra-1",
     "ra-target-gallery": "guide-ra-target-gallery",
     "ra-2": "guide-ra-2",
+    "ra-3": "guide-ra-3",
     "zeus-1": "guide-zeus-1",
+    "zeus-rods": "guide-zeus-rods",
     "zeus-2": "guide-zeus-2",
     "odin-defense": "guide-odin-defense",
     "zeus-3": "guide-zeus-3",
+    "boss-1": "guide-boss-1",
+    "boss-2": "guide-boss-2",
     "orion-trap": "guide-orion-trap",
     "orion-head": "guide-orion-head",
     "orion-jar": "guide-orion-jar",
@@ -726,5 +3127,722 @@
     "iron-final": "guide-iron-final",
     "ix-song": "guide-ix-song",
     "ix-perk": "guide-ix-perk"
-  }
+  },
+  "floorplan": {
+    "start": "arena",
+    "orientation": "Odin and Zeus above • Ra and Danu below",
+    "links": [
+      {
+        "id": "arena-odin",
+        "from": "arena",
+        "to": "odin",
+        "kind": "walk",
+        "via": [
+          350,
+          244,
+          280,
+          146
+        ],
+        "note": "Open the Odin doorway from the sand.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=141s",
+        "width": 46,
+        "reverseNote": "Go through the tower doorway onto the sand."
+      },
+      {
+        "id": "arena-zeus",
+        "from": "arena",
+        "to": "zeus",
+        "kind": "walk",
+        "via": [
+          750,
+          244,
+          820,
+          146
+        ],
+        "note": "Open the Zeus doorway from the sand.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=180s",
+        "width": 46,
+        "reverseNote": "Go through the tower doorway onto the sand."
+      },
+      {
+        "id": "arena-ra",
+        "from": "arena",
+        "to": "ra",
+        "kind": "walk",
+        "via": [
+          350,
+          556,
+          280,
+          654
+        ],
+        "note": "Open the Ra doorway from the sand.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=102s",
+        "width": 46,
+        "reverseNote": "Go through the tower doorway onto the sand."
+      },
+      {
+        "id": "arena-danu",
+        "from": "arena",
+        "to": "danu",
+        "kind": "walk",
+        "via": [
+          750,
+          556,
+          820,
+          654
+        ],
+        "note": "Open the Danu doorway from the sand.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=51s",
+        "width": 46,
+        "reverseNote": "Go through the tower doorway onto the sand."
+      },
+      {
+        "id": "odin-odin-altar",
+        "from": "odin",
+        "to": "odin-altar",
+        "kind": "stairs",
+        "start": [
+          107,
+          88
+        ],
+        "end": [
+          95,
+          74
+        ],
+        "note": "Follow the upper steps to the Odin perk statue.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=141s",
+        "reverseNote": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena."
+      },
+      {
+        "id": "zeus-zeus-altar",
+        "from": "zeus",
+        "to": "zeus-altar",
+        "kind": "stairs",
+        "start": [
+          993,
+          88
+        ],
+        "end": [
+          1005,
+          74
+        ],
+        "note": "Follow the upper steps to the Zeus perk statue.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=180s",
+        "reverseNote": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena."
+      },
+      {
+        "id": "ra-ra-altar",
+        "from": "ra",
+        "to": "ra-altar",
+        "kind": "stairs",
+        "start": [
+          107,
+          712
+        ],
+        "end": [
+          95,
+          726
+        ],
+        "note": "Follow the upper steps to the Ra perk statue.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=102s",
+        "reverseNote": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena."
+      },
+      {
+        "id": "danu-danu-altar",
+        "from": "danu",
+        "to": "danu-altar",
+        "kind": "stairs",
+        "start": [
+          993,
+          712
+        ],
+        "end": [
+          1005,
+          726
+        ],
+        "note": "Follow the upper steps to the Danu perk statue.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=51s",
+        "reverseNote": "Go down the tower stairs beside the perk statue. Stop at the middle landing for the Arena."
+      },
+      {
+        "id": "odin-altar-drawbridge",
+        "from": "odin-altar",
+        "to": "drawbridge",
+        "kind": "walk",
+        "via": [
+          268,
+          103
+        ],
+        "note": "Use the bridge to cross between the Odin and Zeus altars.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=152s",
+        "width": 48
+      },
+      {
+        "id": "zeus-altar-drawbridge",
+        "from": "zeus-altar",
+        "to": "drawbridge",
+        "kind": "walk",
+        "via": [
+          832,
+          103
+        ],
+        "note": "Use the bridge to cross between the Odin and Zeus altars.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=152s",
+        "width": 48
+      },
+      {
+        "id": "ra-altar-stone-bridge",
+        "from": "ra-altar",
+        "to": "stone-bridge",
+        "kind": "walk",
+        "via": [
+          268,
+          697
+        ],
+        "note": "Use the bridge to cross between the Ra and Danu altars.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=114s",
+        "width": 48
+      },
+      {
+        "id": "danu-altar-stone-bridge",
+        "from": "danu-altar",
+        "to": "stone-bridge",
+        "kind": "walk",
+        "via": [
+          832,
+          697
+        ],
+        "note": "Use the bridge to cross between the Ra and Danu altars.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=114s",
+        "width": 48
+      },
+      {
+        "id": "odin-cauldron",
+        "from": "odin",
+        "to": "cauldron",
+        "kind": "stairs",
+        "start": [
+          131,
+          195
+        ],
+        "end": [
+          142,
+          84
+        ],
+        "note": "Take the lower flight between Odin Entrance and the tunnel level.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=163s",
+        "angle": [
+          180,
+          0
+        ]
+      },
+      {
+        "id": "cauldron-oz",
+        "from": "cauldron",
+        "to": "oz",
+        "kind": "walk",
+        "via": [
+          336,
+          110,
+          419,
+          158
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=274s"
+      },
+      {
+        "id": "zeus-bath",
+        "from": "zeus",
+        "to": "bath",
+        "kind": "stairs",
+        "start": [
+          969,
+          195
+        ],
+        "end": [
+          958,
+          84
+        ],
+        "note": "Take the lower flight between Zeus Entrance and the tunnel level.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=198s",
+        "angle": [
+          180,
+          0
+        ]
+      },
+      {
+        "id": "bath-oz",
+        "from": "bath",
+        "to": "oz",
+        "kind": "walk",
+        "via": [
+          764,
+          110,
+          681,
+          158
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=274s"
+      },
+      {
+        "id": "ra-burial",
+        "from": "ra",
+        "to": "burial",
+        "kind": "stairs",
+        "start": [
+          131,
+          605
+        ],
+        "end": [
+          142,
+          716
+        ],
+        "note": "Take the lower flight between Ra Entrance and the tunnel level.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=124s",
+        "angle": [
+          180,
+          0
+        ]
+      },
+      {
+        "id": "burial-dr",
+        "from": "burial",
+        "to": "dr",
+        "kind": "walk",
+        "via": [
+          336,
+          690,
+          419,
+          642
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=232s"
+      },
+      {
+        "id": "danu-arboretum",
+        "from": "danu",
+        "to": "arboretum",
+        "kind": "stairs",
+        "start": [
+          969,
+          605
+        ],
+        "end": [
+          958,
+          716
+        ],
+        "note": "Take the lower flight between Danu Entrance and the tunnel level.",
+        "title": "Stairs",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=78s",
+        "angle": [
+          180,
+          0
+        ]
+      },
+      {
+        "id": "arboretum-dr",
+        "from": "arboretum",
+        "to": "dr",
+        "kind": "walk",
+        "via": [
+          764,
+          690,
+          681,
+          642
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=232s"
+      },
+      {
+        "id": "oz-crypts",
+        "from": "oz",
+        "to": "crypts",
+        "kind": "walk",
+        "via": [
+          646,
+          167,
+          687,
+          219
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=208s"
+      },
+      {
+        "id": "crypts-cursed",
+        "from": "crypts",
+        "to": "cursed",
+        "kind": "walk",
+        "via": [
+          859,
+          241,
+          876,
+          294
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=214s"
+      },
+      {
+        "id": "cursed-crypt",
+        "from": "cursed",
+        "to": "crypt",
+        "kind": "walk",
+        "via": [
+          891,
+          359
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=217s"
+      },
+      {
+        "id": "crypt-danu-tunnel",
+        "from": "crypt",
+        "to": "danu-tunnel",
+        "kind": "walk",
+        "via": [
+          872,
+          444,
+          869,
+          515
+        ],
+        "note": "Watch the blade trap between the two rooms.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=227s"
+      },
+      {
+        "id": "danu-tunnel-dr",
+        "from": "danu-tunnel",
+        "to": "dr",
+        "kind": "walk",
+        "via": [
+          786,
+          573,
+          729,
+          625
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=232s"
+      },
+      {
+        "id": "dr-collapsed",
+        "from": "dr",
+        "to": "collapsed",
+        "kind": "walk",
+        "via": [
+          450,
+          634,
+          392,
+          579
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=237s"
+      },
+      {
+        "id": "collapsed-fallen",
+        "from": "collapsed",
+        "to": "fallen",
+        "kind": "walk",
+        "via": [
+          293,
+          536
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=242s"
+      },
+      {
+        "id": "fallen-pit",
+        "from": "fallen",
+        "to": "pit",
+        "kind": "walk",
+        "via": [
+          219,
+          456
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=248s"
+      },
+      {
+        "id": "pit-odin-tunnel",
+        "from": "pit",
+        "to": "odin-tunnel",
+        "kind": "walk",
+        "via": [
+          227,
+          326,
+          255,
+          265
+        ],
+        "note": "Watch for blades in the narrow passage.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=268s"
+      },
+      {
+        "id": "odin-tunnel-oz",
+        "from": "odin-tunnel",
+        "to": "oz",
+        "kind": "walk",
+        "via": [
+          349,
+          224,
+          415,
+          167
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=274s"
+      },
+      {
+        "id": "pit-temple",
+        "from": "pit",
+        "to": "temple",
+        "kind": "walk",
+        "via": [],
+        "note": "Use the side opening into the Temple.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=281s",
+        "width": 54,
+        "reverseNote": "Leave through the side opening beside the central chamber."
+      },
+      {
+        "id": "crypt-temple",
+        "from": "crypt",
+        "to": "temple",
+        "kind": "walk",
+        "via": [],
+        "note": "Use the side opening into the Temple.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=281s",
+        "width": 54,
+        "reverseNote": "Leave through the side opening beside the central chamber."
+      },
+      {
+        "id": "oz-temple",
+        "from": "oz",
+        "to": "temple",
+        "kind": "walk",
+        "via": [],
+        "note": "These gates break open when the four heads activate Pack-a-Punch.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=309s",
+        "requires": "Pack-a-Punch active",
+        "gate": [
+          550,
+          237,
+          0,
+          52
+        ],
+        "width": 52
+      },
+      {
+        "id": "dr-temple",
+        "from": "dr",
+        "to": "temple",
+        "kind": "walk",
+        "via": [],
+        "note": "These gates break open when the four heads activate Pack-a-Punch.",
+        "source": "https://www.youtube.com/watch?v=dy3DHzd885o&t=309s",
+        "requires": "Pack-a-Punch active",
+        "gate": [
+          550,
+          563,
+          0,
+          52
+        ],
+        "width": 52
+      },
+      {
+        "id": "arena-champions",
+        "from": "arena",
+        "to": "champions",
+        "kind": "portal",
+        "start": [
+          823,
+          400
+        ],
+        "end": [
+          548,
+          574
+        ],
+        "note": "Gather at the red portal across the Arena from spawn. This starts the final fight.",
+        "title": "Final challenge",
+        "source": "https://www.youtube.com/watch?v=N8avDKCDHbk&t=3s",
+        "requires": "Trials complete and team ready",
+        "oneWay": true,
+        "essential": true
+      }
+    ],
+    "runs": [
+      {
+        "title": "Four gongs to Pack-a-Punch",
+        "stops": [
+          "spawn",
+          "ra-gong",
+          "danu-gong",
+          "zeus-gong",
+          "odin-gong",
+          "pap"
+        ],
+        "note": "Clear one pair of altars, cross the Arena for the other pair, then enter the Temple from the Pit."
+      },
+      {
+        "title": "Brazen Bull search",
+        "stops": [
+          "spawn",
+          "area-ra-altar",
+          "area-odin-altar",
+          "area-odin",
+          "area-cauldron",
+          "area-bath",
+          "area-zeus",
+          "area-zeus-altar",
+          "shield-bench"
+        ],
+        "note": "One part per tower. Skip the remaining floors of a tower once you have its piece."
+      },
+      {
+        "title": "Danu ritual",
+        "stops": [
+          "skull",
+          "skull-grinders",
+          "pyres",
+          "charcoal",
+          "zeus-bowl",
+          "danu-fertilizer"
+        ],
+        "note": "Allow two rounds for charcoal. Collect the crowd gift before mixing the fertilizer."
+      }
+    ]
+  },
+  "filterGroups": [
+    {
+      "id": "sets",
+      "label": "Pin sets",
+      "defaultFilter": "brazen-bull-shield",
+      "filters": [
+        {
+          "id": "brazen-bull-shield",
+          "label": "Brazen Bull shield",
+          "locationIds": [
+            "horns-1",
+            "horns-2",
+            "horns-3",
+            "blade-1",
+            "blade-2",
+            "blade-3",
+            "barrels-1",
+            "barrels-2",
+            "barrels-3",
+            "shield-bench"
+          ]
+        },
+        {
+          "id": "tower-gongs",
+          "label": "Tower gongs",
+          "locationIds": [
+            "odin-gong",
+            "ra-gong",
+            "zeus-gong",
+            "danu-gong",
+            "pap"
+          ]
+        },
+        {
+          "id": "death-of-orion",
+          "label": "Death of Orion",
+          "locationIds": [
+            "fire-bowl",
+            "head-arboretum",
+            "head-burial",
+            "head-bath",
+            "head-cauldron",
+            "chain",
+            "cog",
+            "acid-danu",
+            "acid-ra",
+            "acid-odin",
+            "acid-zeus",
+            "sap"
+          ]
+        },
+        {
+          "id": "danu-ritual",
+          "label": "Danu ritual",
+          "locationIds": [
+            "pyres",
+            "charcoal",
+            "skull",
+            "skull-grinders",
+            "zeus-bowl",
+            "danu-fertilizer"
+          ]
+        },
+        {
+          "id": "ra-bull-symbols",
+          "label": "Ra bull symbols",
+          "locationIds": [
+            "bull-0",
+            "bull-1",
+            "bull-2",
+            "bull-3",
+            "bull-4",
+            "bull-5",
+            "bull-6",
+            "bull-7",
+            "bull-8",
+            "obelisk"
+          ]
+        },
+        {
+          "id": "zeus-rods",
+          "label": "Zeus rods",
+          "locationIds": [
+            "rod-0",
+            "rod-1",
+            "rod-2",
+            "rod-3",
+            "stone"
+          ]
+        },
+        {
+          "id": "odin-symbols",
+          "label": "Odin symbols",
+          "locationIds": [
+            "symbols-0",
+            "symbols-1",
+            "symbols-2"
+          ]
+        },
+        {
+          "id": "mad-hatter-coins",
+          "label": "Mad Hatter coins",
+          "locationIds": [
+            "coin-burial",
+            "coin-danu",
+            "coin-odin",
+            "coin-zeus-altar"
+          ]
+        },
+        {
+          "id": "final-challenge",
+          "label": "Final challenge",
+          "locationIds": [
+            "boss-gate",
+            "fury",
+            "wrath",
+            "stone-tower"
+          ]
+        },
+        {
+          "id": "odin-s-boat",
+          "label": "Odin’s boat",
+          "locationIds": [
+            "helmet",
+            "sword",
+            "cup",
+            "boat"
+          ]
+        }
+      ]
+    }
+  ]
 }

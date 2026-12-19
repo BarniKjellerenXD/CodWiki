@@ -15,13 +15,14 @@
           </div>
           <div v-if="mobileOpen" id="mobile-contents" class="mobile-contents"><GuideContents :groups="groups" :pins="pinnedToc" :active="active" :closed="current.groups" @go="scrollTo" @pin="togglePin" @group="toggleGroup" /></div>
           <nav v-show="view !== 'map'" class="guide-shortcuts" aria-label="Map shortcuts"><button v-for="item in sectionLinks?.length ? sectionLinks : shortcuts" :key="item.id" class="companion-button subtle" @click="scrollTo(item.id)">{{ item.text }}</button><button v-if="mapTools.length" class="companion-button subtle" @click="scrollTo('map-tools')">Tools ↗</button></nav>
-          <div v-if="confirmReset" class="companion-confirm" role="alert"><p>Start a fresh {{ title }} run? This clears its run checkboxes. <template v-if="defaultView === 'full'">Pins and reading settings stay saved.</template><template v-else>Account milestones, tool observations, pins and reading settings stay saved. Use each tool’s reset when starting new observations.</template></p><button class="companion-button primary" @click="startNewRun">Start new run</button><button class="companion-button" @click="confirmReset = false">Keep this run</button></div>
+          <div v-if="confirmReset" class="companion-confirm" role="alert"><p>Start a fresh {{ title }} run? This clears its run checkboxes<template v-if="mapId.startsWith('bo4-')"> and checked map locations</template>. <template v-if="defaultView === 'full'">Pins and reading settings stay saved.</template><template v-else>Account milestones, tool observations, pins and reading settings stay saved. Use each tool’s reset when starting new observations.</template></p><button class="companion-button primary" @click="startNewRun">Start new run</button><button class="companion-button" @click="confirmReset = false">Keep this run</button></div>
           <p v-if="saveError" role="status" class="companion-muted">Your browser could not save progress. Keep this page open to retain this run.</p>
           <div v-if="$slots.intro" v-show="view !== 'map'" class="guide-introduction"><slot name="intro" /></div>
           <div v-show="view === 'quick'" ref="quickRef" @click="onArticleClick"><QuestSteps ref="partsRef" :map-id="mapId" :label="questLabel" :phases="phases" :map-links="quickMapLinks" :completed="current.done" :hide-completed="current.hideCompleted" @hide="current.hideCompleted = $event; save()" @toggle="current.done = togglePart(current.done, $event); save()" @details="scrollTo" @visit="remember" /></div>
           <article v-show="view === 'full'" ref="articleRef" class="prose guide-article" @click="onArticleClick" @change="saveCollapsed"><slot /><GuideSourceNote :map-id="mapId" /></article>
           <section v-if="mapActivated" v-show="view === 'map'" ref="mapRef" class="guide-map-view" aria-label="Interactive map" tabindex="-1">
-            <LazyInteractiveMap v-if="mapData" :data="mapData" :target-id="selectedMapTarget" :active="view === 'map'" :can-return="true" @select="selectMapTarget" @back="returnToStep" @guide="openMapGuide" @ready="mapReady" />
+            <LazyBo4Map v-if="mapData?.floorplan" :data="mapData" :completed="current.done" @mark="markOnMap" :target-id="selectedMapTarget" :active="view === 'map'" :can-return="true" @select="selectMapTarget" @back="returnToStep" @guide="openMapGuide" @ready="mapReady" />
+            <LazyInteractiveMap v-else-if="mapData" :data="mapData" :target-id="selectedMapTarget" :active="view === 'map'" :can-return="true" @select="selectMapTarget" @back="returnToStep" @guide="openMapGuide" @ready="mapReady" />
             <div v-else class="guide-map-loading"><p v-if="mapLoading" role="status">Loading {{ title }} map…</p><p v-else role="alert">{{ mapError }}</p><button v-if="mapError" class="companion-button" @click="loadMap">Try again</button><button class="companion-button" @click="returnToStep">Back to guide</button></div>
           </section>
           <section v-if="mapTools.length" v-show="view !== 'map'" id="map-tools" class="map-tools"><span class="companion-label">Keep handy</span><h2>Tools for {{ title }}</h2><div><NuxtLink v-for="tool in mapTools" :key="tool.id" class="companion-button" :to="tool.route">{{ tool.name }} ↗</NuxtLink></div></section>
@@ -59,7 +60,7 @@ const allPhases = (quickQuests as Record<string, any[]>)[mapId] || []
 const branchInputId = useId()
 const selectedBranch = ref(props.branches?.some(branch => branch.id === route.query.branch) ? String(route.query.branch) : props.branches?.[0]?.id || '')
 provide('guide-branch', selectedBranch)
-const phases = computed(() => visibleGuidePhases(allPhases, selectedBranch.value))
+const phases = computed<typeof allPhases>(() => visibleGuidePhases(allPhases, selectedBranch.value))
 const quickMapLinks = (quickMapIndex as Record<string, Record<string, string>>)[mapId] || {}
 const { data: mapData, loading: mapLoading, error: mapError, load: loadMap } = useGuideMap(parentMap)
 const mapTools = catalogue.tools.filter(t => t.map === parentMap)
@@ -133,6 +134,12 @@ function mapReady() {
   // Lazy component loading can finish after the initial hash scroll, when the
   // document was still shorter than the viewport. Scroll once its layout exists.
   if (mounted && view.value === 'map') mapRef.value?.scrollIntoView({ behavior: 'auto', block: 'start' })
+}
+function markOnMap(id: string) {
+  // Map checks share the lifetime of the guide run. A separate prefix keeps
+  // them independent of quest progress, including multi-part quick steps.
+  current.value.done = togglePart(current.value.done, [{ id: 'check-pin-' + id }])
+  save()
 }
 function startNewRun() {
   const accountSteps = new Set(allPhases.filter(phase => phase.stateScope === 'account').flatMap(phase => phase.steps.map((step:any) => step.id)))

@@ -1,455 +1,3355 @@
 {
   "id": "bo4-ancient-evil",
   "name": "Ancient Evil",
-  "defaultLayer": "overview",
+  "defaultLayer": "delphi",
   "coverage": {
     "kind": "schematic",
-    "note": "Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins."
+    "note": "Start in Delphi. Ride Pegasus for the first crossing. The red portals cost 500 each and have different outbound and return locations. The Olympus inset shows the island order for the boss fight."
   },
   "sources": [
     {
-      "name": "CodWiki BO4 authored guide",
-      "url": "/guides/bo4-ancient-evil",
-      "note": "Guide passages supply named regions, service locations and explicitly described routes. Original CodWiki schematic; no external creator map image is copied."
+      "name": "Doughnuts · Zombies 101",
+      "url": "https://www.youtube.com/watch?v=8jovR3YeNng"
     },
     {
-      "name": "Guide reference 1",
-      "url": "https://www.reddit.com/r/CODZombies/wiki/ancient-evil/"
+      "name": "CodZMWiki · Ancient Evil guide",
+      "url": "/guides/bo4-ancient-evil"
     },
     {
-      "name": "Guide reference 2",
+      "name": "PvtLoganator · Delphi layout",
+      "url": "https://www.reddit.com/r/CODZombies/comments/b8vtvk/finally_got_to_play_ancient_evil_yesterday_so_ive/"
+    },
+    {
+      "name": "RayPoopertonIII · Ancient Evil reference",
+      "url": "https://www.reddit.com/r/CODZombies/comments/cry59h/ancient_evil_detailed_map_fanart_feedback_welcome/"
+    },
+    {
+      "name": "MMMrKennedy · Oracle clues and islands",
       "url": "https://mmmrkennedy.com/games/BO4/ancient_evil/ancient_evil_guide"
     },
     {
-      "name": "Guide reference 3",
-      "url": "https://www.codzombiesguides.com/main-quests/black-ops-4/ancient-evil/"
+      "name": "Community weapon table",
+      "url": "https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/"
+    },
+    {
+      "name": "FCPSITSGEP · Olympus arrival and all three island pairs",
+      "url": "https://www.youtube.com/watch?v=xRtnUNqiiGY"
     }
   ],
   "layers": [
     {
-      "id": "overview",
-      "label": "Regions · schematic",
-      "image": "/maps/bo4-ancient-evil/overview.svg",
-      "width": 1400,
-      "height": 980,
-      "note": "Schematic, not to scale. Lines show regional routes with intermediate rooms omitted. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins."
+      "id": "delphi",
+      "label": "Delphi",
+      "width": 1250,
+      "height": 960,
+      "note": "From Apollo, take Marketplace or Temple Terrace to reach the theater. Cross either section of the Treasuries to find Pegasus in the east.",
+      "image": "/maps/bo4-ancient-evil/overview.svg"
+    },
+    {
+      "id": "dark",
+      "label": "Dark Side",
+      "width": 1250,
+      "height": 960,
+      "note": "From Odin, take the left path to Cliff Ruins or the right path through the serpent. Both join at Pack-a-Punch. The two marked exits lead to different parts of Delphi.",
+      "image": "/maps/bo4-ancient-evil/dark.svg"
+    },
+    {
+      "id": "olympus",
+      "label": "Olympus",
+      "width": 1000,
+      "height": 770,
+      "note": "Arrive on Columns. The blue pads work while both islands remain. Forest falls first and Fountain falls second. Stay on Columns for Perseus.",
+      "encounter": true,
+      "orientation": "Columns at lower left · face the red pillar from the portal",
+      "image": "/maps/bo4-ancient-evil/olympus.svg"
     }
   ],
   "locations": [
     {
       "id": "area-apollo",
       "label": "Temple of Apollo",
-      "layerId": "overview",
-      "x": 0.17,
-      "y": 0.269,
-      "category": "area",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4352,
+      "y": 0.557292,
+      "shape": "M389 361H683V445H649V580H711V707H376V586H433V452H389Z",
+      "aliases": "spawn apollo temple oracle",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The Oracle and tribute bowls are inside. Take the single stairs to Marketplace or the opposite doors to Temple Terrace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=14s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Main city",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Oracle clue → pictured purple-glowing container → melee → hand → chosen shrine.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-3"
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-market",
+      "label": "Marketplace",
+      "room": "market",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4312,
+      "y": 0.876042,
+      "shape": "M379 783H450L480 754H599L629 783H712V922H426V887H379Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Find the shield bench under the awning by Saug. The trap leads into the baths on the right.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=42s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-craterus",
+      "label": "Monument of Craterus",
+      "room": "craterus",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.2104,
+      "y": 0.820833,
+      "shape": "M85 727H221L255 695H339V885H116Z",
+      "short": "Craterus",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Climb the steps from Marketplace to the GKS outline and the yellow shrine.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=54s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-spring",
+      "label": "Castalian Spring",
+      "room": "spring",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.232,
+      "y": 0.604167,
+      "shape": "M219 499H358V649H313V669H225Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The entrance court links the theater to the upper bridge and Craterus.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=63s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-amphitheater",
       "label": "Amphitheater",
-      "layerId": "overview",
-      "x": 0.5,
-      "y": 0.269,
-      "category": "area",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.0848,
+      "y": 0.609375,
+      "shape": "M183 462V690H127A114 114 0 1 1 127 462Z",
+      "aliases": "amphitheatre theater sentinel",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Fight the lockdown around the artifact. Return with Redeemed hands for the colored trial.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=68s",
       "activityIds": [
-        "navigation",
-        "main-quest"
-      ],
-      "floor": "Main city",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Amphitheater artifact → survive → collect bridle → kill Gegenees and take shield body.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
-      "id": "area-market",
-      "label": "Marketplace / Attalids",
-      "layerId": "overview",
-      "x": 0.83,
-      "y": 0.269,
-      "category": "area",
+      "id": "area-upper",
+      "label": "Upper Road",
+      "room": "upper",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.2272,
+      "y": 0.269792,
+      "shape": "M199 146H386V281H337V455H199Z",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Cross the bridge above the stream, or go under its arch to check the rocks for a handle.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=83s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Main city",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-riverpass",
+      "label": "Upper Road · river pass",
+      "room": "riverpass",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.0936,
+      "y": 0.371875,
+      "shape": "M67 214H167V428H80L40 404V279Z",
+      "short": "River pass",
+      "aliases": "river pass under bridge",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "At water level, go under the stone bridge by Swordfish. This path returns to Upper Road.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=88s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-terrace",
+      "label": "Temple Terrace",
+      "room": "terrace",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4336,
+      "y": 0.2625,
+      "shape": "M419 181H543V154H632V193H693V322H412Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The MOG faces the road. The route past the circular pedestal leads to Danu.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=96s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-offering",
+      "label": "Offering of the Attalids",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5288,
+      "y": 0.083333,
+      "shape": "M536 21H759V63H805V144H675L644 119H540Z",
+      "short": "Offering",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The sundial and the root targets surround Danu and a possible box site.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=113s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-sacred",
+      "label": "Sacred Way",
+      "room": "sacred",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6864,
+      "y": 0.172917,
+      "shape": "M836 78H938V231H828V176H804V159H836Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "This slope descends past the Maddox toward the ruined column at Stoa.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=121s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-stoa",
-      "label": "Stoa / Treasuries",
-      "layerId": "overview",
-      "x": 0.17,
-      "y": 0.539,
-      "category": "area",
+      "label": "Stoa of the Athenians",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6744,
+      "y": 0.341667,
+      "shape": "M775 267H951V444H797L759 395Z",
+      "short": "Stoa",
+      "aliases": "stoa of athenians serpent pass",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The ruined façade splits the route. Cut toward the Treasuries, or take the outer stairs to Spartan Monument.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=128s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Main city",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Amphitheater artifact → survive → collect bridle → kill Gegenees and take shield body.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-1"
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-spartan-stairs",
+      "label": "Spartan Monument · stairs",
+      "room": "spartan-stairs",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8168,
+      "y": 0.340625,
+      "shape": "M988 241h69l7 7v156l-7 7h-69l-7 -7v-156Z",
+      "short": "Stairs",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The box platform and two flights of steps lead around the monument.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=140s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-spartan",
       "label": "Spartan Monument",
-      "layerId": "overview",
-      "x": 0.5,
-      "y": 0.539,
-      "category": "area",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9216,
+      "y": 0.341667,
+      "shape": "M1101 193H1217V481H1100V442H1085V379H1101Z",
+      "short": "Spartan",
+      "aliases": "pegasus zeus",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Zeus and the blue Pegasus circle are at the far end of Delphi. Go down to the Gaia shrine and the portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=150s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Pegasus departure",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+        "navigation"
+      ]
     },
     {
-      "id": "area-riverpass",
-      "label": "River Pass / Upper Road",
-      "layerId": "overview",
-      "x": 0.83,
-      "y": 0.539,
-      "category": "area",
+      "id": "area-gaia",
+      "label": "Spartan Monument · lower",
+      "room": "gaia",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.884,
+      "y": 0.586458,
+      "shape": "M1034 512H1151V496H1224V638H1127V649H1034Z",
+      "short": "Gaia landing",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Look for the green shrine just beyond ICR-7. The inner steps bring you back to the box platform.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=160s",
       "activityIds": [
-        "navigation",
-        "main-quest"
-      ],
-      "floor": "Main city",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-treasuries",
+      "label": "Intersection of Treasuries",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7408,
+      "y": 0.646875,
+      "shape": "M841 480H921L993 544V718H860L820 654Z",
+      "short": "Treasuries",
+      "aliases": "intersection of treasuries",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Mozu and Auger stand on different sides of the divided road. Check both levels for spear shafts and cogs.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=187s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-crystal",
+      "label": "Treasuries · crystal",
+      "room": "crystal",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6232,
+      "y": 0.630208,
+      "shape": "M688 489H806V549H784V687H812V745H742L722 683V561H688Z",
+      "short": "Crystal path",
+      "aliases": "intersection of treasuries",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Take the side path past the chaos crystal toward the bathhouse.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=212s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-bath",
+      "label": "Gymnasium Bathhouse",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7192,
+      "y": 0.884375,
+      "shape": "M766 775H1002L1032 813V906L985 935H748V822Z",
+      "short": "Bathhouse",
+      "aliases": "gymnasium baths",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Ra looks across the pool. Take either entry from the divided road or go through the trap to Marketplace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=222s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-sorrow",
       "label": "River of Sorrow",
-      "layerId": "overview",
-      "x": 0.17,
-      "y": 0.8190000000000001,
-      "category": "area",
-      "typeId": "named-area",
-      "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
-      "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
+      "room": "sorrow",
+      "layerId": "dark",
       "floor": "Dark Side",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+      "x": 0.4848,
+      "y": 0.863542,
+      "shape": "M360 765H782L833 797V918H470V881H373Z",
+      "aliases": "river of sorrows portal landing",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "From the upper stairs, take either path around the river to Odin. The return portal points to Marketplace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=260s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-sorrow-west",
+      "label": "River of Sorrow · west",
+      "room": "sorrow-west",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2896,
+      "y": 0.711458,
+      "shape": "M285 741V653L359 558H446V655L389 746Z",
+      "short": "West river",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Climb past VAPR to the Odin junction at the foot of Cliff Ruins.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=275s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-sorrow-east",
+      "label": "River of Sorrow · east",
+      "room": "sorrow-east",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6928,
+      "y": 0.704167,
+      "shape": "M800 602H905L957 673V742L866 800L811 757Z",
+      "short": "East river",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Pass Spitfire and the symbol door on this side of the river.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=268s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-odin",
+      "label": "River of Sorrow · Odin",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4928,
+      "y": 0.60625,
+      "shape": "M485 533H727L763 611H466Z",
+      "short": "Odin junction",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The red river for Charon runs beside Odin. The two paths meet here under the cliffs.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=280s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-cliffs",
-      "label": "Python Pass / Cliff Ruins",
-      "layerId": "overview",
-      "x": 0.5,
-      "y": 0.8190000000000001,
-      "category": "area",
-      "typeId": "named-area",
-      "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
-      "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
+      "label": "Cliff Ruins",
+      "room": "cliffs",
+      "layerId": "dark",
       "floor": "Dark Side",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+      "x": 0.2056,
+      "y": 0.395833,
+      "shape": "M124 290H335V437L282 466H179L127 423Z",
+      "aliases": "cliff ruins eagle",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Check the ground cage by Koshka. Cross the broken bridge toward Pack-a-Punch.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=339s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-forge",
+      "label": "Cliff Ruins · forge",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.1184,
+      "y": 0.608333,
+      "shape": "M39 509H243V691H95L39 650Z",
+      "short": "Forge",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The forge, second tribute bowl and a possible anvil spawn are along the outer edge.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=347s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-cliffs-box",
+      "label": "Cliff Ruins · box",
+      "room": "cliffs-box",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2872,
+      "y": 0.514583,
+      "shape": "M319 471H349V394H431V525H317Z",
+      "short": "Cliff box",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Pass the ruined column and the Mystery Box platform above the forge.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=355s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-bridge",
+      "label": "Cliff Ruins · broken bridge",
+      "room": "bridge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2952,
+      "y": 0.259375,
+      "shape": "M251 260L317 160H389L433 207L375 298H318Z",
+      "short": "Broken bridge",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Look right on the broken bridge when heading to Center of the World.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=335s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-python",
+      "label": "Python Pass",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6936,
+      "y": 0.525,
+      "shape": "M774 436H926V536H886L866 581H771Z",
+      "aliases": "serpent pass charon",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The red shrine and box are together. The path forks around the hanging cage.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=287s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-cage",
+      "label": "Python Pass · high path",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.8648,
+      "y": 0.415625,
+      "shape": "M966 261H1152L1210 329L1104 498H970Z",
+      "short": "Cage ridge",
+      "aliases": "serpent pass titan",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Shoot down the eagle cage and use a Specialist. The Titan is on the far wall.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=304s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-mouth",
+      "label": "Python Pass · throat",
+      "room": "mouth",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.7112,
+      "y": 0.247917,
+      "shape": "M791 125H915L993 192L917 333H836L789 271Z",
+      "short": "Venom trap",
+      "aliases": "serpent pass",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Enter the serpent through the rocks by the venom trap. The other end comes out beside the blue shrine.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=313s",
+      "activityIds": [
+        "navigation"
+      ]
     },
     {
       "id": "area-center",
       "label": "Center of the World",
-      "layerId": "overview",
-      "x": 0.83,
-      "y": 0.8190000000000001,
-      "category": "area",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4824,
+      "y": 0.235417,
+      "shape": "M454 157H744V250L695 293H661V330H557V297H488L454 256Z",
+      "short": "World Center",
+      "aliases": "center of the world dark side pack-a-punch",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
+      "description": "Survive the eagle defense for Pack-a-Punch. Ouranos faces the machine across the open court.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=323s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-crest",
+      "label": "Center of the World · ramp",
+      "room": "crest",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4856,
+      "y": 0.071875,
+      "shape": "M398 143L468 33H758L799 118H710L668 103H521L475 128Z",
+      "short": "Upper ramp",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The curving ramps behind the machine run up to the separate return portal to Temple Terrace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=328s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-cage-python",
+      "label": "Ledge drop → Python Pass",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.7864,
+      "y": 0.394792,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Drop from the upper ledge onto the inside path. Use the long way to climb back.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=299s",
+      "overview": false,
+      "linkId": "cage-python"
+    },
+    {
+      "id": "via-spartan-sorrow",
+      "label": "Pegasus → River of Sorrow · Dark Side",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.924,
+      "y": 0.292708,
+      "category": "travel",
+      "typeId": "fast-travel",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "With the Golden Bridle, gather at the blue circle and ride to the river. This is the first crossing.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": true,
+      "linkId": "spartan-sorrow"
+    },
+    {
+      "id": "via-amphitheater-cliffs",
+      "label": "Red portal → Cliff Ruins · Dark Side",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.036,
+      "y": 0.6,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=72s",
+      "overview": true,
+      "linkId": "amphitheater-cliffs"
+    },
+    {
+      "id": "via-stoa-python",
+      "label": "Red portal → Python Pass · Dark Side",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6312,
+      "y": 0.3875,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=129s",
+      "overview": true,
+      "linkId": "stoa-python"
+    },
+    {
+      "id": "via-gaia-sorrow",
+      "label": "Red portal → River of Sorrow · Dark Side",
+      "room": "gaia",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8952,
+      "y": 0.55,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=252s",
+      "overview": true,
+      "linkId": "gaia-sorrow"
+    },
+    {
+      "id": "via-crest-terrace",
+      "label": "Red portal → Temple Terrace · Delphi",
+      "room": "crest",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4864,
+      "y": 0.071875,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=328s",
+      "overview": true,
+      "linkId": "crest-terrace"
+    },
+    {
+      "id": "via-sorrow-market",
+      "label": "Red portal → Marketplace · Delphi",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4624,
+      "y": 0.928125,
+      "category": "travel",
+      "typeId": "portal",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=366s",
+      "overview": true,
+      "linkId": "sorrow-market"
+    },
+    {
+      "id": "area-forest",
+      "label": "Mount Olympus · Forest",
+      "room": "forest",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.5,
+      "y": 0.185714,
+      "shape": "M310 143a190 132 0 1 0 380 0a190 132 0 1 0 -380 0Z",
+      "short": "Forest",
+      "aliases": "boss arena pegasus perseus ",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Leave by a blue pad before Pegasus destroys this island first. Look for grass, white flowers and trees.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=307s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "island-0",
+      "label": "First collapse · Forest",
+      "room": "forest",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.5,
+      "y": 0.248052,
+      "category": "quest",
+      "typeId": "reference-landmark",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Leave by a blue pad before Pegasus destroys this island first. Look for grass, white flowers and trees.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=307s",
       "overview": true,
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Dark Side",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins. Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-fountain",
+      "label": "Mount Olympus · Fountain",
+      "room": "fountain",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.778,
+      "y": 0.715584,
+      "shape": "M588 551a190 132 0 1 0 380 0a190 132 0 1 0 -380 0Z",
+      "short": "Fountain",
+      "aliases": "boss arena pegasus perseus fountains",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The statue and shallow water mark the second island to fall. Jump to Columns before the collapse.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=280s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "island-1",
+      "label": "Second collapse · Fountain",
+      "room": "fountain",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.778,
+      "y": 0.646753,
+      "category": "quest",
+      "typeId": "reference-landmark",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The statue and shallow water mark the second island to fall. Jump to Columns before the collapse.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=280s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "area-olympus",
+      "label": "Mount Olympus · Columns",
+      "room": "olympus",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.222,
+      "y": 0.715584,
+      "shape": "M32 551a190 132 0 1 0 380 0a190 132 0 1 0 -380 0Z",
+      "short": "Columns",
+      "aliases": "boss arena pegasus perseus ",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The portal brings you here. Return for the final phase. Perseus moves between the central pillar and this island.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=215s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "island-2",
+      "label": "Arrival & last stand · Columns",
+      "room": "olympus",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.222,
+      "y": 0.646753,
+      "category": "quest",
+      "typeId": "reference-landmark",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The portal brings you here. Return for the final phase. Perseus moves between the central pillar and this island.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=215s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "via-olympus-fountain",
+      "label": "Jump pad → Mount Olympus · Fountain",
+      "room": "olympus",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.384,
+      "y": 0.709091,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=272s",
+      "overview": true,
+      "linkId": "olympus-fountain"
+    },
+    {
+      "id": "via-olympus-fountain-return",
+      "label": "Jump pad → Mount Olympus · Columns",
+      "room": "fountain",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.616,
+      "y": 0.709091,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=272s",
+      "overview": true,
+      "linkId": "olympus-fountain"
+    },
+    {
+      "id": "via-fountain-forest",
+      "label": "Jump pad → Mount Olympus · Forest",
+      "room": "fountain",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.687,
+      "y": 0.605195,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=295s",
+      "overview": true,
+      "linkId": "fountain-forest"
+    },
+    {
+      "id": "via-fountain-forest-return",
+      "label": "Jump pad → Mount Olympus · Fountain",
+      "room": "forest",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.593,
+      "y": 0.290909,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=295s",
+      "overview": true,
+      "linkId": "fountain-forest"
+    },
+    {
+      "id": "via-olympus-forest",
+      "label": "Jump pad → Mount Olympus · Forest",
+      "room": "olympus",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.313,
+      "y": 0.605195,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=337s",
+      "overview": true,
+      "linkId": "olympus-forest"
+    },
+    {
+      "id": "via-olympus-forest-return",
+      "label": "Jump pad → Mount Olympus · Columns",
+      "room": "forest",
+      "layerId": "olympus",
+      "floor": "Olympus",
+      "x": 0.407,
+      "y": 0.290909,
+      "category": "travel",
+      "typeId": "launch-pad",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+      "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=337s",
+      "overview": true,
+      "linkId": "olympus-forest"
+    },
+    {
+      "id": "spawn",
+      "label": "Temple spawn",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4336,
+      "y": 0.573958,
+      "category": "quest",
+      "typeId": "spawn-area",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Face the tribute bowls. Find the stairs to Marketplace behind you.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=13s",
+      "overview": true
     },
     {
       "id": "artifact",
       "label": "Sentinel Artifact",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.288,
-      "category": "quest",
-      "typeId": "quest-mechanism",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1088,
+      "y": 0.601042,
+      "category": "upgrade",
+      "typeId": "power-switch",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Start the lockdown in the arena. Aim for the skeletons’ heads.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=69s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Main city",
-      "availability": "conditional",
-      "description": "Open the Amphitheater and interact with the Sentinel Artifact. Headshot the skeletons so they stay dead, then survive until Pegasus finishes the lockdown. Find the Golden Bridle on its pedestal at either Intersection of Treasuries, between the red crystal and cart, or Stoa of the Athenians beside the descending stairs. Kill the Gegenees it summons and collect the shield body. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-1"
+      ]
     },
     {
       "id": "shield",
-      "label": "Apollo’s Will workbench",
-      "layerId": "overview",
-      "x": 0.7829999999999999,
-      "y": 0.288,
+      "label": "Apollo’s Will bench",
+      "room": "market",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4912,
+      "y": 0.927083,
       "category": "equipment",
       "typeId": "workbench",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Beside Saug. Collect the spear, handle and a shield body from a Gegenees.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=44s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Main city",
-      "availability": "conditional",
-      "description": "Collect Apollo’s Will’s handle and spear, then build the shield at the Marketplace bench beside the Saug wallbuy. Ride Pegasus from the blue circle at Spartan Monument to River of Sorrow. Open both eagle cages with your Specialist: shoot down the hanging Python Pass cage first; the other is on the ground in Cliff Ruins by the Koshka. Go to Center of the World and survive until the eagles reveal Pack-a-Punch. Handle group, River Pass / Upper Road bridge: lower bridge support, rock near the upper bridge, or rock in the river underneath. Spear group: Stoa of the Athenians behind the Mozu wall; Intersection of Treasuries opposite Mozu; or statue base across from Auger DMR. The shield body comes from a Gegenees. Use shield spear throws at its head when later Gegenees need to be killed. Fast-travel portals open after Pack-a-Punch. Collect the three Pegasus Strike parts during this first Dark Side visit to save a later search. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
-    },
-    {
-      "id": "bridle",
-      "label": "Golden Bridle candidates",
-      "layerId": "overview",
-      "x": 0.12300000000000001,
-      "y": 0.558,
-      "category": "quest",
-      "typeId": "quest-item",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Main city",
-      "availability": "conditional",
-      "description": "Open the Amphitheater and interact with the Sentinel Artifact. Headshot the skeletons so they stay dead, then survive until Pegasus finishes the lockdown. Find the Golden Bridle on its pedestal at either Intersection of Treasuries, between the red crystal and cart, or Stoa of the Athenians beside the descending stairs. Kill the Gegenees it summons and collect the shield body. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-1"
+      ]
     },
     {
       "id": "pegasus",
-      "label": "Pegasus departure circle",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.558,
-      "category": "travel",
-      "typeId": "fast-travel",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Pegasus departure",
-      "availability": "conditional",
-      "description": "Collect Apollo’s Will’s handle and spear, then build the shield at the Marketplace bench beside the Saug wallbuy. Ride Pegasus from the blue circle at Spartan Monument to River of Sorrow. Open both eagle cages with your Specialist: shoot down the hanging Python Pass cage first; the other is on the ground in Cliff Ruins by the Koshka. Go to Center of the World and survive until the eagles reveal Pack-a-Punch. Handle group, River Pass / Upper Road bridge: lower bridge support, rock near the upper bridge, or rock in the river underneath. Spear group: Stoa of the Athenians behind the Mozu wall; Intersection of Treasuries opposite Mozu; or statue base across from Auger DMR. The shield body comes from a Gegenees. Use shield spear throws at its head when later Gegenees need to be killed. Fast-travel portals open after Pack-a-Punch. Collect the three Pegasus Strike parts during this first Dark Side visit to save a later search. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
-    },
-    {
-      "id": "eagles",
-      "label": "Two eagle cage regions",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.8380000000000001,
+      "label": "Pegasus summon circle",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9112,
+      "y": 0.272917,
       "category": "quest",
       "typeId": "quest-mechanism",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
+      "description": "Stand here with the Golden Bridle to enter the Dark Side.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Dark Side",
-      "availability": "conditional",
-      "description": "Collect Apollo’s Will’s handle and spear, then build the shield at the Marketplace bench beside the Saug wallbuy. Ride Pegasus from the blue circle at Spartan Monument to River of Sorrow. Open both eagle cages with your Specialist: shoot down the hanging Python Pass cage first; the other is on the ground in Cliff Ruins by the Koshka. Go to Center of the World and survive until the eagles reveal Pack-a-Punch. Handle group, River Pass / Upper Road bridge: lower bridge support, rock near the upper bridge, or rock in the river underneath. Spear group: Stoa of the Athenians behind the Mozu wall; Intersection of Treasuries opposite Mozu; or statue base across from Auger DMR. The shield body comes from a Gegenees. Use shield spear throws at its head when later Gegenees need to be killed. Fast-travel portals open after Pack-a-Punch. Collect the three Pegasus Strike parts during this first Dark Side visit to save a later search. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+      ]
     },
     {
       "id": "pap",
       "label": "Pack-a-Punch",
-      "layerId": "overview",
-      "x": 0.7829999999999999,
-      "y": 0.8380000000000001,
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4816,
+      "y": 0.185417,
       "category": "upgrade",
       "typeId": "pack-a-punch",
+      "availability": "conditional",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Free both eagles, then defend the court to reveal the machine.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=324s",
       "overview": true,
       "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Dark Side",
-      "availability": "conditional",
-      "description": "Collect Apollo’s Will’s handle and spear, then build the shield at the Marketplace bench beside the Saug wallbuy. Ride Pegasus from the blue circle at Spartan Monument to River of Sorrow. Open both eagle cages with your Specialist: shoot down the hanging Python Pass cage first; the other is on the ground in Cliff Ruins by the Koshka. Go to Center of the World and survive until the eagles reveal Pack-a-Punch. Handle group, River Pass / Upper Road bridge: lower bridge support, rock near the upper bridge, or rock in the river underneath. Spear group: Stoa of the Athenians behind the Mozu wall; Intersection of Treasuries opposite Mozu; or statue base across from Auger DMR. The shield body comes from a Gegenees. Use shield spear throws at its head when later Gegenees need to be killed. Fast-travel portals open after Pack-a-Punch. Collect the three Pegasus Strike parts during this first Dark Side visit to save a later search. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-setup-2"
+        "main-quest",
+        "side-quests"
+      ]
     },
     {
       "id": "flame",
-      "label": "Eternal Flame / tribute bowls",
-      "layerId": "overview",
-      "x": 0.12300000000000001,
-      "y": 0.288,
+      "label": "Eternal Flame",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.528,
+      "y": 0.697917,
       "category": "quest",
       "typeId": "ritual-site",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Earn nine tribute points per player and ignite the shield spear at the blue flame.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "forge",
+      "label": "Pegasus Strike forge",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.0768,
+      "y": 0.617708,
+      "category": "equipment",
+      "typeId": "workbench",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Combine the hammer, anvil and tongs by the forge fire.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=346s",
       "overview": true,
       "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Main city",
-      "availability": "conditional",
-      "description": "Start tribute challenges at the bowls in Temple of Apollo or Cliff Ruins. Keep completing tasks to raise your personal reward rarity, then claim rewards at the Temple pillars. The Eternal Flame needs nine tribute points per player in the match: Common = 0.5, Rare = 1, Legendary = 4, Epic = 6. Check that the Temple flame turns blue before continuing. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-flame-1"
+        "side-quests"
+      ]
     },
     {
       "id": "ballista",
-      "label": "Ballista / symbol door",
-      "layerId": "overview",
-      "x": 0.12300000000000001,
-      "y": 0.8380000000000001,
+      "label": "Ballista",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4904,
+      "y": 0.898958,
       "category": "quest",
       "typeId": "quest-mechanism",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Dark Side",
       "availability": "conditional",
-      "description": "At River of Sorrow, find the symbol door beside the Spitfire wallbuy. Use a bullet weapon to shoot the six panels in the numbered order in the image. Reading rows from top and columns from left, the positions are R3 C2 → R1 C2 → R3 C5 → R4 C4 → R2 C1 → R2 C4. A wrong shot clears the display; restart from the first panel. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-ballista-door"
+      "precision": "area",
+      "description": "Place Pegasus Strike on the blue mark above the stairs. Use charged Ouranos shots to rotate the launcher.",
+      "source": "/guides/bo4-ancient-evil#guide-step-boss-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
     },
     {
       "id": "boss-portal",
-      "label": "Boss portal entrance",
-      "layerId": "overview",
-      "x": 0.877,
-      "y": 0.8380000000000001,
-      "category": "travel",
-      "typeId": "portal",
+      "label": "Olympus portal",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.5024,
+      "y": 0.2125,
+      "category": "quest",
+      "typeId": "boss-arena",
+      "availability": "conditional",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Behind the machine. Take the team through after firing the ballista.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ballista-ready",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bowl",
+      "label": "Tribute bowl · temple",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4904,
+      "y": 0.519792,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Accept challenges and collect your rewards at the pillars.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=13s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
+      ]
+    },
+    {
+      "id": "bowl-dark",
+      "label": "Tribute bowl · Cliff Ruins",
+      "room": "forge",
+      "layerId": "dark",
       "floor": "Dark Side",
+      "x": 0.1632,
+      "y": 0.671875,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Take another tribute on the forge side of the path.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=349s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "door",
+      "label": "Symbol door",
+      "room": "sorrow-east",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.7152,
+      "y": 0.755208,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Beside Spitfire. Use the six shots pictured in the guide.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ballista-door",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "perk-danu",
+      "label": "Danu",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4592,
+      "y": 0.064583,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Danu slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=114s",
+      "overview": true
+    },
+    {
+      "id": "perk-ra",
+      "label": "Ra",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7976,
+      "y": 0.877083,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Ra slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=220s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "perk-zeus",
+      "label": "Zeus",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9384,
+      "y": 0.234375,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Zeus slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=145s",
+      "overview": true,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "perk-odin",
+      "label": "Odin",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4928,
+      "y": 0.585417,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Odin slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=279s",
+      "overview": true,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "box-spring",
+      "label": "Mystery Box · Castalian Spring",
+      "room": "spring",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.2648,
+      "y": 0.639583,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=60s",
+      "overview": true
+    },
+    {
+      "id": "box-offering",
+      "label": "Mystery Box · Offering of the Attalids",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6176,
+      "y": 0.110417,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=116s",
+      "overview": true
+    },
+    {
+      "id": "box-spartan-stairs",
+      "label": "Mystery Box · Spartan Monument · stairs",
+      "room": "spartan-stairs",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8144,
+      "y": 0.339583,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=142s",
+      "overview": true
+    },
+    {
+      "id": "box-bath",
+      "label": "Mystery Box · Gymnasium Bathhouse",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6376,
+      "y": 0.944792,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=223s",
+      "overview": true
+    },
+    {
+      "id": "box-python",
+      "label": "Mystery Box · Python Pass",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6392,
+      "y": 0.48125,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=286s",
+      "overview": true
+    },
+    {
+      "id": "box-cliffs-box",
+      "label": "Mystery Box · Cliff Ruins · box",
+      "room": "cliffs-box",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.3088,
+      "y": 0.461458,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=354s",
+      "overview": true
+    },
+    {
+      "id": "wall-essex-model-07",
+      "label": "Essex Model 07",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.3608,
+      "y": 0.519792,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Essex Model 07 wall outline in Temple of Apollo.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=17s",
+      "overview": false
+    },
+    {
+      "id": "wall-strife",
+      "label": "Strife",
+      "room": "apollo",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5328,
+      "y": 0.713542,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Strife wall outline in Temple of Apollo.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=30s",
+      "overview": false
+    },
+    {
+      "id": "wall-saug-9mm",
+      "label": "Saug 9mm",
+      "room": "market",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4272,
+      "y": 0.936458,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Saug 9mm wall outline in Marketplace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=46s",
+      "overview": false
+    },
+    {
+      "id": "wall-gks",
+      "label": "GKS",
+      "room": "craterus",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.2528,
+      "y": 0.878125,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the GKS wall outline in Monument of Craterus.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=53s",
+      "overview": false
+    },
+    {
+      "id": "wall-bowie-knife",
+      "label": "Bowie Knife",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1272,
+      "y": 0.536458,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Bowie Knife wall outline in Amphitheater.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=63s",
+      "overview": false
+    },
+    {
+      "id": "wall-kn-57",
+      "label": "KN-57",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1216,
+      "y": 0.673958,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the KN-57 wall outline in Amphitheater.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=66s",
+      "overview": false
+    },
+    {
+      "id": "wall-swordfish",
+      "label": "Swordfish",
+      "room": "upper",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.2448,
+      "y": 0.411458,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Swordfish wall outline in Upper Road.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=82s",
+      "overview": false
+    },
+    {
+      "id": "wall-mog-12",
+      "label": "MOG 12",
+      "room": "terrace",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.3664,
+      "y": 0.247917,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MOG 12 wall outline in Temple Terrace.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=96s",
+      "overview": false
+    },
+    {
+      "id": "wall-mx9",
+      "label": "MX9",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5424,
+      "y": 0.117708,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MX9 wall outline in Offering of the Attalids.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=111s",
+      "overview": false
+    },
+    {
+      "id": "wall-maddox-rfb",
+      "label": "Maddox RFB",
+      "room": "sacred",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7264,
+      "y": 0.18125,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "At the turn from Sacred Way toward Stoa.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=121s",
+      "overview": false
+    },
+    {
+      "id": "wall-icr-7",
+      "label": "ICR-7",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.956,
+      "y": 0.429167,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the ICR-7 wall outline in Spartan Monument.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=154s",
+      "overview": false
+    },
+    {
+      "id": "wall-auger-dmr",
+      "label": "Auger DMR",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.776,
+      "y": 0.7,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Auger DMR wall outline in Intersection of Treasuries.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=186s",
+      "overview": false
+    },
+    {
+      "id": "wall-mozu",
+      "label": "Mozu",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6896,
+      "y": 0.532292,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Mozu wall outline in Intersection of Treasuries.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=194s",
+      "overview": false
+    },
+    {
+      "id": "wall-m1897-trebuchet",
+      "label": "M1897 Trebuchet",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6208,
+      "y": 0.928125,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the M1897 Trebuchet wall outline in Gymnasium Bathhouse.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=226s",
+      "overview": false
+    },
+    {
+      "id": "wall-spitfire",
+      "label": "Spitfire",
+      "room": "sorrow-east",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6968,
+      "y": 0.797917,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Spitfire wall outline in River of Sorrow · east.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=268s",
+      "overview": false
+    },
+    {
+      "id": "wall-vapr-xkg",
+      "label": "VAPR-XKG",
+      "room": "sorrow-west",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.26,
+      "y": 0.720833,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the VAPR-XKG wall outline in River of Sorrow · west.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=275s",
+      "overview": false
+    },
+    {
+      "id": "wall-titan",
+      "label": "Titan",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.9032,
+      "y": 0.409375,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Titan wall outline in Python Pass · high path.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=305s",
+      "overview": false
+    },
+    {
+      "id": "wall-koshka",
+      "label": "Koshka",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.1648,
+      "y": 0.338542,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Koshka wall outline in Cliff Ruins.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=341s",
+      "overview": false
+    },
+    {
+      "id": "bridle-1",
+      "label": "Golden Bridle · 1",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.684,
+      "y": 0.709375,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Pedestal between the red crystal and cart.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bridle-2",
+      "label": "Golden Bridle · 2",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7352,
+      "y": 0.380208,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Pedestal beside the descending stairs.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "handle-1",
+      "label": "Apollo’s Will · handle · 1",
+      "room": "riverpass",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1064,
+      "y": 0.397917,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the bridge support.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "handle-2",
+      "label": "Apollo’s Will · handle · 2",
+      "room": "upper",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1832,
+      "y": 0.329167,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Rock on the upper path.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "handle-3",
+      "label": "Apollo’s Will · handle · 3",
+      "room": "riverpass",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.068,
+      "y": 0.336458,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Rock in the stream beneath the bridge.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "spear-1",
+      "label": "Apollo’s Will · spear · 1",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6544,
+      "y": 0.433333,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Behind the Mozu wall.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "spear-2",
+      "label": "Apollo’s Will · spear · 2",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.728,
+      "y": 0.530208,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Opposite Mozu.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "spear-3",
+      "label": "Apollo’s Will · spear · 3",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7008,
+      "y": 0.660417,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "At the statue across from Auger.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "eagle-python",
+      "label": "Hanging eagle cage",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.8216,
+      "y": 0.41875,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot down the cage by Titan before you break it with your Specialist.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "eagle-cliff",
+      "label": "Ground eagle cage",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2032,
+      "y": 0.411458,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Break this cage beside Koshka with your Specialist.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hemera",
+      "label": "Hand of Hemera",
+      "room": "craterus",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1112,
+      "y": 0.825,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Yellow shrine at the monument. For Exalted, use an Electric Catalyst.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-hemera",
+      "overview": true,
+      "activityIds": [
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "gaia",
+      "label": "Hand of Gaia",
+      "room": "gaia",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9384,
+      "y": 0.596875,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Green shrine on the lower level. For Exalted, use a Fire Catalyst.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-gaia",
+      "overview": true,
+      "activityIds": [
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "charon",
+      "label": "Hand of Charon",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.656,
+      "y": 0.544792,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Red shrine near the box. For Exalted, use a Poison Catalyst.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": true,
+      "activityIds": [
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "ouranos",
+      "label": "Hand of Ouranos",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.48,
+      "y": 0.305208,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Blue shrine across from the machine. For Exalted, use a Water Catalyst.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-ouranos",
+      "overview": true,
+      "activityIds": [
+        "main-quest",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "hand-1",
+      "label": "Dormant hand · Chaos of the Treasuries",
+      "room": "crystal",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5888,
+      "y": 0.651042,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Intersection of Treasuries — break the purple-glowing chaos crystal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-2",
+      "label": "Dormant hand · Near the Purple Blossoms",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7736,
+      "y": 0.65,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Intersection of Treasuries — bottom of the stairs, right of the Auger DMR.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-3",
+      "label": "Dormant hand · Barque of Gold",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6392,
+      "y": 0.409375,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Stoa of the Athenians — beside the right side of the boat.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-4",
+      "label": "Dormant hand · The Shieldbearer’s Fountain",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6944,
+      "y": 0.30625,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Stoa of the Athenians — vase on the fountain.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-5",
+      "label": "Dormant hand · General’s Column",
+      "room": "spartan-stairs",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8056,
+      "y": 0.295833,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Spartan Monument — base of the column below the Stoa stairs.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-6",
+      "label": "Dormant hand · Fallen Statesman",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9032,
+      "y": 0.238542,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Spartan Monument — top of the stairs near Zeus and the Mystery Box.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-7",
+      "label": "Dormant hand · Beneath the Watchful Gaze of Zeus",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9568,
+      "y": 0.275,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Spartan Monument — beside the Zeus perk statue.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-8",
+      "label": "Dormant hand · Golden Taurus",
+      "room": "gaia",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.9328,
+      "y": 0.630208,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Spartan Monument — beside Gaia’s shrine.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-9",
+      "label": "Dormant hand · Where the Arrow Splits the Road",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6888,
+      "y": 0.607292,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Intersection of Treasuries — below the giant arrow.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-10",
+      "label": "Dormant hand · Where Sorrow Flows Beneath",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4256,
+      "y": 0.842708,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "River of Sorrow — beside the upper stairs.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-11",
+      "label": "Dormant hand · Where Sorrow Washes Over",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4592,
+      "y": 0.583333,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "River of Sorrow — left of the Odin perk statue.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-12",
+      "label": "Dormant hand · Wheel of Water",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.0592,
+      "y": 0.582292,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Cliff Ruins — left of the forge fire.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-13",
+      "label": "Dormant hand · Workbench of Hephaestus",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.0856,
+      "y": 0.645833,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Cliff Ruins — on the table inside the forge.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-14",
+      "label": "Dormant hand · Where the Serpent Snared the Eagle",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.1688,
+      "y": 0.417708,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Cliff Ruins — left of the eagle cage.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-15",
+      "label": "Dormant hand · On the Broken Bridge",
+      "room": "bridge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.3008,
+      "y": 0.227083,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Bridge between Cliff Ruins and Center of the World.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-16",
+      "label": "Dormant hand · Shrine of Wind and Sky",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.5112,
+      "y": 0.302083,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Center of the World — rock pile left of the Ouranos shrine.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-17",
+      "label": "Dormant hand · Top of the Center of the World",
+      "room": "crest",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4376,
+      "y": 0.082292,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Center of the World — below the fast-travel portal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-18",
+      "label": "Dormant hand · Chaos of Venom",
+      "room": "mouth",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6704,
+      "y": 0.253125,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Python Pass — crystal beside the Venom Trap pedestal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-19",
+      "label": "Dormant hand · Where the Mighty Titan Points",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.892,
+      "y": 0.383333,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Python Pass — crystal to the left of the Titan wallbuy.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "hand-20",
+      "label": "Dormant hand · Steps of Flesh and Bone",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6848,
+      "y": 0.532292,
+      "category": "quest",
+      "typeId": "clue",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Python Pass — near Charon’s shrine.",
+      "source": "/guides/bo4-ancient-evil#guide-step-setup-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "oil-1",
+      "label": "Oil patch · 1",
+      "room": "upper",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.184,
+      "y": 0.252083,
+      "category": "quest",
+      "typeId": "quest-mechanism",
       "availability": "conditional",
-      "description": "The shot opens the boss portal behind Pack-a-Punch at Center of the World. Gather the team, refill weapons and shield, bring a charged Specialist and your preferred crowd-control hand, then interact together. The portal begins the final encounter. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-ancient-evil#guide-step-ballista-ready"
+      "precision": "area",
+      "description": "Rock above the stream.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-oil",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "oil-2",
+      "label": "Oil patch · 2",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7104,
+      "y": 0.526042,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Top of the stairs left of Mozu.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-oil",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "oil-3",
+      "label": "Oil patch · 3",
+      "room": "spartan-stairs",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8192,
+      "y": 0.39375,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Landing below the stairs from Stoa.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-oil",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "cog-1",
+      "label": "Cog pair · 1",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.776,
+      "y": 0.725,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Left of Auger.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-gears",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "cog-2",
+      "label": "Cog pair · 2",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6776,
+      "y": 0.558333,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "By Mozu.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-gears",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "cog-3",
+      "label": "Cog pair · 3",
+      "room": "spartan-stairs",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8216,
+      "y": 0.425,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Below the steps.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-gears",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "lock",
+      "label": "Statue mechanism",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.692,
+      "y": 0.357292,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Spear the final cog when all three statues face the white crystal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-gears",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "pool",
+      "label": "Charon eye puzzle",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.932,
+      "y": 0.258333,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Stand in a charged pool in front of Zeus to find the lit eyes.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "roots",
+      "label": "Gaia roots",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.4864,
+      "y": 0.051042,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Start left of Danu. Shoot each group at once, working toward the box.",
+      "source": "/guides/bo4-ancient-evil#guide-step-roots-gaia",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "sundial",
+      "label": "Sundial",
+      "room": "offering",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5704,
+      "y": 0.088542,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Install the golden pole. Kill an Electric Catalyst here before aligning each dial.",
+      "source": "/guides/bo4-ancient-evil#guide-step-theater-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "ankh",
+      "label": "Ankh crystal",
+      "room": "crystal",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6,
+      "y": 0.701042,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Line up a Gegenees shield blast to break the crystal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-roots-ankh",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "scepter",
+      "label": "Ra’s scepter",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.652,
+      "y": 0.8375,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Defend the beam. Grab the scepter from the chamber across the water.",
+      "source": "/guides/bo4-ancient-evil#guide-step-flame-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "stage",
+      "label": "Hand trial circles",
+      "room": "amphitheater",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.1256,
+      "y": 0.63125,
+      "category": "quest",
+      "typeId": "ritual-site",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Start at the home circle for the hand you carry.",
+      "source": "/guides/bo4-ancient-evil#guide-step-theater-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "gas",
+      "label": "Gas pillar",
+      "room": "terrace",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5232,
+      "y": 0.31875,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "From the temple, throw the ignited spear just above the hissing pillar.",
+      "source": "/guides/bo4-ancient-evil#guide-step-exalted-fire",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "venom",
+      "label": "Venom Trap",
+      "room": "mouth",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6608,
+      "y": 0.211458,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Run the burning spear through the active trap until the flame turns green.",
+      "source": "/guides/bo4-ancient-evil#guide-step-boss-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "bath-trap",
+      "label": "Bath trap",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.6152,
+      "y": 0.9,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "At the steps between the marketplace stalls and the pool.",
+      "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=230s",
+      "overview": false
+    },
+    {
+      "id": "anvil-1",
+      "label": "Pegasus Strike · anvil · 1",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.16,
+      "y": 0.371875,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "In front of Koshka.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "anvil-2",
+      "label": "Pegasus Strike · anvil · 2",
+      "room": "cliffs-box",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.3176,
+      "y": 0.516667,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "By the broken pillar.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "anvil-3",
+      "label": "Pegasus Strike · anvil · 3",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.1776,
+      "y": 0.610417,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the descent from the box.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "hammer-1",
+      "label": "Pegasus Strike · hammer · 1",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.7216,
+      "y": 0.50625,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Below a torch toward the cage.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "hammer-2",
+      "label": "Pegasus Strike · hammer · 2",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.8368,
+      "y": 0.458333,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Beside the Titan cage.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "hammer-3",
+      "label": "Pegasus Strike · hammer · 3",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.652,
+      "y": 0.457292,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the box site.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "tongs-1",
+      "label": "Pegasus Strike · tongs · 1",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.404,
+      "y": 0.923958,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Left of the portal.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "tongs-2",
+      "label": "Pegasus Strike · tongs · 2",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.5168,
+      "y": 0.584375,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "In the fire near Odin.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "tongs-3",
+      "label": "Pegasus Strike · tongs · 3",
+      "room": "sorrow-east",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.7216,
+      "y": 0.709375,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "By the window on the portal stairs.",
+      "source": "/guides/bo4-ancient-evil#guide-step-pegasus-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-1",
+      "label": "Charon Obol · 1",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4296,
+      "y": 0.883333,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check the portal stairs.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-2",
+      "label": "Charon Obol · 2",
+      "room": "sorrow",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.5408,
+      "y": 0.922917,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the upper landing.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-3",
+      "label": "Charon Obol · 3",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.5648,
+      "y": 0.598958,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Behind Odin on the way to Python.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-4",
+      "label": "Charon Obol · 4",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6976,
+      "y": 0.471875,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "By the box windows.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-5",
+      "label": "Charon Obol · 5",
+      "room": "cage",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.8024,
+      "y": 0.4375,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Check by the spear.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-6",
+      "label": "Charon Obol · 6",
+      "room": "mouth",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6496,
+      "y": 0.26875,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the trap.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-7",
+      "label": "Charon Obol · 7",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4448,
+      "y": 0.2875,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near Ouranos.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-8",
+      "label": "Charon Obol · 8",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.384,
+      "y": 0.248958,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Across from the broken bridge.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-9",
+      "label": "Charon Obol · 9",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.132,
+      "y": 0.36875,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near Koshka.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-10",
+      "label": "Charon Obol · 10",
+      "room": "cliffs",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2312,
+      "y": 0.427083,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Path from cage to box.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-11",
+      "label": "Charon Obol · 11",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.0632,
+      "y": 0.661458,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "In the forge fire.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "obol-12",
+      "label": "Charon Obol · 12",
+      "room": "cliffs-box",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.3288,
+      "y": 0.479167,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the box.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-charon",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "plant-1",
+      "label": "Gaia plant · 1",
+      "room": "terrace",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.3824,
+      "y": 0.207292,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Right of the MOG.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-gaia",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "plant-2",
+      "label": "Gaia plant · 2",
+      "room": "stoa",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7064,
+      "y": 0.442708,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Behind the Mozu wall.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-gaia",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "plant-3",
+      "label": "Gaia plant · 3",
+      "room": "treasuries",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.7552,
+      "y": 0.692708,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Left of Auger.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-gaia",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "mirror-1",
+      "label": "Hemera mirror · 1",
+      "room": "bath",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.636,
+      "y": 0.839583,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The bathhouse mirror. Rotate it, then shoot the light toward the bowl.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-hemera",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "mirror-2",
+      "label": "Hemera mirror · 2",
+      "room": "upper",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.176,
+      "y": 0.401042,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The mirror by the stream.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-hemera",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "mirror-3",
+      "label": "Hemera mirror · 3",
+      "room": "terrace",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.5328,
+      "y": 0.273958,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "The mirror on the temple approach.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-hemera",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "arrow-1",
+      "label": "Ouranos feather · 1",
+      "room": "center",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.4112,
+      "y": 0.196875,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Left of Pack-a-Punch.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-ouranos",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "arrow-2",
+      "label": "Ouranos feather · 2",
+      "room": "python",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.6288,
+      "y": 0.5125,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Next to Charon.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-ouranos",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "arrow-3",
+      "label": "Ouranos feather · 3",
+      "room": "cliffs-box",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.2936,
+      "y": 0.432292,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "To the left of the box site.",
+      "source": "/guides/bo4-ancient-evil#guide-step-hands-ouranos",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-1",
+      "label": "Stormbound coin · 1",
+      "room": "market",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.524,
+      "y": 0.946875,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Window left of the bench.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ancient-coins",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-2",
+      "label": "Stormbound coin · 2",
+      "room": "spartan",
+      "layerId": "delphi",
+      "floor": "Delphi",
+      "x": 0.8912,
+      "y": 0.371875,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "On the bloody handrail.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ancient-coins",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-3",
+      "label": "Stormbound coin · 3",
+      "room": "odin",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.476,
+      "y": 0.621875,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "At the base of the statue.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ancient-coins",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "coin-4",
+      "label": "Stormbound coin · 4",
+      "room": "forge",
+      "layerId": "dark",
+      "floor": "Dark Side",
+      "x": 0.1008,
+      "y": 0.670833,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Under the table by the forge.",
+      "source": "/guides/bo4-ancient-evil#guide-step-ancient-coins",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
     }
   ],
   "targets": [
+    {
+      "id": "bridle",
+      "title": "Golden Bridle",
+      "kind": "candidates",
+      "locationIds": [
+        "bridle-1",
+        "bridle-2"
+      ]
+    },
+    {
+      "id": "eagles",
+      "title": "Two eagle cages",
+      "kind": "area",
+      "locationIds": [
+        "eagle-python",
+        "eagle-cliff"
+      ]
+    },
     {
       "id": "guide-setup-1",
       "title": "Amphitheater artifact → survive → collect bridle → kill Gegenees and take shield body.",
       "kind": "area",
       "locationIds": [
         "artifact",
-        "bridle",
-        "area-amphitheater",
-        "area-stoa"
+        "bridle-1",
+        "bridle-2"
       ],
-      "guideAnchor": "guide-step-setup-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-1"
     },
     {
       "id": "guide-setup-2",
       "title": "Build Apollo’s Will; ride Pegasus; Specialist-open both cages; survive at Pack-a-Punch.",
       "kind": "area",
       "locationIds": [
+        "handle-1",
+        "handle-2",
+        "handle-3",
+        "spear-1",
+        "spear-2",
+        "spear-3",
         "shield",
         "pegasus",
-        "eagles",
-        "pap",
-        "area-market",
-        "area-stoa",
-        "area-spartan",
-        "area-riverpass",
-        "area-sorrow",
-        "area-cliffs",
-        "area-center"
+        "eagle-python",
+        "eagle-cliff",
+        "pap"
       ],
-      "guideAnchor": "guide-step-setup-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-2"
     },
     {
       "id": "guide-setup-3",
       "title": "Oracle clue → pictured purple-glowing container → melee → hand → chosen shrine.",
       "kind": "area",
       "locationIds": [
-        "area-apollo"
+        "hand-1",
+        "hand-2",
+        "hand-3",
+        "hand-4",
+        "hand-5",
+        "hand-6",
+        "hand-7",
+        "hand-8",
+        "hand-9",
+        "hand-10",
+        "hand-11",
+        "hand-12",
+        "hand-13",
+        "hand-14",
+        "hand-15",
+        "hand-16",
+        "hand-17",
+        "hand-18",
+        "hand-19",
+        "hand-20",
+        "hemera",
+        "gaia",
+        "charon",
+        "ouranos"
       ],
-      "guideAnchor": "guide-step-setup-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-3"
     },
     {
       "id": "guide-flame-1",
       "title": "Claim enough tribute rewards for 9 points per player; confirm the blue Eternal Flame.",
       "kind": "area",
       "locationIds": [
-        "flame",
-        "area-apollo",
-        "area-cliffs"
+        "bowl",
+        "bowl-dark",
+        "flame"
       ],
-      "guideAnchor": "guide-step-flame-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-flame-1"
     },
     {
       "id": "guide-flame-oil",
@@ -457,96 +3357,89 @@
       "kind": "area",
       "locationIds": [
         "flame",
-        "area-apollo",
-        "area-stoa",
-        "area-spartan",
-        "area-riverpass"
+        "oil-1",
+        "oil-2",
+        "oil-3"
       ],
-      "guideAnchor": "guide-step-flame-oil",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-flame-oil"
     },
     {
       "id": "guide-flame-2",
       "title": "Stand in Charon’s blood pool at Zeus; single-shot the glowing-eyed statue, four times.",
       "kind": "area",
       "locationIds": [
-        "area-spartan"
+        "pool",
+        "perk-zeus"
       ],
-      "guideAnchor": "guide-step-flame-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-flame-2"
     },
     {
       "id": "guide-flame-gears",
       "title": "Expose three cog sets → spear at contact → lock Stoa statues facing the crystal.",
       "kind": "area",
       "locationIds": [
-        "area-stoa"
+        "cog-1",
+        "cog-2",
+        "cog-3",
+        "lock"
       ],
-      "guideAnchor": "guide-step-flame-gears",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-flame-gears"
     },
     {
       "id": "guide-roots-gaia",
       "title": "Gaia: one root → one shot through the pair → one shot through the group of three.",
       "kind": "area",
       "locationIds": [
-        "area-market"
+        "roots"
       ],
-      "guideAnchor": "guide-step-roots-gaia",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-roots-gaia"
     },
     {
       "id": "guide-roots-ankh",
       "title": "Gegenees shield blast frees Ankh → kill root Gegenees for pole → install pole in sundial.",
-      "kind": "area",
+      "kind": "sequence",
       "locationIds": [
-        "area-market",
-        "area-stoa"
+        "ankh",
+        "sundial"
       ],
-      "guideAnchor": "guide-step-roots-ankh",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-roots-ankh"
     },
     {
       "id": "guide-flame-3",
       "title": "Give Ra the Ankh and Redeemed Hemera; protect beam; return the revealed scepter.",
       "kind": "area",
       "locationIds": [
-        "area-apollo",
-        "area-stoa"
+        "perk-ra",
+        "scepter"
       ],
-      "guideAnchor": "guide-step-flame-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-flame-3"
     },
     {
       "id": "guide-theater-1",
       "title": "Electric Catalyst on sundial → stop three blue marks under the light line.",
       "kind": "area",
       "locationIds": [
-        "area-market"
+        "sundial"
       ],
-      "guideAnchor": "guide-step-theater-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-theater-1"
     },
     {
       "id": "guide-theater-2",
       "title": "Own-color circle; stands = normal shot; floor = charged shot; grayscale = return home.",
       "kind": "area",
       "locationIds": [
-        "area-amphitheater"
+        "stage"
       ],
-      "guideAnchor": "guide-step-theater-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-theater-2"
     },
     {
       "id": "guide-ballista-door",
       "title": "Shoot the six numbered door panels in order; restart if the lights clear.",
       "kind": "area",
       "locationIds": [
-        "ballista",
-        "area-sorrow"
+        "door"
       ],
-      "guideAnchor": "guide-step-ballista-door",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ballista-door"
     },
     {
       "id": "guide-boss-1",
@@ -554,91 +3447,151 @@
       "kind": "area",
       "locationIds": [
         "ballista",
-        "area-apollo",
-        "area-sorrow",
-        "area-cliffs"
+        "flame",
+        "venom"
       ],
-      "guideAnchor": "guide-step-boss-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-boss-1"
     },
     {
       "id": "guide-ballista-ready",
       "title": "Resupply and charge Specialist before entering the portal behind Pack-a-Punch.",
       "kind": "area",
       "locationIds": [
-        "boss-portal",
-        "area-center"
+        "boss-portal"
       ],
-      "guideAnchor": "guide-step-ballista-ready",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ballista-ready"
+    },
+    {
+      "id": "guide-boss-2",
+      "title": "Gunfire grounds Pegasus; orange glow means Specialist damage.",
+      "kind": "sequence",
+      "locationIds": [
+        "island-0",
+        "island-1",
+        "island-2"
+      ],
+      "guideAnchor": "guide-step-boss-2"
+    },
+    {
+      "id": "guide-boss-perseus",
+      "title": "Perseus teleports in → weapon damage → orange vulnerability → Specialist → collect key.",
+      "kind": "area",
+      "locationIds": [
+        "island-2"
+      ],
+      "guideAnchor": "guide-step-boss-perseus"
     },
     {
       "id": "guide-hands-charon",
       "title": "Charon shrine → river kills → drink → three real Obols → portal trial.",
       "kind": "area",
       "locationIds": [
-        "area-sorrow",
-        "area-cliffs",
-        "area-center"
+        "charon",
+        "perk-odin",
+        "obol-1",
+        "obol-2",
+        "obol-3",
+        "obol-4",
+        "obol-5",
+        "obol-6",
+        "obol-7",
+        "obol-8",
+        "obol-9",
+        "obol-10",
+        "obol-11",
+        "obol-12"
       ],
-      "guideAnchor": "guide-step-hands-charon",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-hands-charon"
     },
     {
       "id": "guide-hands-gaia",
       "title": "Gaia shrine → three plants and seedlings → portal trial.",
       "kind": "area",
       "locationIds": [
-        "area-stoa",
-        "area-spartan"
+        "gaia",
+        "plant-1",
+        "plant-2",
+        "plant-3"
       ],
-      "guideAnchor": "guide-step-hands-gaia",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-hands-gaia"
+    },
+    {
+      "id": "guide-hands-hemera",
+      "title": "Hemera shrine → align mirror → light bowl → melee-carry light to shrine, three times.",
+      "kind": "area",
+      "locationIds": [
+        "hemera",
+        "mirror-1",
+        "mirror-2",
+        "mirror-3"
+      ],
+      "guideAnchor": "guide-step-hands-hemera"
     },
     {
       "id": "guide-hands-ouranos",
       "title": "Ouranos shrine → fling zombie into each arrow → keep feather airborne → portal trial.",
       "kind": "area",
       "locationIds": [
-        "area-cliffs",
-        "area-center"
+        "ouranos",
+        "arrow-1",
+        "arrow-2",
+        "arrow-3"
       ],
-      "guideAnchor": "guide-step-hands-ouranos",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-hands-ouranos"
     },
     {
       "id": "guide-pegasus-parts",
       "title": "Anvil + hammer + tongs → Cliff Ruins forge.",
       "kind": "area",
       "locationIds": [
-        "area-sorrow",
-        "area-cliffs"
+        "anvil-1",
+        "anvil-2",
+        "anvil-3",
+        "hammer-1",
+        "hammer-2",
+        "hammer-3",
+        "tongs-1",
+        "tongs-2",
+        "tongs-3",
+        "forge"
       ],
-      "guideAnchor": "guide-step-pegasus-parts",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-pegasus-parts"
     },
     {
       "id": "guide-exalted-fire",
       "title": "Light the outside gas bowl; charge all four shrine circles.",
       "kind": "area",
       "locationIds": [
-        "area-apollo"
+        "flame",
+        "gas",
+        "hemera",
+        "gaia",
+        "charon",
+        "ouranos",
+        "pap"
       ],
-      "guideAnchor": "guide-step-exalted-fire",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-exalted-fire"
+    },
+    {
+      "id": "guide-exalted-trials",
+      "title": "Complete four limited-ammo trials; refill between each.",
+      "kind": "area",
+      "locationIds": [
+        "pap"
+      ],
+      "guideAnchor": "guide-step-exalted-trials"
     },
     {
       "id": "guide-ancient-coins",
       "title": "Shoot the four coins in Marketplace, Spartan Monument, River of Sorrow and Cliff Ruins.",
       "kind": "area",
       "locationIds": [
-        "area-market",
-        "area-spartan",
-        "area-sorrow",
-        "area-cliffs"
+        "coin-1",
+        "coin-2",
+        "coin-3",
+        "coin-4"
       ],
-      "guideAnchor": "guide-step-ancient-coins",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ancient-coins"
     }
   ],
   "quickLinks": {
@@ -657,11 +3610,1046 @@
     "ballista-door": "guide-ballista-door",
     "boss-1": "guide-boss-1",
     "ballista-ready": "guide-ballista-ready",
+    "boss-2": "guide-boss-2",
+    "boss-perseus": "guide-boss-perseus",
     "hands-charon": "guide-hands-charon",
     "hands-gaia": "guide-hands-gaia",
+    "hands-hemera": "guide-hands-hemera",
     "hands-ouranos": "guide-hands-ouranos",
     "pegasus-parts": "guide-pegasus-parts",
     "exalted-fire": "guide-exalted-fire",
+    "exalted-trials": "guide-exalted-trials",
     "ancient-coins": "guide-ancient-coins"
-  }
+  },
+  "floorplan": {
+    "start": "apollo",
+    "orientation": "Amphitheater west  ·  Spartan Monument east",
+    "links": [
+      {
+        "id": "apollo-market",
+        "from": "apollo",
+        "to": "market",
+        "kind": "stairs",
+        "via": [
+          534,
+          668,
+          534,
+          761
+        ],
+        "note": "Use the stairs past Strife.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=34s",
+        "width": 60
+      },
+      {
+        "id": "temple-exit-0",
+        "from": "apollo",
+        "to": "terrace",
+        "kind": "walk",
+        "via": [
+          459,
+          431,
+          459,
+          265
+        ],
+        "note": "Cross the columned front and exit toward MOG 12.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=99s",
+        "reverseNote": "Pass under the columns toward the spawn chamber."
+      },
+      {
+        "id": "temple-exit-1",
+        "from": "apollo",
+        "to": "terrace",
+        "kind": "walk",
+        "via": [
+          634,
+          431,
+          634,
+          265
+        ],
+        "note": "Cross the columned front and exit toward MOG 12.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=99s",
+        "reverseNote": "Pass under the columns toward the spawn chamber."
+      },
+      {
+        "id": "market-craterus",
+        "from": "market",
+        "to": "craterus",
+        "kind": "stairs",
+        "via": [
+          368,
+          837,
+          276,
+          837
+        ],
+        "note": "Go up the steps by GKS.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=51s",
+        "reverseNote": "Use the steps down from GKS to the market."
+      },
+      {
+        "id": "craterus-spring",
+        "from": "craterus",
+        "to": "spring",
+        "kind": "walk",
+        "via": [
+          301,
+          692
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=63s"
+      },
+      {
+        "id": "theater-0",
+        "from": "spring",
+        "to": "amphitheater",
+        "kind": "walk",
+        "via": [
+          283,
+          540,
+          151,
+          540
+        ],
+        "note": "Pass the two wall weapons into the arena.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=64s",
+        "reverseNote": "Leave the arena between the two wall weapons."
+      },
+      {
+        "id": "theater-1",
+        "from": "spring",
+        "to": "amphitheater",
+        "kind": "walk",
+        "via": [
+          283,
+          623,
+          151,
+          623
+        ],
+        "note": "Pass the two wall weapons into the arena.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=64s",
+        "reverseNote": "Leave the arena between the two wall weapons."
+      },
+      {
+        "id": "spring-upper",
+        "from": "spring",
+        "to": "upper",
+        "kind": "walk",
+        "via": [
+          279,
+          458,
+          279,
+          328
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=83s"
+      },
+      {
+        "id": "upper-riverpass",
+        "from": "upper",
+        "to": "riverpass",
+        "kind": "walk",
+        "via": [
+          244,
+          220,
+          121,
+          253
+        ],
+        "note": "Follow the stream under the arch.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=85s"
+      },
+      {
+        "id": "riverbank",
+        "from": "riverpass",
+        "to": "upper",
+        "kind": "walk",
+        "via": [
+          106,
+          414,
+          242,
+          418,
+          282,
+          374
+        ],
+        "note": "The other bank connects beside the bridge.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=90s"
+      },
+      {
+        "id": "upper-terrace",
+        "from": "upper",
+        "to": "terrace",
+        "kind": "walk",
+        "via": [
+          302,
+          214,
+          419,
+          214
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=96s"
+      },
+      {
+        "id": "terrace-offering",
+        "from": "terrace",
+        "to": "offering",
+        "kind": "walk",
+        "via": [
+          587,
+          170,
+          587,
+          92
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=113s"
+      },
+      {
+        "id": "offering-sacred",
+        "from": "offering",
+        "to": "sacred",
+        "kind": "walk",
+        "via": [
+          779,
+          104,
+          865,
+          104
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=121s"
+      },
+      {
+        "id": "sacred-stoa",
+        "from": "sacred",
+        "to": "stoa",
+        "kind": "walk",
+        "via": [
+          861,
+          243
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=128s"
+      },
+      {
+        "id": "stoa-spartan-stairs",
+        "from": "stoa",
+        "to": "spartan-stairs",
+        "kind": "stairs",
+        "via": [
+          957,
+          329
+        ],
+        "note": "Take the outer staircase.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=137s"
+      },
+      {
+        "id": "spartan-stairs-spartan",
+        "from": "spartan-stairs",
+        "to": "spartan",
+        "kind": "walk",
+        "via": [
+          1018,
+          265,
+          1144,
+          258
+        ],
+        "note": "Pass the box toward Zeus.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=144s",
+        "reverseNote": "Walk past Zeus toward the stairs near the box."
+      },
+      {
+        "id": "spartan-stairs-gaia",
+        "from": "spartan-stairs",
+        "to": "gaia",
+        "kind": "stairs",
+        "via": [
+          1023,
+          451,
+          1103,
+          509
+        ],
+        "note": "The short steps below the box cut straight across to the shrine.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=169s",
+        "reverseNote": "Go from the shrine to the short flight below the box."
+      },
+      {
+        "id": "spartan-gaia",
+        "from": "spartan",
+        "to": "gaia",
+        "kind": "walk",
+        "via": [
+          1171,
+          457,
+          1171,
+          563
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=160s"
+      },
+      {
+        "id": "gaia-treasuries",
+        "from": "gaia",
+        "to": "treasuries",
+        "kind": "walk",
+        "via": [
+          1021,
+          579,
+          928,
+          586
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=187s"
+      },
+      {
+        "id": "stoa-treasuries",
+        "from": "stoa",
+        "to": "treasuries",
+        "kind": "walk",
+        "via": [
+          873,
+          447,
+          887,
+          537
+        ],
+        "note": "Follow the inside curve toward Mozu.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=202s",
+        "reverseNote": "Follow the inner curve back from the Mozu wall."
+      },
+      {
+        "id": "treasuries-crystal",
+        "from": "treasuries",
+        "to": "crystal",
+        "kind": "stairs",
+        "via": [
+          903,
+          535,
+          800,
+          522,
+          756,
+          542
+        ],
+        "note": "Take the steps to the red crystal.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=208s",
+        "reverseNote": "Return up the path from the red crystal."
+      },
+      {
+        "id": "crystal-bath",
+        "from": "crystal",
+        "to": "bath",
+        "kind": "walk",
+        "via": [
+          753,
+          659,
+          786,
+          795,
+          807,
+          845
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=222s"
+      },
+      {
+        "id": "treasuries-bath",
+        "from": "treasuries",
+        "to": "bath",
+        "kind": "stairs",
+        "via": [
+          909,
+          730,
+          909,
+          807
+        ],
+        "note": "The lower steps pass the arrow toward Ra.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=217s",
+        "reverseNote": "Go up the lower steps past the arrow on the wall."
+      },
+      {
+        "id": "bath-market",
+        "from": "bath",
+        "to": "market",
+        "kind": "walk",
+        "via": [
+          789,
+          867,
+          716,
+          867
+        ],
+        "note": "Pass the trap between the pools and market stalls.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=229s"
+      },
+      {
+        "id": "sorrow-sorrow-west",
+        "from": "sorrow",
+        "to": "sorrow-west",
+        "kind": "walk",
+        "via": [
+          418,
+          820,
+          325,
+          724
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=275s"
+      },
+      {
+        "id": "sorrow-sorrow-east",
+        "from": "sorrow",
+        "to": "sorrow-east",
+        "kind": "walk",
+        "via": [
+          754,
+          834,
+          875,
+          747
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=268s"
+      },
+      {
+        "id": "sorrow-east-odin",
+        "from": "sorrow-east",
+        "to": "odin",
+        "kind": "walk",
+        "via": [
+          827,
+          609,
+          710,
+          576
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=280s"
+      },
+      {
+        "id": "sorrow-west-odin",
+        "from": "sorrow-west",
+        "to": "odin",
+        "kind": "walk",
+        "via": [
+          401,
+          608,
+          483,
+          569
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=280s"
+      },
+      {
+        "id": "odin-cliffs-box",
+        "from": "odin",
+        "to": "cliffs-box",
+        "kind": "walk",
+        "via": [
+          470,
+          562,
+          389,
+          512
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=355s"
+      },
+      {
+        "id": "cliffs-box-forge",
+        "from": "cliffs-box",
+        "to": "forge",
+        "kind": "walk",
+        "via": [
+          318,
+          536,
+          226,
+          614
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=347s"
+      },
+      {
+        "id": "cliffs-box-cliffs",
+        "from": "cliffs-box",
+        "to": "cliffs",
+        "kind": "walk",
+        "via": [
+          366,
+          438,
+          290,
+          401
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=339s"
+      },
+      {
+        "id": "cliffs-forge",
+        "from": "cliffs",
+        "to": "forge",
+        "kind": "walk",
+        "via": [
+          171,
+          405,
+          171,
+          527
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=347s"
+      },
+      {
+        "id": "cliffs-bridge",
+        "from": "cliffs",
+        "to": "bridge",
+        "kind": "walk",
+        "via": [
+          280,
+          313,
+          314,
+          249
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=335s"
+      },
+      {
+        "id": "bridge-center",
+        "from": "bridge",
+        "to": "center",
+        "kind": "walk",
+        "via": [
+          397,
+          186,
+          490,
+          211
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=323s"
+      },
+      {
+        "id": "odin-python",
+        "from": "odin",
+        "to": "python",
+        "kind": "walk",
+        "via": [
+          750,
+          572,
+          821,
+          496
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=287s"
+      },
+      {
+        "id": "python-cage",
+        "from": "python",
+        "to": "cage",
+        "kind": "walk",
+        "via": [
+          940,
+          494,
+          1050,
+          450
+        ],
+        "note": "Walk around the outer ledge to Titan.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=297s",
+        "reverseNote": "Leave the Titan wall along the outer ledge."
+      },
+      {
+        "id": "python-mouth",
+        "from": "python",
+        "to": "mouth",
+        "kind": "walk",
+        "via": [
+          837,
+          455,
+          873,
+          367
+        ],
+        "note": "Take the inside path beside Charon.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=290s"
+      },
+      {
+        "id": "cage-mouth",
+        "from": "cage",
+        "to": "mouth",
+        "kind": "walk",
+        "via": [
+          1067,
+          328,
+          938,
+          219
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=313s"
+      },
+      {
+        "id": "cage-python",
+        "from": "cage",
+        "to": "python",
+        "kind": "drop",
+        "start": [
+          983,
+          379
+        ],
+        "end": [
+          898,
+          463
+        ],
+        "note": "Drop from the upper ledge onto the inside path. Use the long way to climb back.",
+        "title": "Ledge drop",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=299s",
+        "oneWay": true
+      },
+      {
+        "id": "mouth-center",
+        "from": "mouth",
+        "to": "center",
+        "kind": "walk",
+        "via": [
+          809,
+          232,
+          740,
+          218
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=323s"
+      },
+      {
+        "id": "pap-ramp-0",
+        "from": "center",
+        "to": "crest",
+        "kind": "walk",
+        "via": [
+          500,
+          222,
+          431,
+          157,
+          488,
+          76
+        ],
+        "note": "Use the sloping path behind Pack-a-Punch.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=327s"
+      },
+      {
+        "id": "pap-ramp-1",
+        "from": "center",
+        "to": "crest",
+        "kind": "walk",
+        "via": [
+          681,
+          222,
+          769,
+          157,
+          734,
+          76
+        ],
+        "note": "Use the sloping path behind Pack-a-Punch.",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=327s"
+      },
+      {
+        "id": "spartan-sorrow",
+        "from": "spartan",
+        "to": "sorrow",
+        "kind": "ride",
+        "start": [
+          1155,
+          281
+        ],
+        "end": [
+          583,
+          800
+        ],
+        "note": "With the Golden Bridle, gather at the blue circle and ride to the river. This is the first crossing.",
+        "title": "Pegasus",
+        "source": "/guides/bo4-ancient-evil#guide-step-setup-2",
+        "oneWay": true,
+        "requires": "Golden Bridle",
+        "essential": true
+      },
+      {
+        "id": "amphitheater-cliffs",
+        "from": "amphitheater",
+        "to": "cliffs",
+        "kind": "portal",
+        "start": [
+          45,
+          576
+        ],
+        "end": [
+          245,
+          342
+        ],
+        "note": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+        "title": "Red portal",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=72s",
+        "oneWay": true,
+        "requires": "Pack-a-Punch unlocked",
+        "cost": 500
+      },
+      {
+        "id": "stoa-python",
+        "from": "stoa",
+        "to": "python",
+        "kind": "portal",
+        "start": [
+          789,
+          372
+        ],
+        "end": [
+          819,
+          501
+        ],
+        "note": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+        "title": "Red portal",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=129s",
+        "oneWay": true,
+        "requires": "Pack-a-Punch unlocked",
+        "cost": 500
+      },
+      {
+        "id": "gaia-sorrow",
+        "from": "gaia",
+        "to": "sorrow",
+        "kind": "portal",
+        "start": [
+          1119,
+          528
+        ],
+        "end": [
+          555,
+          790
+        ],
+        "note": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+        "title": "Red portal",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=252s",
+        "oneWay": true,
+        "requires": "Pack-a-Punch unlocked",
+        "cost": 500
+      },
+      {
+        "id": "crest-terrace",
+        "from": "crest",
+        "to": "terrace",
+        "kind": "portal",
+        "start": [
+          608,
+          69
+        ],
+        "end": [
+          525,
+          223
+        ],
+        "note": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+        "title": "Red portal",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=328s",
+        "oneWay": true,
+        "requires": "Pack-a-Punch unlocked",
+        "cost": 500,
+        "essential": true
+      },
+      {
+        "id": "sorrow-market",
+        "from": "sorrow",
+        "to": "market",
+        "kind": "portal",
+        "start": [
+          578,
+          891
+        ],
+        "end": [
+          524,
+          795
+        ],
+        "note": "Spend 500 points at the red portal after opening Pack-a-Punch. The reverse trip uses a different portal.",
+        "title": "Red portal",
+        "source": "https://www.youtube.com/watch?v=8jovR3YeNng&t=366s",
+        "oneWay": true,
+        "requires": "Pack-a-Punch unlocked",
+        "cost": 500,
+        "essential": true
+      },
+      {
+        "id": "center-olympus",
+        "from": "center",
+        "to": "olympus",
+        "kind": "portal",
+        "start": [
+          628,
+          204
+        ],
+        "end": [
+          192,
+          616
+        ],
+        "note": "After the ballista fires, interact together behind Pack-a-Punch. The gold portal leads to Columns.",
+        "title": "Boss portal",
+        "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=158s",
+        "oneWay": true,
+        "requires": "Ballista fired",
+        "essential": true
+      },
+      {
+        "id": "olympus-fountain",
+        "from": "olympus",
+        "to": "fountain",
+        "kind": "launch",
+        "start": [
+          384,
+          546
+        ],
+        "end": [
+          616,
+          546
+        ],
+        "note": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+        "title": "Jump pad",
+        "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=272s",
+        "essential": true,
+        "requires": "Both islands intact and pad active"
+      },
+      {
+        "id": "fountain-forest",
+        "from": "fountain",
+        "to": "forest",
+        "kind": "launch",
+        "start": [
+          687,
+          466
+        ],
+        "end": [
+          593,
+          224
+        ],
+        "note": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+        "title": "Jump pad",
+        "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=295s",
+        "essential": true,
+        "requires": "Both islands intact and pad active"
+      },
+      {
+        "id": "olympus-forest",
+        "from": "olympus",
+        "to": "forest",
+        "kind": "launch",
+        "start": [
+          313,
+          466
+        ],
+        "end": [
+          407,
+          224
+        ],
+        "note": "Use the blue pad facing the destination. If it turns red, wait for it to recharge. Leave before the island falls.",
+        "title": "Jump pad",
+        "source": "https://www.youtube.com/watch?v=xRtnUNqiiGY&t=337s",
+        "essential": true,
+        "requires": "Both islands intact and pad active"
+      }
+    ],
+    "runs": [
+      {
+        "title": "Temple to the artifact",
+        "stops": [
+          "spawn",
+          "shield",
+          "area-craterus",
+          "artifact"
+        ],
+        "note": "Locate the workbench, continue up the stairs and start the theater lockdown."
+      },
+      {
+        "title": "Bridle and first crossing",
+        "stops": [
+          "artifact",
+          "bridle-1",
+          "bridle-2",
+          "pegasus",
+          "area-sorrow"
+        ],
+        "note": "Check the two possible pedestals. Bring the bridle to the blue circle."
+      },
+      {
+        "title": "Both eagles to Pack-a-Punch",
+        "stops": [
+          "area-sorrow",
+          "eagle-python",
+          "eagle-cliff",
+          "pap"
+        ],
+        "note": "Shoot down the hanging cage. Use a Specialist on each cage and defend the center last."
+      },
+      {
+        "title": "Pegasus Strike sweep",
+        "stops": [
+          "area-sorrow",
+          "area-python",
+          "area-cliffs",
+          "forge"
+        ],
+        "note": "Look for the tongs at the river, hammer by the serpent and anvil at the cliffs. Each has three possible sites."
+      },
+      {
+        "title": "Ignite the three patches",
+        "stops": [
+          "flame",
+          "oil-1",
+          "oil-2",
+          "oil-3"
+        ],
+        "note": "Light the tip of the shield spear in the temple and melee the three oil patches."
+      },
+      {
+        "title": "Fire the ballista",
+        "stops": [
+          "flame",
+          "venom",
+          "ballista"
+        ],
+        "note": "Once the portals open, use the Stoa portal to take the burning spear to the Venom Trap. Return to the launcher with a green flame.",
+        "fast": true
+      }
+    ]
+  },
+  "filterGroups": [
+    {
+      "id": "sets",
+      "label": "Pin sets",
+      "defaultFilter": "apollo-s-will",
+      "filters": [
+        {
+          "id": "apollo-s-will",
+          "label": "Apollo’s Will",
+          "locationIds": [
+            "handle-1",
+            "handle-2",
+            "handle-3",
+            "spear-1",
+            "spear-2",
+            "spear-3",
+            "shield"
+          ]
+        },
+        {
+          "id": "pegasus-cages",
+          "label": "Pegasus & cages",
+          "locationIds": [
+            "bridle-1",
+            "bridle-2",
+            "pegasus",
+            "eagle-python",
+            "eagle-cliff",
+            "pap"
+          ]
+        },
+        {
+          "id": "dormant-hands",
+          "label": "Dormant hands",
+          "locationIds": [
+            "hand-1",
+            "hand-2",
+            "hand-3",
+            "hand-4",
+            "hand-5",
+            "hand-6",
+            "hand-7",
+            "hand-8",
+            "hand-9",
+            "hand-10",
+            "hand-11",
+            "hand-12",
+            "hand-13",
+            "hand-14",
+            "hand-15",
+            "hand-16",
+            "hand-17",
+            "hand-18",
+            "hand-19",
+            "hand-20"
+          ]
+        },
+        {
+          "id": "hand-shrines",
+          "label": "Hand shrines",
+          "locationIds": [
+            "hemera",
+            "ouranos",
+            "charon",
+            "gaia"
+          ]
+        },
+        {
+          "id": "pegasus-strike",
+          "label": "Pegasus Strike",
+          "locationIds": [
+            "anvil-1",
+            "anvil-2",
+            "anvil-3",
+            "hammer-1",
+            "hammer-2",
+            "hammer-3",
+            "tongs-1",
+            "tongs-2",
+            "tongs-3",
+            "forge"
+          ]
+        },
+        {
+          "id": "charon-obols",
+          "label": "Charon obols",
+          "locationIds": [
+            "obol-1",
+            "obol-2",
+            "obol-3",
+            "obol-4",
+            "obol-5",
+            "obol-6",
+            "obol-7",
+            "obol-8",
+            "obol-9",
+            "obol-10",
+            "obol-11",
+            "obol-12",
+            "charon"
+          ]
+        },
+        {
+          "id": "gaia-plants",
+          "label": "Gaia plants",
+          "locationIds": [
+            "plant-1",
+            "plant-2",
+            "plant-3",
+            "gaia"
+          ]
+        },
+        {
+          "id": "hemera-mirrors",
+          "label": "Hemera mirrors",
+          "locationIds": [
+            "mirror-1",
+            "mirror-2",
+            "mirror-3",
+            "hemera"
+          ]
+        },
+        {
+          "id": "ouranos-feathers",
+          "label": "Ouranos feathers",
+          "locationIds": [
+            "arrow-1",
+            "arrow-2",
+            "arrow-3",
+            "ouranos"
+          ]
+        },
+        {
+          "id": "stormbound-coins",
+          "label": "Stormbound coins",
+          "locationIds": [
+            "coin-1",
+            "coin-2",
+            "coin-3",
+            "coin-4"
+          ]
+        },
+        {
+          "id": "olympus-islands",
+          "label": "Olympus islands",
+          "locationIds": [
+            "boss-portal",
+            "island-0",
+            "island-1",
+            "island-2"
+          ]
+        }
+      ]
+    }
+  ]
 }

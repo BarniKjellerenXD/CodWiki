@@ -1,22 +1,31 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require('playwright');
 (async()=>{
  const base=process.argv[2]||'http://127.0.0.1:3001';
- const out='docs/map-layout-redesign-research/previews';await fs.mkdir(out,{recursive:true});
- const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const out=process.argv[3]||'.cache/voyage-previews';await fs.mkdir(out,{recursive:true});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
  try {
  const page=await browser.newPage({viewport:{width:1440,height:1100}});
+ page.setDefaultTimeout(6500);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const checks=[];
  await page.goto(base+'/guides/bo4-voyage-of-despair#map',{waitUntil:'networkidle'});
- const ship=page.locator('.ship-cutaway');await ship.waitFor();
+ const ship=page.locator('.ship-cutaway');
+ const viewSide=async()=>{
+  await page.locator('.bf').waitFor();
+  if(!await ship.isVisible()) await page.getByRole('button',{name:'Side view',exact:true}).click()
+  await ship.waitFor()
+ }
+ await viewSide();
  const screenshot=filename=>ship.screenshot({path:path.join(out,filename),style:'.guide-toolbar { visibility:hidden !important; }'});
  assert.equal(await ship.locator('.ship-level-number').count(),9);
  assert.equal(await page.locator('.atlas select').count(),0);
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Forecastle.*Level \+1.*Spawn deck/s);
  await page.goto(base+'/guides/bo4-voyage-of-despair#map:sentinel',{waitUntil:'networkidle'});
+ await page.locator('[data-pin="sentinel"].chosen').waitFor()
+ await viewSide();
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Poop Deck.*Level \+2.*Sentinel platform/s);
  assert.equal(await ship.locator('[data-footprint="poop-deck-level-2"].ship-room-highlight').count(),1);
  const roomLevels=ship.getByRole('group',{name:'Levels of this room',exact:true});
@@ -36,34 +45,43 @@ const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-pri
  await ship.getByRole('button',{name:'← Back to previous room',exact:true}).click();
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Level 0/);
  checks.push('keyboard level and room selection; stairs down and return');
+ await page.locator('.bf-filter').click();
  await page.getByRole('button',{name:'Hide all',exact:true}).click();
+ await page.getByRole('button',{name:'Close filters',exact:true}).click();
  assert.equal(await ship.locator('.ship-items button').count(),0);
  assert.equal(await ship.locator('.ship-level-number').count(),9);
  assert.ok(await ship.locator('.ship-destination').count());
  checks.push('Hide all clears item pins and retains navigation');
  await page.goto(base+'/guides/bo4-voyage-of-despair#map:pap-cargo',{waitUntil:'networkidle'});
+ await page.locator('[data-pin="pap-cargo"].chosen').waitFor()
+ await viewSide()
  await ship.locator('.ship-room-highlight').first().waitFor();
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Cargo Hold/);
  assert.ok(await ship.locator('[data-footprint="cargo-hold-level-minus-3"].ship-room-highlight').count());
  await ship.getByRole('button',{name:'Fast travel',exact:true}).click();
  await ship.locator('[data-connection="portal-cargo-boiler"]>button').click();
- assert.match(await ship.locator('.ship-detail-heading').innerText(),/exact arrival level is not pinned/);
- assert.equal(await ship.locator('.ship-room-selected').count(),3);
+ assert.match(await ship.locator('.ship-detail-heading').innerText(),/Boiler Room.*Level −5/s);
+ assert.equal(await ship.locator('.ship-room-selected').count(),1);
  await page.evaluate(()=>history.replaceState(null,'',location.pathname+'#map'));
  await page.reload({waitUntil:'networkidle'});
- await ship.waitFor();
+ await viewSide();
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Boiler Room/);
- assert.equal(await ship.locator('.ship-room-selected').count(),3);
+ assert.equal(await ship.locator('.ship-room-selected').count(),1);
  await page.goto(base+'/guides/bo4-voyage-of-despair#map:pap-cargo',{waitUntil:'networkidle'});
+ await page.locator('[data-pin="pap-cargo"].chosen').waitFor()
+ await viewSide()
  // Explicit guide links take priority over a saved browsing position.
  assert.match(await ship.locator('.ship-detail h3').innerText(),/Cargo Hold/);
- checks.push('deep link highlights exact pedestal; directed portal preserves unpinned arrival; room-wide position persists; guide link wins over save');
- await page.getByRole('button',{name:'All locations',exact:true}).click();
+ checks.push('deep link highlights exact pedestal; directed portal lands on the boiler floor; destination persists; guide link wins over save');
+ await page.locator('.bf-filter').click();
+ await page.getByRole('button',{name:'Show all',exact:true}).click();
+ await page.getByRole('button',{name:'Close filters',exact:true}).click();
  await page.goto(base+'/guides/bo4-voyage-of-despair#map',{waitUntil:'networkidle'});
+ await viewSide();
  await ship.getByRole('button',{name:'Level 0: Cabins / suites / stern',exact:true}).click();
  await ship.locator('.ship-room-buttons').getByRole('button',{name:'Lower Grand Staircase',exact:true}).click();
- const search=page.getByPlaceholder('Search rooms, items and landmarks…');
- await search.fill('Boiler');
+ const search=page.getByLabel('Search all rooms and pins');
+ await search.fill('Boiler Room');
  assert.match(await ship.locator('.ship-picker-heading h3').innerText(),/Matching rooms across/);
  assert.equal(await ship.locator('.ship-room-buttons button').count(),3);
  assert.deepEqual(await ship.locator('.ship-room-buttons small').allTextContents(),['−3','−4','−5']);
@@ -94,8 +112,9 @@ const {chromium}=require('C:/Users/MainLocalUser/.cache/codex-runtimes/codex-pri
   await page.goto(base+'/guides/bo4-voyage-of-despair',{waitUntil:'networkidle'});
   const viewButton=page.getByRole('button',{name:view,exact:true});await viewButton.click();
   const link=page.locator('.show-on-map:visible').first();const origin=await link.elementHandle();await link.click();
+  await page.locator('.bf-group').waitFor();await viewSide();
   await page.locator('.ship-room-highlight').first().waitFor();
-  await page.getByRole('button',{name:'← Back to step',exact:true}).first().click();
+  await page.getByRole('button',{name:'Back to guide',exact:true}).first().click();
   await page.waitForFunction(()=>!location.hash.startsWith('#map'));
   assert.equal(await viewButton.getAttribute('aria-pressed'),'true');assert.equal(await origin.evaluate(el=>el===document.activeElement),true);
  }

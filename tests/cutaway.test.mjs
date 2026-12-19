@@ -38,20 +38,29 @@ test('cutaway connections resolve, cite evidence and preserve regional precision
 
 test('portals stay directed, and unknown arrival floors remain multiple candidates',()=>{
   const portals=layout.connections.filter(c=>c.kind==='portal')
-  assert.equal(portals.length,8)
+  assert.equal(portals.filter(c=>!c.alternateOf).length,8)
+  assert.equal(portals.filter(c=>c.alternateOf).length,2)
   assert.ok(portals.every(c=>c.direction==='forward'&&c.cost===500))
   const cargo=at('cargo-hold',-3)
   const outgoing=cutawayConnections(layout,[cargo],true)
   assert.ok(outgoing.some(c=>c.id==='portal-cargo-boiler'))
   assert.ok(!outgoing.some(c=>c.id==='portal-turbine-cargo'),'No fabricated reverse portal')
-  assert.equal(outgoing.find(c=>c.id==='portal-cargo-boiler').destinations.length,3)
-  assert.equal(outgoing.find(c=>c.id==='portal-cargo-boiler').arrival,'room')
+  const ride=outgoing.find(c=>c.id==='portal-cargo-boiler')
+  assert.deepEqual(ride.destinations,[at('boiler-room',-5)])
+  assert.equal(ride.arrival,'level')
+  // Preserve the fallback for any new connection lacking a filmed landing.
+  const broad={...ride,arrival:'room',to:[-3,-4,-5].map(n=>at('boiler-room',n))}
+  const unknown=cutawayConnections({connections:[broad]},[cargo],true)[0]
+  assert.equal(unknown.destinations.length,3)
+  assert.equal(unknown.arrival,'room')
   assert.ok(cutawayConnections(layout,[cargo]).every(c=>c.kind!=='portal'))
 })
 
 test('only documented reverse movement is available for height changes',()=>{
   const mailLower=at('mail-rooms',-2)
-  assert.ok(!cutawayConnections(layout,[mailLower]).some(c=>c.id==='mail-down'))
+  const returns=cutawayConnections(layout,[mailLower])
+  assert.deepEqual(returns.find(c=>c.id==='mail-down').destinations,[at('mail-rooms',-1)])
+  assert.ok(!returns.some(c=>c.destinations.includes(at('forecastle',0))))
   const bottom=at('lower-grand-staircase',-1)
   const stair=cutawayConnections(layout,[bottom]).find(c=>c.kind==='stairs')
   assert.deepEqual(stair.destinations,[at('lower-grand-staircase',0)])
@@ -62,7 +71,9 @@ test('service positions and room-wide uncertainty survive filter/selection resol
   assert.deepEqual(locationFootprints(layout,pap).map(f=>f.id),[at('lower-grand-staircase',-1)])
   assert.equal(pap.availability,'candidate')
   const boiler=data.locations.find(l=>l.id==='boiler-valve')
-  assert.equal(locationFootprints(layout,boiler).length,3,'Unknown valve level must not become a precise point')
+  assert.deepEqual(locationFootprints(layout,boiler).map(f=>f.id),[at('boiler-room',-5)])
+  assert.match(boiler.source,/80Xhu9UYoNo&t=30s/)
+  assert.equal(locationFootprints(layout,{roomIds:['boiler-room']}).length,3,'An unknown level stays room-wide')
   assert.deepEqual(locationFootprints(layout,{roomIds:['boiler-room'],footprintIds:['missing']}),[],'Invalid explicit position must not silently broaden')
 })
 
@@ -84,14 +95,17 @@ test('the annotated reference separates spawn, Sentinel platform and lower stern
 test('ordinary navigation keeps the intervening decks and rooms visible',()=>{
   const canTravel=(from,to)=>cutawayConnections(layout,[from]).some(c=>c.destinations.includes(to))
   const routes=[
-    [['forecastle',1],['forecastle',2],['bridge',3],['upper-grand-staircase',3],['upper-grand-staircase',2],['1st-class-lounge',2],['promenade-port-deck',2],['aft-decks',2],['aft-decks',1],['poop-deck',0],['poop-deck',1],['poop-deck',2]],
+    [['forecastle',1],['forecastle',2],['bridge',3],['upper-grand-staircase',3],['upper-grand-staircase',2],['1st-class-lounge',2],['promenade-port-deck',2],['aft-decks',3],['aft-decks',2],['aft-decks',1],['poop-deck',0],['poop-deck',1],['poop-deck',2]],
     [['poop-deck',0],['3rd-class-berths',0],['3rd-class-berths',-1],['3rd-class-berths',-2],['provisions',-3],['engine-room',-3],['engine-room',-4],['turbine-room',-4],['turbine-room',-5]],
     [['forecastle',1],['forecastle',0],['mail-rooms',-1],['mail-rooms',-2],['cargo-hold',-3]],
   ]
   for(const route of routes)for(let i=1;i<route.length;i++)assert.ok(canTravel(at(...route[i-1]),at(...route[i])),`${route[i-1]} → ${route[i]}`)
   for(const c of layout.connections.filter(c=>c.kind!=='portal')){
     const levels=[...c.from,...c.to].map(id=>layout.levels.find(l=>l.id===layout.footprints.find(f=>f.id===id).levelId).index)
-    assert.ok(Math.max(...levels)-Math.min(...levels)<=1,`${c.id} skips an intervening deck`)
+    if(c.kind==='descent') {
+      assert.equal(c.direction,'forward')
+      assert.ok(levels[0]>levels[1])
+    } else assert.ok(Math.max(...levels)-Math.min(...levels)<=1,`${c.id} skips an intervening deck`)
   }
   const cargo=cutawayConnections(layout,[at('cargo-hold',-3)])
   assert.ok(cargo.every(c=>c.destinations.every(id=>id.startsWith('mail-rooms-'))),'No imaginary lower corridor from Cargo to machinery')

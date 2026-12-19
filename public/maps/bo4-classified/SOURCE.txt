@@ -1,4 +1,14 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-classified and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space.
+CodZMWiki | Classified · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+The balcony and lower War Room have their own plans. Ordinary pad symbols cycle, so the planner uses elevators and confirmed DEFCON destinations. The Groom Lake perimeter changes as debris clears. Positions are approximate.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=OVKxASPJQII
+CodZMWiki · Classified guide  /guides/bo4-classified
+PvtLoganator · Classified layout  https://www.reddit.com/r/CODZombies/comments/afmoyd/and_as_promised_here_is_my_map_layout_for/
+ZFRR · Elevator and teleporter access  https://zfrr.me/hub/classified-pack-a-punch/
+MMMrKennedy · Classified walkthrough  https://mmmrkennedy.com/games/BO4/classified/classified_guide
+Community weapon table  https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/
+
+Individual references and restrictions are recorded in app/data/maps/bo4-classified.json.
+The video recordings and third-party map illustrations are not redistributed.

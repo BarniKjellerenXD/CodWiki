@@ -1,453 +1,2369 @@
 {
   "id": "bo4-classified",
   "name": "Classified",
-  "defaultLayer": "overview",
+  "defaultLayer": "offices",
   "coverage": {
     "kind": "schematic",
-    "note": "Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space."
+    "note": "The balcony and lower War Room have their own plans. Ordinary pad symbols cycle, so the planner uses elevators and confirmed DEFCON destinations. The Groom Lake perimeter changes as debris clears. Positions are approximate."
   },
   "sources": [
     {
-      "name": "CodWiki BO4 authored guide",
-      "url": "/guides/bo4-classified",
-      "note": "Guide passages supply named regions, service locations and explicitly described routes. Original CodWiki schematic; no external creator map image is copied."
+      "name": "Doughnuts · Zombies 101",
+      "url": "https://www.youtube.com/watch?v=OVKxASPJQII"
     },
     {
-      "name": "Guide reference 1",
-      "url": "https://www.reddit.com/r/CODZombies/wiki/classified/"
+      "name": "CodZMWiki · Classified guide",
+      "url": "/guides/bo4-classified"
     },
     {
-      "name": "Guide reference 2",
+      "name": "PvtLoganator · Classified layout",
+      "url": "https://www.reddit.com/r/CODZombies/comments/afmoyd/and_as_promised_here_is_my_map_layout_for/"
+    },
+    {
+      "name": "ZFRR · Elevator and teleporter access",
+      "url": "https://zfrr.me/hub/classified-pack-a-punch/"
+    },
+    {
+      "name": "MMMrKennedy · Classified walkthrough",
       "url": "https://mmmrkennedy.com/games/BO4/classified/classified_guide"
     },
     {
-      "name": "Guide reference 3",
-      "url": "https://www.playstationtrophies.org/forum/topic/312647-call-of-duty-black-ops-4-classified-trophy-guide-and-roadmap/"
+      "name": "Community weapon table",
+      "url": "https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/"
     }
   ],
   "layers": [
     {
-      "id": "overview",
-      "label": "Regions · schematic",
-      "image": "/maps/bo4-classified/overview.svg",
-      "width": 1400,
-      "height": 980,
-      "note": "Schematic, not to scale. Lines show regional routes with intermediate rooms omitted. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space."
+      "id": "offices",
+      "label": "Offices",
+      "width": 1000,
+      "height": 770,
+      "note": "Circle the conference table to either side. The Deserted Hallway elevator is the first way down.",
+      "image": "/maps/bo4-classified/overview.svg"
+    },
+    {
+      "id": "balcony",
+      "label": "War · upper",
+      "width": 1000,
+      "height": 770,
+      "note": "Two DEFCON switches are on this balcony. Descend by either side of the elevator to reach the lower level.",
+      "image": "/maps/bo4-classified/balcony.svg"
+    },
+    {
+      "id": "operations",
+      "label": "War · lower",
+      "width": 1000,
+      "height": 770,
+      "note": "The large central pad changes destination after installation. Server Room contains the fourth switch and a second pad.",
+      "image": "/maps/bo4-classified/operations.svg"
+    },
+    {
+      "id": "labs",
+      "label": "Laboratories",
+      "width": 1000,
+      "height": 770,
+      "note": "South Labs has power behind Soda. North Labs loops around the Morgue to Porcine Research.",
+      "image": "/maps/bo4-classified/labs.svg"
+    },
+    {
+      "id": "lake",
+      "label": "Groom Lake",
+      "width": 1000,
+      "height": 770,
+      "note": "An amplified DEFCON teleport is the only way here. The raised return pad leads back to the lower War Room.",
+      "image": "/maps/bo4-classified/lake.svg"
     }
   ],
   "locations": [
     {
-      "id": "area-offices",
-      "label": "Main Offices / hallways",
-      "layerId": "overview",
-      "x": 0.18,
-      "y": 0.279,
-      "category": "area",
+      "id": "area-conference",
+      "label": "Conference Room",
+      "room": "conference",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.482,
+      "y": 0.611688,
+      "shape": "M260 307H689V638H573V708H403V638H260Z",
+      "aliases": "spawn pentagon",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Spawn behind the long table. Choose Side Passage for the bench or Deserted Hallway for the elevator.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=11s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-passage",
+      "label": "Side Passage",
+      "room": "passage",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.155,
+      "y": 0.616883,
+      "shape": "M87 287h127l10 10v380l-10 10h-127l-10 -10v-380Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The teller window, Strife and one metal detector mark the filing side.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=44s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-filing",
+      "label": "Central Filing",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.243,
+      "y": 0.211688,
+      "shape": "M68 79H408V240H224V264H68Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Look between the shelves for the workbench and shield gun. The other door leads to Main Offices.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=84s",
       "activityIds": [
         "navigation",
-        "main-quest",
         "side-quests"
-      ],
-      "floor": "Upper floor",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space. Offices → War Room → laboratories → power behind Soda; build shield.",
-      "source": "/guides/bo4-classified#guide-step-setup-1"
+      ]
+    },
+    {
+      "id": "area-offices",
+      "label": "Main Offices",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.669,
+      "y": 0.202597,
+      "shape": "M438 76H524V25H655V76H903V266H712V241H438Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Brew sits along the outside wall. The central desk holds the Der Riese clue.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=68s",
+      "activityIds": [
+        "navigation",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "area-deserted",
+      "label": "Deserted Hallway",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.804,
+      "y": 0.596104,
+      "shape": "M732 293H873V639H848V728H762V639H732Z",
+      "short": "Deserted Hall",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The portraits and trap stand on the hallway leading to the upper elevator.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=53s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-upper",
+      "label": "War Room · Upper Level",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.5,
+      "y": 0.175325,
+      "shape": "M500 35L931 329L770 694H230L69 329ZM500 212L246 386L319 560H681L754 386Z",
+      "short": "Upper balcony",
+      "aliases": "war room upper level railing",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The high walkway encircles the War Room. Look for the Spitfire and the switch on the far side.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=114s",
+      "activityIds": [
+        "navigation",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "area-lift-top",
+      "label": "War Room · Offices lift",
+      "room": "lift-top",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.505,
+      "y": 0.82987,
+      "shape": "M426 579h158l8 8v139l-8 8h-158l-8 -8v-139Z",
+      "short": "Offices lift",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The wood-paneled elevator arrives on this side of the balcony. Descend on either side.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=110s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-deserted-lift-top",
+      "label": "Offices elevator → War Room · Offices lift · War · upper",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.805,
+      "y": 0.885714,
+      "category": "travel",
+      "typeId": "fast-travel",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The first elevator runs between the hallway and the high balcony. Each ride costs 500 points.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=98s",
+      "overview": true,
+      "linkId": "deserted-lift-top"
+    },
+    {
+      "id": "via-deserted-lift-top-return",
+      "label": "Offices elevator → Deserted Hallway · Offices",
+      "room": "lift-top",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.495,
+      "y": 0.912987,
+      "category": "travel",
+      "typeId": "fast-travel",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The first elevator runs between the hallway and the high balcony. Each ride costs 500 points.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=98s",
+      "overview": true,
+      "linkId": "deserted-lift-top"
     },
     {
       "id": "area-war",
-      "label": "War Room / Server Room",
-      "layerId": "overview",
-      "x": 0.5,
-      "y": 0.499,
-      "category": "area",
+      "label": "War Room · Lower Level",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.45,
+      "y": 0.520779,
+      "shape": "M425 87L752 311L629 602H217L101 310H42V224H175Z",
+      "short": "Lower War Room",
+      "aliases": "defcon",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The central teleporter sits inside the command floor. The second elevator is at the side, with the Panic Room door near Cola.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=131s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Middle floor",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space. Offices → War Room → laboratories → power behind Soda; build shield.",
-      "source": "/guides/bo4-classified#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
-      "id": "area-labs",
-      "label": "Laboratories / Morgue",
-      "layerId": "overview",
-      "x": 0.82,
-      "y": 0.729,
-      "category": "area",
+      "id": "area-server",
+      "label": "Server Room",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.794,
+      "y": 0.215584,
+      "shape": "M563 110L681 23L823 70L854 38L939 96L907 126L964 175L822 352L755 306L773 282Z",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Go between the consoles for the remaining DEFCON switch and the separate Panic Room pad.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=166s",
       "activityIds": [
-        "navigation",
-        "main-quest",
-        "side-quests"
-      ],
-      "floor": "Lower floor",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space. Offices → War Room → laboratories → power behind Soda; build shield.",
-      "source": "/guides/bo4-classified#guide-step-setup-1"
+        "navigation"
+      ]
     },
     {
       "id": "area-panic",
       "label": "Panic Room",
-      "layerId": "overview",
-      "x": 0.82,
-      "y": 0.279,
-      "category": "area",
+      "room": "panic",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.585,
+      "y": 0.894805,
+      "shape": "M414 631h331l10 10v77l-10 10h-331l-10 -10v-77Z",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "Use the DEFCON pad first. The exit opens into the War Room near Cola when the lockdown ends.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=374s",
       "activityIds": [
         "navigation",
-        "main-quest",
         "side-quests"
-      ],
-      "floor": "Separate room",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space. Pad in Main Offices + wires in Morgue + amplifier in Panic Room.",
-      "source": "/guides/bo4-classified#guide-step-classified-pad"
+      ]
+    },
+    {
+      "id": "via-balcony-0",
+      "label": "Left stairs → War Room · Lower Level · War · lower",
+      "room": "lift-top",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.442,
+      "y": 0.783117,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the balcony stairs to reach the command floor.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+      "overview": false,
+      "linkId": "balcony-0"
+    },
+    {
+      "id": "via-balcony-0-return",
+      "label": "Left stairs → War Room · Offices lift · War · upper",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.324,
+      "y": 0.681818,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the side stairs up to the high balcony.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+      "overview": false,
+      "linkId": "balcony-0"
+    },
+    {
+      "id": "via-balcony-1",
+      "label": "Right stairs → War Room · Lower Level · War · lower",
+      "room": "lift-top",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.565,
+      "y": 0.783117,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the balcony stairs to reach the command floor.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+      "overview": false,
+      "linkId": "balcony-1"
+    },
+    {
+      "id": "via-balcony-1-return",
+      "label": "Right stairs → War Room · Offices lift · War · upper",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.559,
+      "y": 0.681818,
+      "category": "travel",
+      "typeId": "entry-point",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the side stairs up to the high balcony.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+      "overview": false,
+      "linkId": "balcony-1"
+    },
+    {
+      "id": "area-labs",
+      "label": "South Laboratories",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.482,
+      "y": 0.718182,
+      "shape": "M409 717V625H106V463H222V475H447V416H580V481H870V590H556V717Z",
+      "short": "South Labs",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The elevator opens onto the south junction. Follow the hall toward Soda and the side room behind it.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=196s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-testing",
+      "label": "Weapon Testing",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.298,
+      "y": 0.831169,
+      "shape": "M183 625h194l7 7v87l-7 7h-194l-7 -7v-87Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Two doors connect back to South Labs. The shield bench faces the test area.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=212s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-power-room",
+      "label": "South Labs · Power Room",
+      "room": "power-room",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.327,
+      "y": 0.492208,
+      "shape": "M215 320h195l7 7v109l-7 7h-195l-7 -7v-109Z",
+      "short": "Power room",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The red switch and a blue pad are in the side room behind Soda.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=237s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-west-labs",
+      "label": "South Labs · outer hall",
+      "room": "west-labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.137,
+      "y": 0.433766,
+      "shape": "M88 220h87l4 4v231l-4 4h-87l-4 -4v-231Z",
+      "short": "Outer hall",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The outer passage links Weapon Testing to the west end of North Laboratories.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=225s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-north",
+      "label": "North Laboratories",
+      "room": "north",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.509,
+      "y": 0.22987,
+      "shape": "M85 54H866V170H577V380H446V168H168V211H85Z",
+      "short": "North Labs",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The northern corridor links both ends of the Morgue with the main intersection and Porcine Research.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=250s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-morgue",
+      "label": "Morgue",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.304,
+      "y": 0.303896,
+      "shape": "M216 190h190l8 8v92l-8 8h-190l-8 -8v-92Z",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Open either entrance. Check the body chambers and counters for the amplifier wires.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=273s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "area-porcine",
+      "label": "Porcine Research",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.744,
+      "y": 0.423377,
+      "shape": "M609 236H695V193H871V448H787V395H609Z",
+      "short": "Porcine Research",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "Find Tonic and the KN-57 wall past the test cages. Look for a trap component.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=258s",
+      "activityIds": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "via-war-labs",
+      "label": "Labs elevator → South Laboratories · Laboratories",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.091,
+      "y": 0.345455,
+      "category": "travel",
+      "typeId": "fast-travel",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The second elevator links the lower War Room and South Labs. Each ride costs 500 points.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=187s",
+      "overview": true,
+      "linkId": "war-labs"
+    },
+    {
+      "id": "via-war-labs-return",
+      "label": "Labs elevator → War Room · Lower Level · War · lower",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.482,
+      "y": 0.872727,
+      "category": "travel",
+      "typeId": "fast-travel",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The second elevator links the lower War Room and South Labs. Each ride costs 500 points.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=187s",
+      "overview": true,
+      "linkId": "war-labs"
     },
     {
       "id": "area-groom",
       "label": "Groom Lake",
-      "layerId": "overview",
-      "x": 0.18,
-      "y": 0.799,
-      "category": "area",
+      "room": "groom",
+      "layerId": "lake",
+      "floor": "Groom Lake",
+      "x": 0.498,
+      "y": 0.588312,
+      "shape": "M131 260H866V701H668L578 588H365L282 701H131Z",
+      "aliases": "area 51 pack a punch",
       "typeId": "named-area",
+      "category": "area",
       "precision": "area",
-      "areaRadius": 0.035,
-      "overview": true,
+      "description": "The machine is behind the first obstruction. Stay for three complete rounds to move more debris.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=328s",
       "activityIds": [
         "navigation",
-        "main-quest",
         "side-quests"
-      ],
-      "floor": "Separate destination",
-      "description": "Region on an original schematic; spacing and angles are illustrative. Classified floor/transport diagram, not the BO1 Five layout. Labs and office side rooms are grouped. Before amplifier installation the main teleporter reaches Panic Room; afterward use the Server Room link at DEFCON 5. Groom Lake is not adjacent floor space. Build and place amplifier on small pad; DEFCON 5 + central teleporter → Groom Lake.",
-      "source": "/guides/bo4-classified#guide-step-setup-2"
+      ]
+    },
+    {
+      "id": "area-return",
+      "label": "Groom Lake · return pad",
+      "room": "return",
+      "layerId": "lake",
+      "floor": "Groom Lake",
+      "x": 0.495,
+      "y": 0.171429,
+      "shape": "M329 36h340l20 20v139l-20 20h-340l-20 -20v-139Z",
+      "short": "Return pad",
+      "typeId": "named-area",
+      "category": "area",
+      "precision": "area",
+      "description": "The return pad becomes usable after it rises. It always sends you back to the central War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=348s",
+      "activityIds": [
+        "navigation",
+        "side-quests"
+      ]
+    },
+    {
+      "id": "via-war-panic",
+      "label": "Main pad → Panic Room",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.412,
+      "y": 0.505195,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Use the central teleporter at DEFCON 5 before installing the amplifier.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": true,
+      "linkId": "war-panic"
+    },
+    {
+      "id": "via-war-groom",
+      "label": "Amplified pad → Groom Lake · Groom Lake",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.451,
+      "y": 0.505195,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Install the amplifier and raise DEFCON to 5 again.",
+      "source": "/guides/bo4-classified#guide-step-setup-2",
+      "overview": true,
+      "linkId": "war-groom"
+    },
+    {
+      "id": "via-server-panic",
+      "label": "Server pad → Panic Room",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.865,
+      "y": 0.116883,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "After installation, use the Server Room at DEFCON 5 for Panic Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=363s",
+      "overview": true,
+      "linkId": "server-panic",
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "via-return-war",
+      "label": "Return warp → War Room · Lower Level · War · lower",
+      "room": "return",
+      "layerId": "lake",
+      "floor": "Groom Lake",
+      "x": 0.497,
+      "y": 0.148052,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Wait for the pad to rise and travel back to the center.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=347s",
+      "overview": true,
+      "linkId": "return-war"
+    },
+    {
+      "id": "spawn",
+      "label": "Conference spawn",
+      "room": "conference",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.478,
+      "y": 0.714286,
+      "category": "quest",
+      "typeId": "spawn-area",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Start behind the conference table. Turn toward the portraits for the first elevator.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=12s",
+      "overview": true
     },
     {
       "id": "power",
       "label": "South Labs power switch",
-      "layerId": "overview",
-      "x": 0.7729999999999999,
-      "y": 0.748,
+      "room": "power-room",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.344,
+      "y": 0.441558,
       "category": "upgrade",
       "typeId": "power-switch",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Behind Soda. Turns on teleporters and enables the DEFCON switches.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=237s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Lower floor",
-      "availability": "conditional",
-      "description": "Open Main Offices, ride the elevator down to the War Room, clear access to its lower elevator and descend to the laboratories. Turn on power in the South Laboratories room behind the Soda perk machine. Gather the three shield pieces while opening the floors, then build the Riot Shield at Weapon Testing if you plan to attempt round 150. Gun assembly: Central Filing near filing cabinets; teller/Side Passage window; left of Main Offices entrance. Base: lower War Room by Server Room doorway/computers; under stairs; behind the Mystery Box position. Window: South Laboratories left of power; left of the teleporter near Weapon Testing; North Laboratories beside the barrier near Auger. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-setup-1"
+      ]
     },
     {
       "id": "shield",
-      "label": "Weapon Testing shield bench",
-      "layerId": "overview",
-      "x": 0.867,
-      "y": 0.748,
+      "label": "Weapon Testing bench",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.214,
+      "y": 0.854545,
       "category": "equipment",
       "typeId": "workbench",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Use this bench for the Riot Shield if defending this corner.",
+      "source": "/guides/bo4-classified#guide-step-classified-bench",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Lower floor",
-      "availability": "conditional",
-      "description": "Open Main Offices, ride the elevator down to the War Room, clear access to its lower elevator and descend to the laboratories. Turn on power in the South Laboratories room behind the Soda perk machine. Gather the three shield pieces while opening the floors, then build the Riot Shield at Weapon Testing if you plan to attempt round 150. Gun assembly: Central Filing near filing cabinets; teller/Side Passage window; left of Main Offices entrance. Base: lower War Room by Server Room doorway/computers; under stairs; behind the Mystery Box position. Window: South Laboratories left of power; left of the teleporter near Weapon Testing; North Laboratories beside the barrier near Auger. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-setup-1"
+      ]
     },
     {
-      "id": "defcon",
-      "label": "Four DEFCON switches",
-      "layerId": "overview",
-      "x": 0.453,
-      "y": 0.518,
-      "category": "quest",
-      "typeId": "quest-mechanism",
+      "id": "filing-bench",
+      "label": "Central Filing bench",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.361,
+      "y": 0.264935,
+      "category": "equipment",
+      "typeId": "workbench",
+      "availability": "fixed",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "A second build location among the cabinets.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=83s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Middle floor",
-      "availability": "conditional",
-      "description": "Collect the Teleporter Signal Amplifier’s pad from Main Offices and its wires from Morgue. For the third part, raise DEFCON to 5 by flipping four switches: two on the upper War Room balcony, one on the lower floor near the lab elevator, and one in Server Room. Before the amplifier is installed, the central War Room teleporter takes you to Panic Room; collect the amplifier there. Pad: beneath desk near Offices teleporter; on fallen desk near Mystery Box; beside Brew machine. Wires: chair near Morgue Mystery Box; countertop corner; open body chamber. There are four switches total. Normal Pack-a-Punch access accepts any order; the Kino clue later requires a particular order. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-classified-pad"
-    },
-    {
-      "id": "amplifier-pad",
-      "label": "Amplifier pad search",
-      "layerId": "overview",
-      "x": 0.133,
-      "y": 0.298,
-      "category": "quest",
-      "typeId": "buildable-part",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Upper floor",
-      "availability": "conditional",
-      "description": "Collect the Teleporter Signal Amplifier’s pad from Main Offices and its wires from Morgue. For the third part, raise DEFCON to 5 by flipping four switches: two on the upper War Room balcony, one on the lower floor near the lab elevator, and one in Server Room. Before the amplifier is installed, the central War Room teleporter takes you to Panic Room; collect the amplifier there. Pad: beneath desk near Offices teleporter; on fallen desk near Mystery Box; beside Brew machine. Wires: chair near Morgue Mystery Box; countertop corner; open body chamber. There are four switches total. Normal Pack-a-Punch access accepts any order; the Kino clue later requires a particular order. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-classified-pad"
-    },
-    {
-      "id": "amplifier-wires",
-      "label": "Amplifier wire search",
-      "layerId": "overview",
-      "x": 0.76,
-      "y": 0.713,
-      "category": "quest",
-      "typeId": "buildable-part",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Lower floor",
-      "availability": "conditional",
-      "description": "Collect the Teleporter Signal Amplifier’s pad from Main Offices and its wires from Morgue. For the third part, raise DEFCON to 5 by flipping four switches: two on the upper War Room balcony, one on the lower floor near the lab elevator, and one in Server Room. Before the amplifier is installed, the central War Room teleporter takes you to Panic Room; collect the amplifier there. Pad: beneath desk near Offices teleporter; on fallen desk near Mystery Box; beside Brew machine. Wires: chair near Morgue Mystery Box; countertop corner; open body chamber. There are four switches total. Normal Pack-a-Punch access accepts any order; the Kino clue later requires a particular order. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-classified-pad"
-    },
-    {
-      "id": "amplifier-part",
-      "label": "Panic Room amplifier",
-      "layerId": "overview",
-      "x": 0.7729999999999999,
-      "y": 0.298,
-      "category": "quest",
-      "typeId": "buildable-part",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Separate room",
-      "availability": "conditional",
-      "description": "Collect the Teleporter Signal Amplifier’s pad from Main Offices and its wires from Morgue. For the third part, raise DEFCON to 5 by flipping four switches: two on the upper War Room balcony, one on the lower floor near the lab elevator, and one in Server Room. Before the amplifier is installed, the central War Room teleporter takes you to Panic Room; collect the amplifier there. Pad: beneath desk near Offices teleporter; on fallen desk near Mystery Box; beside Brew machine. Wires: chair near Morgue Mystery Box; countertop corner; open body chamber. There are four switches total. Normal Pack-a-Punch access accepts any order; the Kino clue later requires a particular order. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-classified-pad"
-    },
-    {
-      "id": "teleporter",
-      "label": "War Room teleporter",
-      "layerId": "overview",
-      "x": 0.547,
-      "y": 0.518,
-      "category": "travel",
-      "typeId": "teleporter",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Middle floor",
-      "availability": "conditional",
-      "description": "Craft the amplifier at an available workbench and place it on the small teleporter base in the lower War Room. Set DEFCON 5 again, then use the large central teleporter to travel to Groom Lake for Pack-a-Punch. After installation, the Server Room teleporter is the route back to Panic Room when DEFCON is 5. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-setup-2"
+      ]
     },
     {
       "id": "pap",
       "label": "Groom Lake Pack-a-Punch",
-      "layerId": "overview",
-      "x": 0.133,
-      "y": 0.8180000000000001,
+      "room": "groom",
+      "layerId": "lake",
+      "floor": "Groom Lake",
+      "x": 0.496,
+      "y": 0.692208,
       "category": "upgrade",
       "typeId": "pack-a-punch",
+      "availability": "conditional",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "Let the first obstruction move before approaching. Stay near the machine while the pad rises.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=332s",
       "overview": true,
       "activityIds": [
-        "essentials",
         "main-quest"
-      ],
-      "floor": "Separate destination",
-      "availability": "conditional",
-      "description": "Craft the amplifier at an available workbench and place it on the small teleporter base in the lower War Room. Set DEFCON 5 again, then use the large central teleporter to travel to Groom Lake for Pack-a-Punch. After installation, the Server Room teleporter is the route back to Panic Room when DEFCON is 5. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-setup-2"
+      ]
     },
     {
-      "id": "code-machine",
-      "label": "Four-code submission machine",
-      "layerId": "overview",
-      "x": 0.44,
-      "y": 0.483,
-      "category": "quest",
-      "typeId": "code-symbol",
-      "precision": "area",
-      "areaRadius": 0.022,
-      "overview": true,
-      "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Middle floor",
+      "id": "teleporter",
+      "label": "War Room teleporter",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.43,
+      "y": 0.498701,
+      "category": "travel",
+      "typeId": "teleporter",
       "availability": "conditional",
-      "description": "At the lower War Room code machine, shoot the individual digits to match a recorded code, then press the button on the right. Submit in this order: Shi No Numa → Der Riese → Shangri-La → Kino der Toten. A green acceptance light confirms each. If an entry is wrong, restart the submission sequence from Shi No Numa; your collected clues remain useful. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-codes-2"
+      "precision": "area",
+      "description": "Fit the amplifier on the small base. The central pad takes you to Groom Lake at DEFCON 5 once installed. Before installation it reaches Panic Room.",
+      "source": "/guides/bo4-classified#guide-step-setup-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
     },
     {
       "id": "howl",
-      "label": "Winter’s Howl reward case",
-      "layerId": "overview",
-      "x": 0.22699999999999998,
-      "y": 0.8180000000000001,
+      "label": "Winter’s Howl case",
+      "room": "groom",
+      "layerId": "lake",
+      "floor": "Groom Lake",
+      "x": 0.342,
+      "y": 0.677922,
       "category": "weapon",
       "typeId": "weapon-crate",
+      "availability": "conditional",
       "precision": "area",
-      "areaRadius": 0.022,
+      "description": "After submitting Skadi codes, stay for three complete rounds. Check left of the machine behind the moving debris.",
+      "source": "/guides/bo4-classified#guide-step-codes-3",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "perk-brew",
+      "label": "Brew",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.869,
+      "y": 0.22987,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Brew slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=71s",
+      "overview": true
+    },
+    {
+      "id": "perk-cola",
+      "label": "Cola",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.604,
+      "y": 0.737662,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Cola slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=138s",
+      "overview": true
+    },
+    {
+      "id": "perk-soda",
+      "label": "Soda",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.323,
+      "y": 0.637662,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Soda slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=230s",
+      "overview": true
+    },
+    {
+      "id": "perk-tonic",
+      "label": "Tonic",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.839,
+      "y": 0.4,
+      "category": "perk",
+      "typeId": "perk-machine",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "The Tonic slot serves the perk assigned in your loadout.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=258s",
+      "overview": true
+    },
+    {
+      "id": "box-passage",
+      "label": "Mystery Box · Side Passage",
+      "room": "passage",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.186,
+      "y": 0.576623,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=43s",
+      "overview": true
+    },
+    {
+      "id": "box-deserted",
+      "label": "Mystery Box · Deserted Hallway",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.765,
+      "y": 0.461039,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=56s",
+      "overview": true
+    },
+    {
+      "id": "box-offices",
+      "label": "Mystery Box · Main Offices",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.582,
+      "y": 0.154545,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=75s",
+      "overview": true
+    },
+    {
+      "id": "box-upper",
+      "label": "Mystery Box · War Room · Upper Level",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.717,
+      "y": 0.845455,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=110s",
+      "overview": true
+    },
+    {
+      "id": "box-war",
+      "label": "Mystery Box · War Room · Lower Level",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.585,
+      "y": 0.497403,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=146s",
+      "overview": true
+    },
+    {
+      "id": "box-server",
+      "label": "Mystery Box · Server Room",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.867,
+      "y": 0.307792,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=171s",
+      "overview": true
+    },
+    {
+      "id": "box-morgue",
+      "label": "Mystery Box · Morgue",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.263,
+      "y": 0.34026,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=275s",
+      "overview": true
+    },
+    {
+      "id": "box-porcine",
+      "label": "Mystery Box · Porcine Research",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.658,
+      "y": 0.323377,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=263s",
+      "overview": true
+    },
+    {
+      "id": "box-testing",
+      "label": "Mystery Box · Weapon Testing",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.287,
+      "y": 0.9,
+      "category": "weapon",
+      "typeId": "mystery-box",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Possible box site. Check the beam for the active location.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=302s",
+      "overview": true
+    },
+    {
+      "id": "wall-essex-model-07",
+      "label": "Essex Model 07",
+      "room": "conference",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.661,
+      "y": 0.709091,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Essex Model 07 wall outline in Conference Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=34s",
+      "overview": false
+    },
+    {
+      "id": "wall-strife",
+      "label": "Strife",
+      "room": "passage",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.108,
+      "y": 0.577922,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Strife wall outline in Side Passage.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=41s",
+      "overview": false
+    },
+    {
+      "id": "wall-mog-12",
+      "label": "MOG 12",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.832,
+      "y": 0.445455,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MOG 12 wall outline in Deserted Hallway.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=53s",
+      "overview": false
+    },
+    {
+      "id": "wall-saug-9mm",
+      "label": "Saug 9mm",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.759,
+      "y": 0.122078,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Saug 9mm wall outline in Main Offices.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=66s",
+      "overview": false
+    },
+    {
+      "id": "wall-escargot",
+      "label": "Escargot",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.88,
+      "y": 0.283117,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Escargot wall outline in Main Offices.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=72s",
+      "overview": false
+    },
+    {
+      "id": "wall-rk-7-garrison",
+      "label": "RK 7 Garrison",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.161,
+      "y": 0.124675,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the RK 7 Garrison wall outline in Central Filing.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=87s",
+      "overview": false
+    },
+    {
+      "id": "wall-mx9",
+      "label": "MX9",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.782,
+      "y": 0.641558,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the MX9 wall outline in War Room · Upper Level.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=114s",
+      "overview": false
+    },
+    {
+      "id": "wall-spitfire",
+      "label": "Spitfire",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.151,
+      "y": 0.441558,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Spitfire wall outline in War Room · Upper Level.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=122s",
+      "overview": false
+    },
+    {
+      "id": "wall-icr-7",
+      "label": "ICR-7",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.636,
+      "y": 0.612987,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the ICR-7 wall outline in War Room · Lower Level.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=135s",
+      "overview": false
+    },
+    {
+      "id": "wall-m1897-trebuchet",
+      "label": "M1897 Trebuchet",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.146,
+      "y": 0.367532,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the M1897 Trebuchet wall outline in War Room · Lower Level.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=157s",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "wall-vapr-xkg",
+      "label": "VAPR-XKG",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.79,
+      "y": 0.322078,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the VAPR-XKG wall outline in Server Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=168s",
+      "overview": false
+    },
+    {
+      "id": "wall-bowie-knife",
+      "label": "Bowie Knife",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.217,
+      "y": 0.915584,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Bowie Knife wall outline in Weapon Testing.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=212s",
+      "overview": false
+    },
+    {
+      "id": "wall-koshka",
+      "label": "Koshka",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.358,
+      "y": 0.841558,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Koshka wall outline in Weapon Testing.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=217s",
+      "overview": false
+    },
+    {
+      "id": "wall-kn-57",
+      "label": "KN-57",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.847,
+      "y": 0.327273,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the KN-57 wall outline in Porcine Research.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=261s",
+      "overview": false
+    },
+    {
+      "id": "wall-titan",
+      "label": "Titan",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.392,
+      "y": 0.341558,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Titan wall outline in Morgue.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=271s",
+      "overview": false
+    },
+    {
+      "id": "wall-auger-dmr",
+      "label": "Auger DMR",
+      "room": "west-labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.111,
+      "y": 0.403896,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Auger DMR wall outline in South Labs · outer hall.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=283s",
+      "overview": false
+    },
+    {
+      "id": "wall-maddox-rfb",
+      "label": "Maddox RFB",
+      "room": "north",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.506,
+      "y": 0.101299,
+      "category": "weapon",
+      "typeId": "wall-buy",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look for the Maddox RFB wall outline in North Laboratories.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=296s",
+      "overview": false
+    },
+    {
+      "id": "pad-conference",
+      "label": "Cycling teleporter",
+      "room": "conference",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.486,
+      "y": 0.862338,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=20s",
+      "overview": false
+    },
+    {
+      "id": "pad-offices",
+      "label": "Cycling teleporter",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.589,
+      "y": 0.080519,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=79s",
+      "overview": false
+    },
+    {
+      "id": "pad-labs",
+      "label": "Cycling teleporter",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.819,
+      "y": 0.697403,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=247s",
+      "overview": false
+    },
+    {
+      "id": "pad-west-labs",
+      "label": "Cycling teleporter",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.149,
+      "y": 0.755844,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=221s",
+      "overview": false
+    },
+    {
+      "id": "pad-power-room",
+      "label": "Cycling teleporter",
+      "room": "power-room",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.255,
+      "y": 0.503896,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=239s",
+      "overview": false
+    },
+    {
+      "id": "pad-north",
+      "label": "Cycling teleporter",
+      "room": "north",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.821,
+      "y": 0.138961,
+      "category": "travel",
+      "typeId": "teleporter",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Power required. Check the lit destination icon before stepping onto this pad. The computer screens indicate War Room.",
+      "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=281s",
+      "overview": false
+    },
+    {
+      "id": "defcon-far",
+      "label": "DEFCON 1 · Far balcony",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.499,
+      "y": 0.097403,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Upper level by Spitfire, farthest from the first elevator. This order is only required for the Kino clue.",
+      "source": "/guides/bo4-classified#guide-step-classified-kino",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "defcon-server",
+      "label": "DEFCON 2 · Server Room",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.689,
+      "y": 0.161039,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Look among the main consoles. This order is only required for the Kino clue.",
+      "source": "/guides/bo4-classified#guide-step-classified-kino",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "defcon-near",
+      "label": "DEFCON 3 · Near balcony",
+      "room": "upper",
+      "layerId": "balcony",
+      "floor": "War · upper",
+      "x": 0.284,
+      "y": 0.842857,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Upper level by the first elevator. This order is only required for the Kino clue.",
+      "source": "/guides/bo4-classified#guide-step-classified-kino",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "defcon-lower",
+      "label": "DEFCON 4 · Lower floor",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.275,
+      "y": 0.7,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Lower level near the laboratory elevator. This order is only required for the Kino clue.",
+      "source": "/guides/bo4-classified#guide-step-classified-kino",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-1",
+      "label": "Shield · gun assembly",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.213,
+      "y": 0.18961,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the filing cabinets. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-2",
+      "label": "Shield · gun assembly",
+      "room": "passage",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.099,
+      "y": 0.403896,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "At the teller window. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-3",
+      "label": "Shield · gun assembly",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.378,
+      "y": 0.131169,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Left of the Main Offices entrance. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-4",
+      "label": "Shield · base",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.669,
+      "y": 0.441558,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "By the machines near Server Room. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-5",
+      "label": "Shield · base",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.384,
+      "y": 0.720779,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Under the steps. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-6",
+      "label": "Shield · base",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.591,
+      "y": 0.528571,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Behind the box site. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-7",
+      "label": "Shield · window",
+      "room": "power-room",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.303,
+      "y": 0.548052,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Left of the power switch. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-8",
+      "label": "Shield · window",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.127,
+      "y": 0.702597,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Left of the teleporter by Weapon Testing. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shield-9",
+      "label": "Shield · window",
+      "room": "north",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.635,
+      "y": 0.118182,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Beside the barrier near the Auger. Check all three possible spawns for this part.",
+      "source": "/guides/bo4-classified#guide-step-setup-1",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "pad-0",
+      "label": "Amplifier pad · 1",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.551,
+      "y": 0.119481,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Under the desk by the teleporter.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "pad-1",
+      "label": "Amplifier pad · 2",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.604,
+      "y": 0.192208,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the fallen desk by the box site.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "pad-2",
+      "label": "Amplifier pad · 3",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.836,
+      "y": 0.223377,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Beside Brew.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "wires-0",
+      "label": "Amplifier wires · 1",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.234,
+      "y": 0.333766,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the chair near the box site.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "wires-1",
+      "label": "Amplifier wires · 2",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.301,
+      "y": 0.357143,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "On the corner of the counter.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "wires-2",
+      "label": "Amplifier wires · 3",
+      "room": "morgue",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.371,
+      "y": 0.275325,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "In an open body chamber.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "amplifier-part",
+      "label": "Signal amplifier",
+      "room": "panic",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.55,
+      "y": 0.897403,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Collect the last component before the lockdown ends.",
+      "source": "/guides/bo4-classified#guide-step-classified-pad",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "trap-part-0",
+      "label": "Electric trap part",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.657,
+      "y": 0.145455,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "By the DEFCON switch. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-part-1",
+      "label": "Electric trap part",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.833,
+      "y": 0.141558,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Near the teleporter. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-part-2",
+      "label": "Electric trap part",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.78,
+      "y": 0.385714,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "To the left of the exit. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-part-3",
+      "label": "Electric trap part",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.796,
+      "y": 0.275325,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Barrier left of the KN-57. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-part-4",
+      "label": "Electric trap part",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.849,
+      "y": 0.385714,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Right of the weapon. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-part-5",
+      "label": "Electric trap part",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.636,
+      "y": 0.464935,
+      "category": "equipment",
+      "typeId": "buildable-part",
+      "availability": "candidate",
+      "precision": "area",
+      "description": "Left of the exit. One component per room.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-west",
+      "label": "Electric trap",
+      "room": "passage",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.151,
+      "y": 0.680519,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Install the missing part in the metal detector.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "trap-east",
+      "label": "Electric trap",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.808,
+      "y": 0.594805,
+      "category": "quest",
+      "typeId": "trap",
+      "availability": "conditional",
+      "precision": "area",
+      "description": "Install the missing part in the metal detector.",
+      "source": "/guides/bo4-classified#guide-step-classified-trap-parts",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "shi",
+      "label": "Shi No Numa · portraits",
+      "room": "deserted",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.838,
+      "y": 0.525974,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot the nameplates with an upgraded weapon in positions 1, 3, 2, 4.",
+      "source": "/guides/bo4-classified#guide-step-classified-shi",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "riese",
+      "label": "Der Riese · desk",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.622,
+      "y": 0.201299,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the key from opposite Cola on the center desk.",
+      "source": "/guides/bo4-classified#guide-step-classified-der-riese",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "shang",
+      "label": "Shangri-La · barrier",
+      "room": "labs",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.411,
+      "y": 0.744156,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use an explosive through the barrier by Weapon Testing. Look behind the machine.",
+      "source": "/guides/bo4-classified#guide-step-classified-shang",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "kino",
+      "label": "Kino · television",
+      "room": "panic",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.45,
+      "y": 0.881818,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Use the correct DEFCON order. Interact with the front-left static TV.",
+      "source": "/guides/bo4-classified#guide-step-classified-kino",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "code-machine",
+      "label": "Skadi code machine",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.559,
+      "y": 0.338961,
+      "category": "quest",
+      "typeId": "code-symbol",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Shoot each digit and press the right button. Submit Shi No Numa, Der Riese, Shangri-La, then Kino.",
+      "source": "/guides/bo4-classified#guide-step-codes-2",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "key",
+      "label": "Der Riese key",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.563,
+      "y": 0.718182,
+      "category": "quest",
+      "typeId": "key",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Wall lockbox opposite Cola, near the Panic Room door.",
+      "source": "/guides/bo4-classified#guide-step-classified-der-riese",
+      "overview": false,
+      "activityIds": [
+        "main-quest"
+      ]
+    },
+    {
+      "id": "nova",
+      "label": "McNamara door",
+      "room": "offices",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.845,
+      "y": 0.157143,
+      "category": "quest",
+      "typeId": "challenge-starter",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Interact repeatedly after each line finishes to trigger a Nova Crawler wave.",
+      "source": "/guides/bo4-classified#guide-step-classified-nova",
       "overview": true,
       "activityIds": [
-        "essentials",
-        "main-quest"
-      ],
-      "floor": "Separate destination",
-      "availability": "conditional",
-      "description": "With Skadi retrieved, set DEFCON 5 and go to Groom Lake. Keep every player there for three full rounds; count rounds that begin and end while the whole team remains there. Leaving interrupts the stay. After the debris left of Pack-a-Punch moves, collect Winter’s Howl from the glowing case. Pack-a-Punch it normally to obtain Winter’s Fury. This marker identifies the named region on a diagram, not a measured object coordinate.",
-      "source": "/guides/bo4-classified#guide-step-codes-3"
+        "side-quests"
+      ]
+    },
+    {
+      "id": "song-filing",
+      "label": "Shockwave bottle",
+      "room": "filing",
+      "layerId": "offices",
+      "floor": "Offices",
+      "x": 0.125,
+      "y": 0.146753,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "On the cabinet near the barrier.",
+      "source": "/guides/bo4-classified#guide-step-classified-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "song-war",
+      "label": "Shockwave bottle",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.509,
+      "y": 0.358442,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Below the console near the code machine.",
+      "source": "/guides/bo4-classified#guide-step-classified-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "song-porcine",
+      "label": "Shockwave bottle",
+      "room": "porcine",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.833,
+      "y": 0.288312,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "In the cabinet beside KN-57.",
+      "source": "/guides/bo4-classified#guide-step-classified-song",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "jazz-0",
+      "label": "Intro terminal 1",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.548,
+      "y": 0.274026,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Left of the Server Room door.",
+      "source": "/guides/bo4-classified#guide-step-classified-jazz",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "jazz-1",
+      "label": "Intro terminal 2",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.195,
+      "y": 0.372727,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Console by the Labs elevator.",
+      "source": "/guides/bo4-classified#guide-step-classified-jazz",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "jazz-2",
+      "label": "Intro terminal 3",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.726,
+      "y": 0.174026,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Opposite the console by DEFCON.",
+      "source": "/guides/bo4-classified#guide-step-classified-jazz",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "jazz-3",
+      "label": "Intro terminal 4",
+      "room": "war",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.621,
+      "y": 0.571429,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Left of the ICR-7.",
+      "source": "/guides/bo4-classified#guide-step-classified-jazz",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "jazz-4",
+      "label": "Intro terminal 5",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.787,
+      "y": 0.222078,
+      "category": "quest",
+      "typeId": "music-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Middle terminal facing the pad.",
+      "source": "/guides/bo4-classified#guide-step-classified-jazz",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "reader",
+      "label": "Punch card reader",
+      "room": "server",
+      "layerId": "operations",
+      "floor": "War · lower",
+      "x": 0.799,
+      "y": 0.28961,
+      "category": "quest",
+      "typeId": "quest-mechanism",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Install the Weapon Testing battery and shoot with Kill-O-Watt.",
+      "source": "/guides/bo4-classified#guide-step-classified-audio",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "Card reader battery",
+      "room": "testing",
+      "layerId": "labs",
+      "floor": "Laboratories",
+      "x": 0.287,
+      "y": 0.842857,
+      "category": "quest",
+      "typeId": "quest-item",
+      "availability": "fixed",
+      "precision": "area",
+      "description": "Bring the battery from Weapon Testing to Server Room.",
+      "source": "/guides/bo4-classified#guide-step-classified-audio",
+      "overview": false,
+      "activityIds": [
+        "side-quests"
+      ]
     }
   ],
   "targets": [
+    {
+      "id": "defcon",
+      "title": "Four DEFCON switches",
+      "kind": "sequence",
+      "locationIds": [
+        "defcon-far",
+        "defcon-server",
+        "defcon-near",
+        "defcon-lower"
+      ]
+    },
+    {
+      "id": "amplifier-pad",
+      "title": "Amplifier pad",
+      "kind": "candidates",
+      "locationIds": [
+        "pad-0",
+        "pad-1",
+        "pad-2"
+      ]
+    },
+    {
+      "id": "amplifier-wires",
+      "title": "Amplifier wires",
+      "kind": "candidates",
+      "locationIds": [
+        "wires-0",
+        "wires-1",
+        "wires-2"
+      ]
+    },
     {
       "id": "guide-setup-1",
       "title": "Offices → War Room → laboratories → power behind Soda; build shield.",
       "kind": "area",
       "locationIds": [
         "power",
-        "shield",
-        "area-offices",
-        "area-war",
-        "area-labs"
+        "shield-1",
+        "shield-2",
+        "shield-3",
+        "shield-4",
+        "shield-5",
+        "shield-6",
+        "shield-7",
+        "shield-8",
+        "shield-9",
+        "shield"
       ],
-      "guideAnchor": "guide-step-setup-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-1"
     },
     {
       "id": "guide-classified-pad",
       "title": "Pad in Main Offices + wires in Morgue + amplifier in Panic Room.",
       "kind": "area",
       "locationIds": [
-        "defcon",
-        "amplifier-pad",
-        "amplifier-wires",
-        "amplifier-part",
-        "area-offices",
-        "area-war",
-        "area-labs",
-        "area-panic"
+        "pad-0",
+        "pad-1",
+        "pad-2",
+        "wires-0",
+        "wires-1",
+        "wires-2",
+        "defcon-far",
+        "defcon-server",
+        "defcon-near",
+        "defcon-lower",
+        "amplifier-part"
       ],
-      "guideAnchor": "guide-step-classified-pad",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-pad"
     },
     {
       "id": "guide-setup-2",
       "title": "Build and place amplifier on small pad; DEFCON 5 + central teleporter → Groom Lake.",
       "kind": "area",
       "locationIds": [
+        "filing-bench",
+        "shield",
         "teleporter",
         "pap",
-        "area-war",
-        "area-panic",
-        "area-groom"
+        "via-server-panic"
       ],
-      "guideAnchor": "guide-step-setup-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-setup-2"
     },
     {
       "id": "guide-classified-gear",
       "title": "Prepare an explosive for the Labs clue and a Pack-a-Punched gun.",
       "kind": "area",
       "locationIds": [
-        "area-war"
+        "wall-m1897-trebuchet",
+        "pap"
       ],
-      "guideAnchor": "guide-step-classified-gear",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-gear"
+    },
+    {
+      "id": "guide-codes-1",
+      "title": "Record each four-digit code by picture; keep leading zeroes.",
+      "kind": "area",
+      "locationIds": [
+        "shi",
+        "riese",
+        "shang",
+        "kino"
+      ],
+      "guideAnchor": "guide-step-codes-1"
     },
     {
       "id": "guide-classified-der-riese",
       "title": "War Room key → central Main Offices desk drawer → Der Riese code.",
       "kind": "area",
       "locationIds": [
-        "area-offices",
-        "area-war",
-        "area-panic"
+        "key",
+        "riese"
       ],
-      "guideAnchor": "guide-step-classified-der-riese",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-der-riese"
     },
     {
       "id": "guide-classified-shang",
       "title": "Explosive behind Labs machinery → Shangri-La picture right of barrier.",
       "kind": "area",
       "locationIds": [
-        "area-labs"
+        "shang"
       ],
-      "guideAnchor": "guide-step-classified-shang",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-shang"
     },
     {
       "id": "guide-classified-kino",
       "title": "DEFCON: upper far → Server → upper near → lower; Server teleporter → static TV.",
-      "kind": "area",
+      "kind": "sequence",
       "locationIds": [
-        "defcon",
-        "area-offices",
-        "area-war",
-        "area-panic"
+        "defcon-far",
+        "defcon-server",
+        "defcon-near",
+        "defcon-lower",
+        "via-server-panic",
+        "kino"
       ],
-      "guideAnchor": "guide-step-classified-kino",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-kino"
     },
     {
       "id": "guide-classified-shi",
       "title": "Pack-a-Punched shots into nameplates: 1 → 3 → 2 → 4.",
       "kind": "area",
       "locationIds": [
-        "area-offices"
+        "shi"
       ],
-      "guideAnchor": "guide-step-classified-shi",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-shi"
     },
     {
       "id": "guide-codes-2",
       "title": "Submit Shi No Numa → Der Riese → Shangri-La → Kino; green light confirms each.",
       "kind": "area",
       "locationIds": [
-        "code-machine",
-        "area-war"
+        "code-machine"
       ],
-      "guideAnchor": "guide-step-codes-2",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-codes-2"
     },
     {
       "id": "guide-codes-3",
@@ -455,98 +2371,110 @@
       "kind": "area",
       "locationIds": [
         "howl",
-        "area-war",
-        "area-groom"
+        "pap"
       ],
-      "guideAnchor": "guide-step-codes-3",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-codes-3"
     },
     {
       "id": "guide-ending-1",
       "title": "Story target: finish round 149. Prepare shield-bench loadout before the long run.",
       "kind": "area",
       "locationIds": [
-        "area-labs"
+        "shield"
       ],
-      "guideAnchor": "guide-step-ending-1",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-ending-1"
     },
     {
       "id": "guide-classified-bench",
       "title": "Shield raised at Weapon Testing bench; rotate Wraith Fire, Ragnaroks and shield gun.",
       "kind": "area",
       "locationIds": [
-        "shield",
-        "area-labs"
+        "shield"
       ],
-      "guideAnchor": "guide-step-classified-bench",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-bench"
+    },
+    {
+      "id": "guide-ending-2",
+      "title": "Survive to the transition into round 150 for the ending.",
+      "kind": "area",
+      "locationIds": [
+        "shield"
+      ],
+      "guideAnchor": "guide-step-ending-2"
     },
     {
       "id": "guide-classified-trap-parts",
       "title": "Server + Porcine components → two spawn-floor electric traps.",
       "kind": "area",
       "locationIds": [
-        "area-offices",
-        "area-war"
+        "trap-part-0",
+        "trap-part-1",
+        "trap-part-2",
+        "trap-part-3",
+        "trap-part-4",
+        "trap-part-5",
+        "trap-west",
+        "trap-east"
       ],
-      "guideAnchor": "guide-step-classified-trap-parts",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-trap-parts"
     },
     {
       "id": "guide-classified-debris",
       "title": "Three-round group stay clears a section; leave and return for another cycle.",
       "kind": "area",
       "locationIds": [
-        "area-groom"
+        "area-groom",
+        "area-return"
       ],
-      "guideAnchor": "guide-step-classified-debris",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-debris"
     },
     {
       "id": "guide-classified-song",
       "title": "Interact with bottles in Central Filing, lower War Room and Porcine Research.",
       "kind": "area",
       "locationIds": [
-        "area-offices",
-        "area-war"
+        "song-filing",
+        "song-war",
+        "song-porcine"
       ],
-      "guideAnchor": "guide-step-classified-song",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-song"
     },
     {
       "id": "guide-classified-jazz",
       "title": "Five terminals in listed order play the intro song.",
-      "kind": "area",
+      "kind": "sequence",
       "locationIds": [
-        "area-war"
+        "jazz-0",
+        "jazz-1",
+        "jazz-2",
+        "jazz-3",
+        "jazz-4"
       ],
-      "guideAnchor": "guide-step-classified-jazz",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-jazz"
     },
     {
       "id": "guide-classified-nova",
       "title": "Main Offices door: finish each dialogue, trigger Nova wave, kill safely.",
       "kind": "area",
       "locationIds": [
-        "area-offices"
+        "nova"
       ],
-      "guideAnchor": "guide-step-classified-nova",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-nova"
     },
     {
       "id": "guide-classified-audio",
       "title": "Battery + Kill-O-Watt power the Server Room reader; insert collected punch cards.",
       "kind": "area",
       "locationIds": [
-        "area-offices",
-        "area-war",
-        "area-labs",
+        "battery",
+        "reader",
+        "area-filing",
         "area-panic",
+        "area-upper",
+        "area-offices",
         "area-groom"
       ],
-      "guideAnchor": "guide-step-classified-audio",
-      "description": "Relevant named regions and authored service areas. Exact item positions, room geometry and unshown routes are not implied."
+      "guideAnchor": "guide-step-classified-audio"
     }
   ],
   "quickLinks": {
@@ -554,6 +2482,7 @@
     "classified-pad": "guide-classified-pad",
     "setup-2": "guide-setup-2",
     "classified-gear": "guide-classified-gear",
+    "codes-1": "guide-codes-1",
     "classified-der-riese": "guide-classified-der-riese",
     "classified-shang": "guide-classified-shang",
     "classified-kino": "guide-classified-kino",
@@ -562,11 +2491,629 @@
     "codes-3": "guide-codes-3",
     "ending-1": "guide-ending-1",
     "classified-bench": "guide-classified-bench",
+    "ending-2": "guide-ending-2",
     "classified-trap-parts": "guide-classified-trap-parts",
     "classified-debris": "guide-classified-debris",
     "classified-song": "guide-classified-song",
     "classified-jazz": "guide-classified-jazz",
     "classified-nova": "guide-classified-nova",
     "classified-audio": "guide-classified-audio"
-  }
+  },
+  "floorplan": {
+    "start": "conference",
+    "orientation": "Offices → War Room → Laboratories",
+    "links": [
+      {
+        "id": "conference-passage",
+        "from": "conference",
+        "to": "passage",
+        "kind": "walk",
+        "via": [
+          292,
+          370,
+          158,
+          370
+        ],
+        "note": "Go around the table to the Strife side.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=44s",
+        "reverseNote": "Go around the Strife end of the conference table."
+      },
+      {
+        "id": "passage-filing",
+        "from": "passage",
+        "to": "filing",
+        "kind": "walk",
+        "via": [
+          156,
+          237,
+          160,
+          167
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=84s"
+      },
+      {
+        "id": "filing-offices",
+        "from": "filing",
+        "to": "offices",
+        "kind": "walk",
+        "via": [
+          402,
+          158,
+          457,
+          158
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=68s"
+      },
+      {
+        "id": "offices-deserted",
+        "from": "offices",
+        "to": "deserted",
+        "kind": "walk",
+        "via": [
+          804,
+          175,
+          804,
+          258
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=53s"
+      },
+      {
+        "id": "deserted-conference",
+        "from": "deserted",
+        "to": "conference",
+        "kind": "walk",
+        "via": [
+          805,
+          380,
+          660,
+          380
+        ],
+        "note": "Open the hallway beside the portraits.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=11s"
+      },
+      {
+        "id": "hall-back",
+        "from": "deserted",
+        "to": "conference",
+        "kind": "walk",
+        "via": [
+          800,
+          555,
+          656,
+          555
+        ],
+        "note": "The second opening leads behind the table.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=52s",
+        "reverseNote": "Follow the opening from behind the table to the hall."
+      },
+      {
+        "id": "upper-lift-top",
+        "from": "upper",
+        "to": "lift-top",
+        "kind": "walk",
+        "via": [
+          166,
+          356,
+          282,
+          617,
+          492,
+          617
+        ],
+        "note": "Follow the balcony past Spitfire to the Offices elevator.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=122s",
+        "reverseNote": "Leave the elevator along the balcony by Spitfire."
+      },
+      {
+        "id": "upper-mx9",
+        "from": "upper",
+        "to": "lift-top",
+        "kind": "walk",
+        "via": [
+          846,
+          349,
+          728,
+          621,
+          507,
+          621
+        ],
+        "note": "The other side passes the MX9 and the possible box.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=112s"
+      },
+      {
+        "id": "deserted-lift-top",
+        "from": "deserted",
+        "to": "lift-top",
+        "kind": "lift",
+        "start": [
+          805,
+          682
+        ],
+        "end": [
+          495,
+          703
+        ],
+        "note": "The first elevator runs between the hallway and the high balcony. Each ride costs 500 points.",
+        "title": "Offices elevator",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=98s",
+        "cost": 500
+      },
+      {
+        "id": "war-server",
+        "from": "war",
+        "to": "server",
+        "kind": "walk",
+        "via": [
+          607,
+          312,
+          689,
+          228,
+          790,
+          173
+        ],
+        "note": "Open the doors by the control stations.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=165s",
+        "width": 48
+      },
+      {
+        "id": "panic-war",
+        "from": "panic",
+        "to": "war",
+        "kind": "walk",
+        "via": [
+          666,
+          686,
+          676,
+          560,
+          610,
+          469
+        ],
+        "note": "Use the timed exit near Cola after the lockdown. Entry requires a DEFCON teleport.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=381s",
+        "oneWay": true,
+        "requires": "Lockdown ended"
+      },
+      {
+        "id": "balcony-0",
+        "from": "lift-top",
+        "to": "war",
+        "kind": "stairs",
+        "start": [
+          442,
+          603
+        ],
+        "end": [
+          324,
+          525
+        ],
+        "note": "Use the balcony stairs to reach the command floor.",
+        "title": "Left stairs",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+        "reverseNote": "Use the side stairs up to the high balcony."
+      },
+      {
+        "id": "balcony-1",
+        "from": "lift-top",
+        "to": "war",
+        "kind": "stairs",
+        "start": [
+          565,
+          603
+        ],
+        "end": [
+          559,
+          525
+        ],
+        "note": "Use the balcony stairs to reach the command floor.",
+        "title": "Right stairs",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=129s",
+        "reverseNote": "Use the side stairs up to the high balcony."
+      },
+      {
+        "id": "labs-testing",
+        "from": "labs",
+        "to": "testing",
+        "kind": "walk",
+        "via": [
+          471,
+          594,
+          388,
+          607,
+          338,
+          647
+        ],
+        "note": "Turn off the cross hall into the test area.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=210s",
+        "reverseNote": "Return by the hall behind the test area."
+      },
+      {
+        "id": "test-back",
+        "from": "testing",
+        "to": "labs",
+        "kind": "walk",
+        "via": [
+          214,
+          654,
+          156,
+          614,
+          151,
+          532
+        ],
+        "note": "The turn behind the knife wall leads back to the outer corridor.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=222s",
+        "reverseNote": "Return by the hall behind the test area."
+      },
+      {
+        "id": "labs-power-room",
+        "from": "labs",
+        "to": "power-room",
+        "kind": "walk",
+        "via": [
+          330,
+          523,
+          330,
+          428
+        ],
+        "note": "Walk past Soda and into the small power room.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=235s",
+        "reverseNote": "Return through the narrow doorway by Soda."
+      },
+      {
+        "id": "labs-west-labs",
+        "from": "labs",
+        "to": "west-labs",
+        "kind": "walk",
+        "via": [
+          146,
+          532,
+          135,
+          443
+        ],
+        "note": "Follow the outer wall around the power room.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=225s"
+      },
+      {
+        "id": "west-labs-north",
+        "from": "west-labs",
+        "to": "north",
+        "kind": "walk",
+        "via": [
+          130,
+          123,
+          492,
+          123
+        ],
+        "note": "Take the long passage outside the Morgue.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=282s"
+      },
+      {
+        "id": "north-labs",
+        "from": "north",
+        "to": "labs",
+        "kind": "walk",
+        "via": [
+          514,
+          397,
+          512,
+          478
+        ],
+        "note": "Follow the main cross corridor.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=290s"
+      },
+      {
+        "id": "north-porcine",
+        "from": "north",
+        "to": "porcine",
+        "kind": "walk",
+        "via": [
+          517,
+          294,
+          705,
+          294
+        ],
+        "note": "",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=258s"
+      },
+      {
+        "id": "north-morgue",
+        "from": "north",
+        "to": "morgue",
+        "kind": "walk",
+        "via": [
+          506,
+          239,
+          401,
+          239
+        ],
+        "note": "Take the side door off the center hall.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=271s",
+        "reverseNote": "Take the door toward the center hall."
+      },
+      {
+        "id": "morgue-back",
+        "from": "morgue",
+        "to": "north",
+        "kind": "walk",
+        "via": [
+          329,
+          131,
+          480,
+          131
+        ],
+        "note": "The other doorway opens onto the long corridor.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=280s",
+        "reverseNote": "Use the outer corridor entrance to the Morgue."
+      },
+      {
+        "id": "war-labs",
+        "from": "war",
+        "to": "labs",
+        "kind": "lift",
+        "start": [
+          91,
+          266
+        ],
+        "end": [
+          482,
+          672
+        ],
+        "note": "The second elevator links the lower War Room and South Labs. Each ride costs 500 points.",
+        "title": "Labs elevator",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=187s",
+        "cost": 500
+      },
+      {
+        "id": "groom-return",
+        "from": "groom",
+        "to": "return",
+        "kind": "walk",
+        "via": [
+          498,
+          234
+        ],
+        "note": "Use the short stairs to the raised pad.",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=341s",
+        "width": 113,
+        "reverseNote": "Step down from the pad toward the Pack-a-Punch machine."
+      },
+      {
+        "id": "war-panic",
+        "from": "war",
+        "to": "panic",
+        "kind": "teleporter",
+        "start": [
+          412,
+          389
+        ],
+        "end": [
+          711,
+          681
+        ],
+        "note": "Use the central teleporter at DEFCON 5 before installing the amplifier.",
+        "title": "Main pad",
+        "source": "/guides/bo4-classified#guide-step-classified-pad",
+        "when": "before",
+        "requires": "DEFCON 5 · before installation",
+        "essential": true,
+        "oneWay": true
+      },
+      {
+        "id": "war-groom",
+        "from": "war",
+        "to": "groom",
+        "kind": "teleporter",
+        "start": [
+          451,
+          389
+        ],
+        "end": [
+          495,
+          438
+        ],
+        "note": "Install the amplifier and raise DEFCON to 5 again.",
+        "title": "Amplified pad",
+        "source": "/guides/bo4-classified#guide-step-setup-2",
+        "when": "after",
+        "requires": "DEFCON 5 · amplifier installed",
+        "essential": true,
+        "oneWay": true
+      },
+      {
+        "id": "server-panic",
+        "from": "server",
+        "to": "panic",
+        "kind": "teleporter",
+        "start": [
+          865,
+          90
+        ],
+        "end": [
+          710,
+          684
+        ],
+        "note": "After installation, use the Server Room at DEFCON 5 for Panic Room.",
+        "title": "Server pad",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=363s",
+        "when": "after",
+        "requires": "DEFCON 5 · amplifier installed",
+        "essential": true,
+        "oneWay": true
+      },
+      {
+        "id": "return-war",
+        "from": "return",
+        "to": "war",
+        "kind": "teleporter",
+        "start": [
+          497,
+          114
+        ],
+        "end": [
+          431,
+          385
+        ],
+        "note": "Wait for the pad to rise and travel back to the center.",
+        "title": "Return warp",
+        "source": "https://www.youtube.com/watch?v=OVKxASPJQII&t=347s",
+        "essential": true,
+        "oneWay": true
+      }
+    ],
+    "runs": [
+      {
+        "title": "Turn on power",
+        "stops": [
+          "spawn",
+          "area-deserted",
+          "area-lift-top",
+          "area-war",
+          "area-labs",
+          "power"
+        ],
+        "note": "Take the two elevators. Keep 500 points for each ride, plus points for doors and debris."
+      },
+      {
+        "title": "First visit to Panic Room",
+        "stops": [
+          "power",
+          "defcon-lower",
+          "defcon-server",
+          "defcon-far",
+          "defcon-near",
+          "teleporter",
+          "amplifier-part"
+        ],
+        "note": "Before installation, raise DEFCON to 5, use the central teleporter and take the amplifier part."
+      },
+      {
+        "title": "Amplified trip to Groom Lake",
+        "stops": [
+          "shield",
+          "teleporter",
+          "defcon-lower",
+          "defcon-server",
+          "defcon-far",
+          "defcon-near",
+          "teleporter",
+          "pap"
+        ],
+        "note": "Craft the amplifier at the bench, install it on the small base and activate all four switches again.",
+        "amplified": true
+      },
+      {
+        "title": "Kino switch order",
+        "stops": [
+          "defcon-far",
+          "defcon-server",
+          "defcon-near",
+          "defcon-lower",
+          "via-server-panic",
+          "kino"
+        ],
+        "note": "After installation, use the switches in the numbered sequence. Return to the Server Room pad, then check the static TV.",
+        "amplified": true
+      }
+    ]
+  },
+  "filterGroups": [
+    {
+      "id": "sets",
+      "label": "Pin sets",
+      "defaultFilter": "riot-shield",
+      "filters": [
+        {
+          "id": "riot-shield",
+          "label": "Riot Shield",
+          "locationIds": [
+            "shield-1",
+            "shield-2",
+            "shield-3",
+            "shield-4",
+            "shield-5",
+            "shield-6",
+            "shield-7",
+            "shield-8",
+            "shield-9",
+            "shield",
+            "filing-bench"
+          ]
+        },
+        {
+          "id": "signal-amplifier",
+          "label": "Signal amplifier",
+          "locationIds": [
+            "pad-0",
+            "pad-1",
+            "pad-2",
+            "wires-0",
+            "wires-1",
+            "wires-2",
+            "amplifier-part",
+            "filing-bench",
+            "shield",
+            "teleporter"
+          ]
+        },
+        {
+          "id": "defcon-switches",
+          "label": "DEFCON switches",
+          "locationIds": [
+            "defcon-far",
+            "defcon-server",
+            "defcon-near",
+            "defcon-lower"
+          ]
+        },
+        {
+          "id": "project-skadi",
+          "label": "Project Skadi",
+          "locationIds": [
+            "shi",
+            "riese",
+            "shang",
+            "kino",
+            "code-machine",
+            "key",
+            "howl"
+          ]
+        },
+        {
+          "id": "electric-traps",
+          "label": "Electric traps",
+          "locationIds": [
+            "trap-part-0",
+            "trap-part-1",
+            "trap-part-2",
+            "trap-part-3",
+            "trap-part-4",
+            "trap-part-5",
+            "trap-west",
+            "trap-east"
+          ]
+        },
+        {
+          "id": "shockwave-bottles",
+          "label": "Shockwave bottles",
+          "locationIds": [
+            "song-filing",
+            "song-war",
+            "song-porcine"
+          ]
+        },
+        {
+          "id": "intro-terminals",
+          "label": "Intro terminals",
+          "locationIds": [
+            "jazz-0",
+            "jazz-1",
+            "jazz-2",
+            "jazz-3",
+            "jazz-4"
+          ]
+        }
+      ]
+    }
+  ]
 }

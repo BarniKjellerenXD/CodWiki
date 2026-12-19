@@ -1,4 +1,15 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-ancient-evil and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. Partial main-city / Dark Side diagram. The Pegasus arrow shows the documented outbound ride. Post-PaP portal destinations and the separate boss islands are not drawn. Shrine and Dormant Hand locations remain guide/photo references rather than fabricated pins.
+CodZMWiki | Ancient Evil · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+Start in Delphi. Ride Pegasus for the first crossing. The red portals cost 500 each and have different outbound and return locations. The Olympus inset shows the island order for the boss fight.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=8jovR3YeNng
+CodZMWiki · Ancient Evil guide  /guides/bo4-ancient-evil
+PvtLoganator · Delphi layout  https://www.reddit.com/r/CODZombies/comments/b8vtvk/finally_got_to_play_ancient_evil_yesterday_so_ive/
+RayPoopertonIII · Ancient Evil reference  https://www.reddit.com/r/CODZombies/comments/cry59h/ancient_evil_detailed_map_fanart_feedback_welcome/
+MMMrKennedy · Oracle clues and islands  https://mmmrkennedy.com/games/BO4/ancient_evil/ancient_evil_guide
+Community weapon table  https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/
+FCPSITSGEP · Olympus arrival and all three island pairs  https://www.youtube.com/watch?v=xRtnUNqiiGY
+
+Individual references and restrictions are recorded in app/data/maps/bo4-ancient-evil.json.
+The video recordings and third-party map illustrations are not redistributed.

@@ -111,12 +111,21 @@ for (const file of fs.readdirSync(path.join(root, 'app/data/maps')).filter(file 
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(location)
   }
+  const floorRooms = new Map(data.floorplan ? data.locations.filter(l => l.shape).map(l => [l.room, l.label]) : [])
   for (const spots of groups.values()) {
     const [first] = spots
     const type = typeInfo(locationType(first)).label
-    const where = [...new Set(spots.map(spot => spot.floor || spot.grid).filter(Boolean))]
+    // A weapon is easier to find by its room than by the name of a whole
+    // floor. The searchable context already includes the type and place.
+    const place = spot => (!spot.shape && floorRooms.get(spot.room)) || spot.floor || spot.grid
+    const where = [...new Set(spots.map(place).filter(Boolean))]
     const context = [type, spots.length > 1 ? `${spots.length} spots` : where[0]].filter(Boolean).join(' · ')
-    add(first.label, 'spot', `${route}#map:${first.id}`, { map: data.id, context, keywords: words(`${type} ${where.join(' ')} ${first.grid || ''}`, first.label), preview: first.description })
+    const keywords = words(`${where.join(' ')} ${first.grid || ''}`, `${first.label} ${context}`)
+    // Keep room and quest hints. Repeated landing, weapon and door
+    // instructions are available on the map when opening the result.
+    const detail = !data.floorplan || first.shape || (first.activityIds?.length && !first.linkId &&
+      !['door-buy','wall-buy','perk-machine','mystery-box','spectral-bird'].includes(first.typeId))
+    add(first.label, 'spot', `${route}#map:${first.id}`, { map: data.id, context, keywords, preview: detail ? first.description : '' })
   }
 }
 

@@ -1,4 +1,14 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-ix and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. The four towers each combine three floors. Named bridges and underground routes are compressed; Pit/Crypt interior links are not asserted. Diagram directions and distances are illustrative, and every object marker is an area reference.
+CodZMWiki | IX · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+Tower colors carry through three floors. Follow the outer tunnel ring to reach the Temple through the Pit or Flooded Crypt before Pack-a-Punch. Distances and search positions are approximate.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=dy3DHzd885o
+CodZMWiki · IX guide  /guides/bo4-ix
+DownieHoofd · IX layout via COD Zombies Blog  https://codzombified.blogspot.com/2019/03/ix-map-layout-for-call-of-duty-black.html
+PowerPyx · Champion and altar route  https://www.powerpyx.com/cod-black-ops-4-zombies-ix-pack-a-punch-guide/
+ZFRR · IX wall weapons  https://zfrr.me/hub/ix-weapons/
+JTtopcat · Elephant arena, Fury and Wrath  https://www.youtube.com/watch?v=N8avDKCDHbk
+
+Individual references and restrictions are recorded in app/data/maps/bo4-ix.json.
+The video recordings and third-party map illustrations are not redistributed.

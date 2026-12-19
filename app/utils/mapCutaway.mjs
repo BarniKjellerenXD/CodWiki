@@ -15,7 +15,7 @@ export function cutawayConnections(cutaway, footprintIds, includePortals = false
     if (!forward && !reverse) return []
     const destinations = (forward ? connection.to : connection.from).filter(id => !selected.has(id))
     if (!destinations.length) return []
-    return [{ ...connection, destinations, origins: forward ? connection.from : connection.to }]
+    return [{ ...connection, note: forward ? connection.note : connection.reverseNote || connection.note, destinations, origins: forward ? connection.from : connection.to }]
   })
 }
 

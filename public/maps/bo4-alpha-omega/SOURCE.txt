@@ -1,4 +1,17 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-alpha-omega and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. Alpha Omega only, with surface and bunker regions grouped separately. The dashed Power House–Prisoner Holding connection requires player-placed Telepads. Exact house doors, bunker corridors, moving enemies and randomized active vents are not plotted.
+CodZMWiki | Alpha Omega · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+Face the Power House from spawn. The town and bunker use the same orientation. Four of six vents need repair. Telepads are movable, so directions only use the server shortcut when you enable fast travel and place that pair.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=bt3loRgocIk
+CodZMWiki · Alpha Omega guide  /guides/bo4-alpha-omega
+PvtLoganator · Surface and bunker  https://www.reddit.com/r/CODZombies/comments/chax94/two_weeks_overdue_but_here_it_is_my_map_layout/
+RayPoopertonIII · Nuketown reference  https://www.reddit.com/r/CODZombies/comments/cxfzzg/detailed_maps_for_all_black_ops_4_zombies_maps/
+MMMrKennedy · Alpha Omega  https://mmmrkennedy.com/games/BO4/alpha_omega/alpha_omega_guide
+Cod Zombie Guides · Static screens  https://www.codzombieguides.com/alpha-omega
+Gfinity · Vent locations  https://gfinityesports.fly.dev/article/black-ops-4-dlc-3-zombies-alpha-omega-pack-a-punch-guide-operation-apocalypse-z
+ZFRR · Wall weapons  https://zfrr.me/hub/alpha-omega-weapons/
+COD Zombies Guides · I Am the Well  https://www.codzombiesguides.com/side-quests/black-ops-4/alpha-omega/i-am-the-well/
+
+Individual references and restrictions are recorded in app/data/maps/bo4-alpha-omega.json.
+The video recordings and third-party map illustrations are not redistributed.

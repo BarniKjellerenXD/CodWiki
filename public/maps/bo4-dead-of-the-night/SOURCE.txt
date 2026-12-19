@@ -1,4 +1,16 @@
-Original CodWiki regional schematic, 2026-10-11.
-Coordinates place labels on a diagram and do not measure the game world.
-Evidence: /guides/bo4-dead-of-the-night and docs/map-expansion-research/bo4-implementation.json.
-No external fan artwork copied. Partial mansion/outdoor diagram. Connections shown are explicitly described routes, often through omitted rooms. Bedroom/Dining, Cemetery/Mausoleum and Gardens/Greenhouse are search regions, not single rooms. Fixed point or complete candidate coverage is not claimed.
+CodZMWiki | Dead of the Night · Black Ops 4
+Original overhead plans. Room shapes, distances and pin positions are approximate.
+Both spawn sides meet at the Grand Staircase. The two cellar stairs and the outdoor wings are expanded for clarity. Danu stays put. Ra, Odin and Zeus change places. Look for one statue in either the cellar or on Forest Terrace.
+
+References for room order, floor changes and points of interest
+Doughnuts · Zombies 101  https://www.youtube.com/watch?v=P6OHnXQIwCM
+CodZMWiki · Dead of the Night guide  /guides/bo4-dead-of-the-night
+PvtLoganator · Mansion layout  https://www.reddit.com/r/CODZombies/comments/adh173/i_made_a_map_layout_for_dead_of_the_night/
+RayPoopertonIII · Room and item reference  https://www.reddit.com/r/CODZombies/comments/cxfzzg/detailed_maps_for_all_black_ops_4_zombies_maps/
+Zombified · Paths and portals  https://codzombified.blogspot.com/2019/03/dead-of-night-map-layout-black-ops-4.html
+Community weapon table  https://www.reddit.com/r/CODZombies/comments/cwzuuk/weapon_locations_table/
+Fast Guides Glitch · Stone door and Ruins  https://www.youtube.com/watch?v=PCvxZyaeCkQ
+TrueAchievements · Three beams and hidden square  https://www.trueachievements.com/game/Call-of-Duty-Black-Ops-4/walkthrough/15
+
+Individual references and restrictions are recorded in app/data/maps/bo4-dead-of-the-night.json.
+The video recordings and third-party map illustrations are not redistributed.

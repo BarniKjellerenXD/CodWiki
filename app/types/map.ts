@@ -11,6 +11,10 @@ export interface MapLayer {
   width: number
   height: number
   note?: string
+  /** Encounter insets use independent landmarks and have no normal exit. */
+  encounter?: boolean
+  orientation?: string
+  index?: number
   /** Optional top-left / bottom-right normalized viewport for a shared atlas. */
   focusBounds?: [[number, number], [number, number]]
 }
@@ -42,6 +46,13 @@ export interface MapLocation {
   sourceId?: string
   floor?: string
   state?: string
+  /** Room keys and room-scale geometry on hand-authored overhead plans. */
+  room?: string
+  shape?: string
+  short?: string
+  aliases?: string
+  priority?: number
+  linkId?: string
   /** Logical rooms and, when known, specific landing footprints on a cutaway. */
   roomIds?: string[]
   footprintIds?: string[]
@@ -66,6 +77,8 @@ export interface MapCutaway {
     /** A regional route can pass through rooms omitted from this diagram. */
     precision: 'regional' | 'level'
     arrival: 'level' | 'room'
+    reverseNote?: string
+    alternateOf?: string
     cost?: number
   }[]
 }
@@ -103,7 +116,56 @@ export interface ReferenceCrop {
   sourceHeight: number
 }
 
+export interface FloorLink {
+  id: string
+  from: string
+  to: string
+  kind: string
+  title?: string
+  note: string
+  source: string
+  reverseNote?: string
+  /** ViewBox coordinates for bends along an ordinary passage. */
+  via?: number[]
+  /** Distinct landing coordinates on either end of a transition. */
+  start?: number[]
+  end?: number[]
+  requires?: string
+  cost?: number
+  oneWay?: boolean
+  gate?: number[]
+  essential?: boolean
+  destinationOnly?: boolean | string[]
+  /** Different dismount at a previously marked departure. */
+  alternateOf?: string
+  drain?: 'machinery' | 'both'
+  when?: 'before' | 'after'
+  /** If the arrival deck is uncertain, these are all plausible rooms. */
+  arrivals?: string[]
+}
+
+export interface FloorRun {
+  title: string
+  stops: string[]
+  amplified?: boolean
+  fast?: boolean
+  /** Parallel doors and stairs to use when following a recorded route. */
+  preferred?: string[]
+  walkingOnly?: boolean
+  /** Boss phases change rooms automatically. Do not create walking edges. */
+  scripted?: boolean
+  note: string
+}
+
+export interface Floorplan {
+  start: string
+  orientation: string
+  links: FloorLink[]
+  runs: FloorRun[]
+}
+
 export interface MapDataset {
+  floorplan?: Floorplan
   id: string
   name: string
   defaultLayer: string
