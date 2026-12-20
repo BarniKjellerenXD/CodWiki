@@ -4,6 +4,14 @@ Source of truth for **codzmwiki.com** (Nuxt 4 site) and the **CodWiki Desktop** 
 
 [Download the Windows app](https://github.com/BarniKjellerenXD/CodWiki/releases/latest) as an installer or portable ZIP. The website also links to the latest release beneath its homepage introduction.
 
+## License
+
+CodWiki's original **software and developer documentation** are available under the [MIT License](LICENSE). You can use, modify and redistribute the code, including commercially, if you keep the copyright and permission notice with copies or substantial portions.
+
+The MIT grant excludes guide text, community research, game and map data, screenshots, artwork, fonts, logos and trademarks. This distinction also applies inside mixed files such as Vue components. For example, you can reuse an original checklist component under MIT. Check the source terms separately before copying its walkthrough or images.
+
+Third-party materials keep their own terms and attribution requirements. See the [DMZ data credits](docs/dmz-field-guide.md), [map notices](public/maps/bo6-terminus/LICENSE.txt), [Lucide notices](public/maps/licenses/lucide.txt) and the source records for each guide. A credit alone does not grant redistribution rights. The CodWiki name and CW logo are outside the software license.
+
 ## About this project and its sources
 
 CodWiki is a personal, **vibe-coded project built with AI assistance**. It started as something for my own use, and I'm sharing it in case someone else finds it useful.
