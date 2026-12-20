@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" role="img" aria-label="CodWiki">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#222831"/>
+      <stop offset="1" stop-color="#101318"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop stop-color="#ffda83"/>
+      <stop offset="1" stop-color="#f1a938"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#tile)"/>
+  <path fill="url(#gold)" d="M68 29H30L9 50V78L30 99H60L74 70 82 99H98L121 29H102L90 69 82 42H68L55 69 51 54H34L42 82H37L26 71V57L37 46H59Z"/>
+</svg>

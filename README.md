@@ -54,9 +54,9 @@ The public origin defaults to `https://codzmwiki.com`. Set `NUXT_PUBLIC_SITE_URL
 
 After starting the production server, run `npm run check:seo -- http://127.0.0.1:3000`. After deployment, run `npm run check:seo -- https://codzmwiki.com`. If the configured canonical origin differs from the default, pass it as the second argument. These are read-only HTTP checks of metadata, crawlable links, indexing rules and redirects; they do not prove that Google has indexed or ranked a page. See [verification and deployment notes](docs/search-visibility-verification.md).
 
-## Desktop app
+## Deployments and desktop compatibility
 
-See `desktop-app/README.md`. Pushes touching `desktop-app/**` build+attach a `desktop-v*` release automatically.
+Use the [release checklist](docs/deployment.md) for every website or guide update. The website, the signed Windows offline library, the Windows installer and [Electron](desktop-app/README.md) have separate release steps. Shared Vue and guide changes need an offline compatibility check. Review the [Electron workflow](.github/workflows/desktop.yml) before pushing to `master` because changes under `shared/` can also publish an installer.
 
 ## Companion workflow
 

@@ -74,7 +74,13 @@ function count(id:string) {
    <div class="home-layout">
     <HomeGameNav :games="games" @jump="jumpToGame" />
     <div class="home-content">
-    <header class="home-header"><nav class="mode-switch" aria-label="Game mode"><span class="mode-option is-current" aria-current="page">Zombies</span><NuxtLink to="/dmz" class="mode-option">DMZ<span class="mode-new">MW4</span></NuxtLink></nav><span class="eyebrow">CodWiki · Call of Duty Zombies</span><h1 tabindex="-1">Ready for your next run?</h1><p class="lede">Your maps, quest progress and puzzle tools. All within reach.</p><a class="desktop-download" href="https://github.com/BarniKjellerenXD/CodWiki/releases/latest" target="_blank" rel="noopener noreferrer" aria-label="Windows app — Download on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5" /></svg>Windows app<span class="desktop-download-source">Download on GitHub</span></a></header>
+    <header class="home-header">
+      <nav class="mode-switch" aria-label="Game mode"><span class="mode-option is-current" aria-current="page">Zombies</span><NuxtLink to="/dmz" class="mode-option">DMZ<span class="mode-new">MW4</span></NuxtLink></nav>
+      <span class="eyebrow"><img src="/icons/codwiki.svg" width="28" height="28" alt="">CodWiki · Call of Duty Zombies</span>
+      <h1 tabindex="-1">Ready for your next run?</h1>
+      <p class="lede">Your maps, quest progress and puzzle tools. All within reach.</p>
+      <a class="desktop-download" href="https://github.com/BarniKjellerenXD/CodWiki/releases/latest" target="_blank" rel="noopener noreferrer" aria-label="Windows app — Download on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5" /></svg>Windows app<span class="desktop-download-source">Download on GitHub</span></a>
+    </header>
     <NuxtLink v-if="last" class="resume-card" :to="continueUrl"><div><span class="companion-label">Continue where you left off</span><h2>{{ last.title }}</h2><p>{{ count(last.route.split('/').pop()) }}</p></div><span aria-hidden="true">→</span></NuxtLink>
     <section class="search" aria-label="Search everything">
       <div class="search-row"><UiIcon name="search" class="search-icon" /><input v-model="query" type="search" placeholder="Search maps, steps, tools, DMZ…" aria-label="Search CodWiki" aria-haspopup="dialog" autocomplete="off" enterkeyhint="search" @focus="prefetchSpotlight" @pointerenter="prefetchSpotlight" @keydown.enter.prevent="openSpotlight(query)" /></div>
@@ -150,13 +156,20 @@ function count(id:string) {
 }
 
 .eyebrow {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 0.9rem;
+}
+
+.eyebrow img { flex: none; }
+@media (max-width: 380px) {
+  .eyebrow { font-size: .69rem; letter-spacing: .08em; }
 }
 
 .home-header h1 {

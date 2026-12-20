@@ -18,6 +18,35 @@ const load = async path => {
   return { response, html: await response.text() }
 }
 
+// Compare the advertised icons with this checkout so a stale favicon or
+// a manifest served from another deployment is visible during release checks.
+async function checkIcons(head) {
+  const { cacheVersion, outputs } = JSON.parse(fs.readFileSync(new URL('../docs/branding/site-icon.json', import.meta.url)))
+  const links = tags(head, 'link')
+  const href = path => path + '?v=' + cacheVersion
+  const manifest = '/site.webmanifest'
+  assert.ok(links.some(link => link.rel === 'manifest' && link.href === href(manifest)))
+  const { response, html } = await load(href(manifest))
+  assert.equal(response.status, 200, manifest)
+  const published = JSON.parse(html)
+  assert.deepEqual(published, JSON.parse(fs.readFileSync(new URL('../public' + manifest, import.meta.url))))
+  const icons = links.filter(link => link.rel === 'icon' || link.rel === 'apple-touch-icon')
+  assert.ok(icons.some(link => link.rel === 'apple-touch-icon' && link.href === href('/apple-touch-icon.png')))
+  const paths = ['/favicon.ico', '/icons/codwiki.svg', '/apple-touch-icon.png',
+    ...outputs.pngSizes.map(size => '/icons/codwiki-' + size + '.png')]
+  const urls = [...icons.map(icon => icon.href), ...published.icons.map(icon => icon.src)]
+  assert.deepEqual(urls.sort(), paths.map(href).sort(), 'icon links and cache versions')
+  for (const path of paths) {
+    const res = await fetch(base + href(path), { redirect: 'manual', signal: AbortSignal.timeout(20000) })
+    assert.equal(res.status, 200, path)
+    const bytes = Buffer.from(await res.arrayBuffer())
+    const file = fs.readFileSync(new URL('../public' + path, import.meta.url))
+    // A Windows checkout may use CRLF for the vector.
+    const normalize = data => path.endsWith('.svg') ? Buffer.from(data.toString().replaceAll('\r\n', '\n')) : data
+    assert.ok(normalize(bytes).equals(normalize(file)), path + ' differs from checkout')
+  }
+}
+
 async function checkPage(path) {
   const expected = resolvePageSeo(catalogue, path, canonicalOrigin)
   const { response, html } = await load(path)
@@ -43,6 +72,7 @@ async function checkPage(path) {
   }
   if (expected.type === 'home') {
     assert.match(html, /Ready for your next run\?/, 'homepage heading preserved')
+    await checkIcons(head)
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
       .filter(match => attributes('<script ' + match[1] + '>').type === 'application/ld+json')
     assert.equal(scripts.length, 1, 'one homepage WebSite object')
@@ -92,6 +122,6 @@ console.log(JSON.stringify({
   canonicalOrigin,
   indexablePages: pages.filter(page => page.indexable).length,
   plannedPages: pages.filter(page => !page.indexable).length,
-  passed: ['page metadata', 'sitemap', 'robots', 'server-rendered articles', 'internal discovery', 'query canonical', 'legacy redirects', '404', 'wiki noindex'],
+  passed: ['page metadata', 'site icons', 'sitemap', 'robots', 'server-rendered articles', 'internal discovery', 'query canonical', 'legacy redirects', '404', 'wiki noindex'],
   wikiStatus: wiki.response.status
 }, null, 2))
